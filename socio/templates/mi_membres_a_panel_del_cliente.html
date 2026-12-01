@@ -1,0 +1,520 @@
+{% extends 'base_socio.html' %}
+{% load static %}
+
+{% block title %}Mi Membresía — Panel del Socio | Oeste Fitness Club{% endblock %}
+
+{% block content %}
+<div class="flex flex-col w-full" id="dashboard-membresia" data-csrf="{{ csrf_token }}">
+
+  <!-- ENCABEZADO DE PÁGINA -->
+  <header class="flex flex-col md:flex-row md:items-end justify-between gap-space-md mb-space-xl">
+    <div>
+      <div class="flex items-center gap-space-xs text-primary font-label-md text-label-md uppercase tracking-wider mb-space-2xs">
+        <span class="material-symbols-outlined text-[18px]" aria-hidden="true">verified_user</span>
+        <span>Gestión de Socio • Sede {{ socio.sede|default:"San Justo" }}</span>
+      </div>
+      <h1 class="font-display-lg text-display-lg text-on-surface tracking-tight">Mi Membresía</h1>
+      <p class="font-body-lg text-body-lg text-secondary mt-1 max-w-3xl">
+        Consultá el estado de tu plan contratado, beneficios incluidos, vigencia y opciones de renovación directa.
+      </p>
+    </div>
+    <div class="flex items-center gap-space-sm">
+      <a class="inline-flex items-center gap-space-xs px-space-md py-space-sm rounded-xl bg-surface-container-high text-on-surface hover:bg-surface-container-highest transition-colors font-label-lg text-label-lg shadow-sm" href="https://wa.me/5491112345678" rel="noopener noreferrer" target="_blank">
+        <span class="material-symbols-outlined text-primary text-[20px]" aria-hidden="true">chat</span>
+        <span>Recepción WhatsApp</span>
+      </a>
+      <button class="btn-abrir-modal inline-flex items-center gap-space-xs px-space-lg py-space-sm rounded-xl bg-primary-container text-on-primary-container hover:brightness-105 transition-all font-label-lg text-label-lg shadow-sm" type="button" aria-haspopup="dialog" aria-controls="modal-renovacion">
+        <span class="material-symbols-outlined text-[20px]" aria-hidden="true">autorenew</span>
+        <span>Renovar membresía</span>
+      </button>
+    </div>
+  </header>
+
+  <!-- LAYOUT PRINCIPAL (8 COLUMNAS + 4 COLUMNAS) -->
+  <div class="grid grid-cols-1 lg:grid-cols-12 gap-gutter-lg">
+    
+    <!-- COLUMNA IZQUIERDA: Tarjeta Hero, Beneficios e Historial (8 Cols) -->
+    <div class="lg:col-span-8 flex flex-col gap-gutter-lg">
+      
+      <!-- HERO CARD: Plan Vigente -->
+      <section aria-labelledby="heading-plan-vigente" class="relative overflow-hidden rounded-2xl bg-surface-container-lowest shadow-sm p-space-xl flex flex-col justify-between">
+        <!-- Ambient decorative glow -->
+        <div class="absolute -right-24 -top-24 w-80 h-80 rounded-full bg-gradient-to-br from-primary-fixed/20 via-primary-container/10 to-transparent blur-3xl pointer-events-none" aria-hidden="true"></div>
+        
+        <div class="relative z-10">
+          <header class="flex flex-wrap items-start justify-between gap-space-sm mb-space-lg">
+            <div class="flex items-center gap-space-md">
+              <div class="w-14 h-14 rounded-2xl bg-primary-container flex items-center justify-center text-on-primary-container shadow-sm" aria-hidden="true">
+                <span class="material-symbols-outlined text-[32px]">fitness_center</span>
+              </div>
+              <div>
+                <span class="font-label-sm text-label-sm tracking-widest text-secondary uppercase">Plan Vigente Activo</span>
+                <h2 id="heading-plan-vigente" class="font-headline-lg text-headline-lg text-on-surface uppercase tracking-tight">
+                  {{ membresia.nombre_plan|default:"Musculación + Clases" }}
+                </h2>
+              </div>
+            </div>
+            <div class="flex items-center gap-2 px-space-md py-1.5 rounded-full bg-surface-container-high text-primary font-label-md text-label-md">
+              <span class="w-2.5 h-2.5 rounded-full bg-primary-container animate-pulse" aria-hidden="true"></span>
+              <span>Membresía activa</span>
+            </div>
+          </header>
+
+          <!-- Datos de Vigencia -->
+          <dl class="grid grid-cols-1 md:grid-cols-3 gap-space-md mb-space-lg p-space-md rounded-xl bg-surface-container-low m-0">
+            <div class="flex flex-col">
+              <dt class="font-label-sm text-label-sm uppercase text-secondary">Inicio del período</dt>
+              <dd class="font-headline-sm text-headline-sm text-on-surface mt-1 flex items-center gap-1.5 m-0">
+                <span class="material-symbols-outlined text-tertiary text-[18px]" aria-hidden="true">calendar_today</span>
+                <time datetime="2026-09-15">{{ membresia.fecha_inicio|default:"15/09/2026" }}</time>
+              </dd>
+            </div>
+            <div class="flex flex-col">
+              <dt class="font-label-sm text-label-sm uppercase text-secondary">Vencimiento oficial</dt>
+              <dd class="font-headline-sm text-headline-sm text-on-surface mt-1 flex items-center gap-1.5 m-0">
+                <span class="material-symbols-outlined text-primary text-[18px]" aria-hidden="true">event_upcoming</span>
+                <time datetime="2026-10-15">{{ membresia.fecha_fin|default:"15/10/2026" }}</time>
+              </dd>
+            </div>
+            <div class="flex flex-col">
+              <dt class="font-label-sm text-label-sm uppercase text-secondary">Valor abonado</dt>
+              <dd class="font-headline-sm text-headline-sm text-on-surface mt-1 flex items-center gap-1.5 m-0">
+                <span class="material-symbols-outlined text-primary-container text-[18px]" aria-hidden="true">payments</span>
+                ${{ membresia.precio_abonado|default:"42.000" }} <span class="text-body-sm font-normal text-secondary">/ mes</span>
+              </dd>
+            </div>
+          </dl>
+
+          <!-- Barra de Progreso de Consumo -->
+          <div class="mb-space-lg" role="region" aria-label="Progreso de días consumidos">
+            <div class="flex items-center justify-between font-label-md text-label-md mb-2">
+              <span class="text-on-surface">Consumo de vigencia mensual: <strong class="text-primary font-bold">{{ membresia.dias_consumidos|default:"18" }} de 30 días transcurridos</strong></span>
+              <span class="inline-flex items-center gap-1 font-bold text-primary px-space-xs py-0.5 rounded-md bg-primary-fixed/30 text-on-primary-fixed">
+                <span class="material-symbols-outlined text-[15px]" aria-hidden="true">hourglass_bottom</span>
+                Te quedan {{ membresia.dias_restantes|default:"12" }} días
+              </span>
+            </div>
+            <div class="w-full h-3 rounded-full bg-surface-container overflow-hidden p-0.5" role="progressbar" aria-valuenow="{{ membresia.porcentaje_consumido|default:'60' }}" aria-valuemin="0" aria-valuemax="100">
+              <div class="h-full rounded-full bg-gradient-to-r from-primary-container to-primary transition-all duration-500" style="width: {{ membresia.porcentaje_consumido|default:'60' }}%;"></div>
+            </div>
+            <div class="flex justify-between items-center text-body-sm font-body-sm text-secondary mt-1.5">
+              <span>Día 1</span>
+              <span>Hoy</span>
+              <span>Día 30</span>
+            </div>
+          </div>
+
+          <!-- Notice Reglamentario -->
+          <aside class="rounded-xl bg-surface-container p-space-md flex items-start gap-space-sm mb-space-lg text-secondary">
+            <span class="material-symbols-outlined text-tertiary text-[20px] shrink-0 mt-0.5" aria-hidden="true">info</span>
+            <div class="flex flex-col text-body-sm font-body-sm">
+              <p class="text-on-surface font-semibold m-0">Regla de membresías OESTE:</p>
+              <p class="mt-0.5 mb-0">
+                En <strong>OESTE FITNESS CLUB</strong> la membresía es mensual y de pago único completo por período contratado. Precios sujetos a actualización mensual. Consultá promociones vigentes al momento de la renovación.
+              </p>
+            </div>
+          </aside>
+
+          <!-- Botones de Acción -->
+          <footer class="flex flex-wrap items-center gap-space-md pt-space-xs">
+            <button class="btn-abrir-modal flex-1 sm:flex-none inline-flex items-center justify-center gap-space-sm px-space-xl py-space-md rounded-xl bg-primary-container text-on-primary-container hover:brightness-105 font-label-lg text-label-lg transition-all shadow-sm" type="button" aria-haspopup="dialog" aria-controls="modal-renovacion">
+              <span class="material-symbols-outlined text-[20px]" aria-hidden="true">credit_card</span>
+              <span>Renovar membresía online (${{ membresia.precio_actual|default:"42.000" }})</span>
+            </button>
+            <a class="flex-1 sm:flex-none inline-flex items-center justify-center gap-space-sm px-space-lg py-space-md rounded-xl bg-surface-container hover:bg-surface-container-high text-on-surface font-label-lg text-label-lg transition-colors" href="https://wa.me/5491112345678" rel="noopener noreferrer" target="_blank">
+              <span class="material-symbols-outlined text-[20px]" aria-hidden="true">chat</span>
+              <span>Consultar en administración</span>
+            </a>
+          </footer>
+        </div>
+      </section>
+
+      <!-- SECCIÓN: Beneficios Incluidos -->
+      <section aria-labelledby="heading-beneficios" class="rounded-2xl bg-surface-container-lowest shadow-sm p-space-xl">
+        <header class="flex items-center justify-between mb-space-lg">
+          <div>
+            <span class="font-label-sm text-label-sm uppercase text-secondary tracking-wider">Cobertura del plan</span>
+            <h2 id="heading-beneficios" class="font-headline-md text-headline-md text-on-surface">Servicios y beneficios incluidos</h2>
+          </div>
+          <span class="px-space-sm py-1 rounded-full bg-primary-fixed/20 text-on-primary-fixed-variant font-label-sm text-label-sm" aria-label="Cantidad de beneficios activos">
+            {{ beneficios|length|default:"6" }} activos
+          </span>
+        </header>
+
+        <!-- Grilla de Beneficios (Simulando un loop de Django) -->
+        <ul class="grid grid-cols-1 md:grid-cols-2 gap-space-md list-none m-0 p-0">
+          <!-- Beneficio Estático 1 -->
+          <li class="flex items-start gap-space-sm p-space-md rounded-xl bg-surface-container-low hover:bg-surface-container transition-colors">
+            <div class="w-8 h-8 rounded-lg bg-primary-container/20 text-primary flex items-center justify-center shrink-0 mt-0.5" aria-hidden="true">
+              <span class="material-symbols-outlined text-[20px]">check_circle</span>
+            </div>
+            <div>
+              <h3 class="font-label-lg text-label-lg text-on-surface m-0">Sala de musculación y cardio</h3>
+              <p class="font-body-sm text-body-sm text-secondary mt-0.5 m-0">Acceso libre e ilimitado de Lunes a Sábados en sede San Justo.</p>
+            </div>
+          </li>
+          <!-- Beneficio Estático 2 -->
+          <li class="flex items-start gap-space-sm p-space-md rounded-xl bg-surface-container-low hover:bg-surface-container transition-colors">
+            <div class="w-8 h-8 rounded-lg bg-primary-container/20 text-primary flex items-center justify-center shrink-0 mt-0.5" aria-hidden="true">
+              <span class="material-symbols-outlined text-[20px]">check_circle</span>
+            </div>
+            <div>
+              <h3 class="font-label-lg text-label-lg text-on-surface m-0">Todas las clases grupales</h3>
+              <p class="font-body-sm text-body-sm text-secondary mt-0.5 m-0">Funcional, Spinning, Body Combat, Pilates Mat, Yoga y GAP sin costo adicional.</p>
+            </div>
+          </li>
+          <!-- Beneficio Estático 3 -->
+          <li class="flex items-start gap-space-sm p-space-md rounded-xl bg-surface-container-low hover:bg-surface-container transition-colors">
+            <div class="w-8 h-8 rounded-lg bg-primary-container/20 text-primary flex items-center justify-center shrink-0 mt-0.5" aria-hidden="true">
+              <span class="material-symbols-outlined text-[20px]">check_circle</span>
+            </div>
+            <div>
+              <h3 class="font-label-lg text-label-lg text-on-surface m-0">Rutina personalizada de piso</h3>
+              <p class="font-body-sm text-body-sm text-secondary mt-0.5 m-0">Planificación armada por profesores según tus metas y actualización mensual.</p>
+            </div>
+          </li>
+          <!-- Beneficio Estático 4 -->
+          <li class="flex items-start gap-space-sm p-space-md rounded-xl bg-surface-container-low hover:bg-surface-container transition-colors">
+            <div class="w-8 h-8 rounded-lg bg-primary-container/20 text-primary flex items-center justify-center shrink-0 mt-0.5" aria-hidden="true">
+              <span class="material-symbols-outlined text-[20px]">check_circle</span>
+            </div>
+            <div>
+              <h3 class="font-label-lg text-label-lg text-on-surface m-0">Evaluación antropométrica</h3>
+              <p class="font-body-sm text-body-sm text-secondary mt-0.5 m-0">Seguimiento de peso, % graso y masa muscular con el equipo de nutrición.</p>
+            </div>
+          </li>
+          <!-- Beneficio Estático 5 -->
+          <li class="flex items-start gap-space-sm p-space-md rounded-xl bg-surface-container-low hover:bg-surface-container transition-colors">
+            <div class="w-8 h-8 rounded-lg bg-primary-container/20 text-primary flex items-center justify-center shrink-0 mt-0.5" aria-hidden="true">
+              <span class="material-symbols-outlined text-[20px]">check_circle</span>
+            </div>
+            <div>
+              <h3 class="font-label-lg text-label-lg text-on-surface m-0">Reserva de clases en App</h3>
+              <p class="font-body-sm text-body-sm text-secondary mt-0.5 m-0">Apertura y bloqueo de cupos con 48 hs de antelación desde tu perfil.</p>
+            </div>
+          </li>
+          <!-- Beneficio Estático 6 -->
+          <li class="flex items-start gap-space-sm p-space-md rounded-xl bg-surface-container-low hover:bg-surface-container transition-colors">
+            <div class="w-8 h-8 rounded-lg bg-primary-container/20 text-primary flex items-center justify-center shrink-0 mt-0.5" aria-hidden="true">
+              <span class="material-symbols-outlined text-[20px]">check_circle</span>
+            </div>
+            <div>
+              <h3 class="font-label-lg text-label-lg text-on-surface m-0">Paso directo por molinete</h3>
+              <p class="font-body-sm text-body-sm text-secondary mt-0.5 m-0">Entrada rápida mediante sensor o escaneo de DNI físico sin filas.</p>
+            </div>
+          </li>
+        </ul>
+      </section>
+
+      <!-- SECCIÓN: Historial de Renovaciones -->
+      <section aria-labelledby="heading-historial-renovacion" class="rounded-2xl bg-surface-container-lowest shadow-sm p-space-xl">
+        <header class="flex items-center justify-between mb-space-md">
+          <div>
+            <span class="font-label-sm text-label-sm uppercase text-secondary tracking-wider">Registro contable</span>
+            <h2 id="heading-historial-renovacion" class="font-headline-md text-headline-md text-on-surface">Historial de renovaciones y planes</h2>
+          </div>
+          <span class="material-symbols-outlined text-secondary text-[22px]" aria-hidden="true">history</span>
+        </header>
+
+        <div class="overflow-x-auto">
+          <table class="w-full text-left border-collapse">
+            <caption class="sr-only">Historial de periodos pagados y vencidos</caption>
+            <thead>
+              <tr class="text-secondary font-label-md text-label-md uppercase bg-surface-container-low/70">
+                <th scope="col" class="py-space-sm px-space-md rounded-l-xl font-semibold">Período de vigencia</th>
+                <th scope="col" class="py-space-sm px-space-md font-semibold">Plan contratado</th>
+                <th scope="col" class="py-space-sm px-space-md font-semibold">Importe</th>
+                <th scope="col" class="py-space-sm px-space-md text-right rounded-r-xl font-semibold">Estado</th>
+              </tr>
+            </thead>
+            <tbody class="divide-y divide-surface-container">
+              
+              <!-- Ejemplo con For Loop de Django (Mezclado con el dummy data) -->
+              <tr class="hover:bg-surface-container-low/50 transition-colors">
+                <td class="py-space-md px-space-md font-body-md text-body-md text-on-surface font-semibold flex items-center gap-space-xs">
+                  <span class="w-2 h-2 rounded-full bg-primary-container" aria-hidden="true"></span>
+                  <time datetime="2026-09-15">15/09/2026</time> — <time datetime="2026-10-15">15/10/2026</time>
+                </td>
+                <td class="py-space-md px-space-md font-body-md text-body-md text-on-surface">Musculación + Clases</td>
+                <td class="py-space-md px-space-md font-body-md text-body-md text-on-surface font-bold">$42.000</td>
+                <td class="py-space-md px-space-md text-right">
+                  <span class="inline-flex items-center gap-1 px-space-sm py-1 rounded-full bg-primary-fixed/20 text-primary font-label-sm text-label-sm font-bold">
+                    <span class="material-symbols-outlined text-[14px]" aria-hidden="true">done_all</span> Pagado / Activo
+                  </span>
+                </td>
+              </tr>
+              
+              <tr class="hover:bg-surface-container-low/50 transition-colors">
+                <td class="py-space-md px-space-md font-body-md text-body-md text-secondary">
+                  <time datetime="2026-08-15">15/08/2026</time> — <time datetime="2026-09-15">15/09/2026</time>
+                </td>
+                <td class="py-space-md px-space-md font-body-md text-body-md text-on-surface">Musculación + Clases</td>
+                <td class="py-space-md px-space-md font-body-md text-body-md text-secondary">$38.500</td>
+                <td class="py-space-md px-space-md text-right">
+                  <span class="inline-flex items-center gap-1 px-space-sm py-1 rounded-full bg-surface-container text-secondary font-label-sm text-label-sm">Finalizado</span>
+                </td>
+              </tr>
+              
+              <tr class="hover:bg-surface-container-low/50 transition-colors">
+                <td class="py-space-md px-space-md font-body-md text-body-md text-secondary">
+                  <time datetime="2026-07-15">15/07/2026</time> — <time datetime="2026-08-15">15/08/2026</time>
+                </td>
+                <td class="py-space-md px-space-md font-body-md text-body-md text-on-surface">Solo Musculación</td>
+                <td class="py-space-md px-space-md font-body-md text-body-md text-secondary">$32.000</td>
+                <td class="py-space-md px-space-md text-right">
+                  <span class="inline-flex items-center gap-1 px-space-sm py-1 rounded-full bg-surface-container text-secondary font-label-sm text-label-sm">Finalizado</span>
+                </td>
+              </tr>
+
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+    </div>
+
+    <!-- COLUMNA DERECHA: Telemetría y Políticas (4 Cols) -->
+    <aside class="lg:col-span-4 flex flex-col gap-gutter-lg" aria-label="Información complementaria">
+      
+      <!-- Tarjeta: Validación Molinete -->
+      <article class="bg-surface-container-lowest rounded-xl p-space-lg shadow-sm flex flex-col">
+        <header class="flex items-center gap-space-sm mb-space-md">
+          <div class="w-10 h-10 rounded-xl bg-tertiary-container/30 text-on-tertiary-container flex items-center justify-center" aria-hidden="true">
+            <span class="material-symbols-outlined text-[22px]">badge</span>
+          </div>
+          <div>
+            <h3 class="font-headline-sm text-headline-sm text-on-surface leading-tight m-0">Acceso en Molinete</h3>
+            <span class="font-body-sm text-body-sm text-secondary">Identificación DNI {{ socio.dni|default:"38.412.901" }}</span>
+          </div>
+        </header>
+        <div class="p-space-md rounded-xl bg-surface-container-low flex items-center justify-between mb-space-sm">
+          <div class="flex items-center gap-space-xs">
+            <span class="w-3 h-3 rounded-full bg-primary-container animate-pulse" aria-hidden="true"></span>
+            <span class="font-label-lg text-label-lg text-primary font-bold">Paso Autorizado</span>
+          </div>
+          <span class="font-body-sm text-body-sm text-secondary">Hasta {{ membresia.fecha_fin|default:"15/10/2026" }}</span>
+        </div>
+        <p class="font-body-sm text-body-sm text-secondary m-0">
+          Presentando tu documento físico o huella en el lector de la entrada pasás directamente sin pasar por el mostrador de recepción.
+        </p>
+      </article>
+
+      <!-- Tarjeta Motivacional -->
+      <article class="relative overflow-hidden rounded-xl bg-inverse-surface text-inverse-on-surface shadow-sm p-space-lg">
+        <div class="absolute inset-0 bg-cover bg-center opacity-30 mix-blend-luminosity" aria-hidden="true"
+          style="background-image: url('https://lh3.googleusercontent.com/aida-public/AB6AXuAa66mePsEkQbXpce45HlAheriF3Mb8FfNoO29R12icLn8OoEngKMIiylxHKuhCkI44jubbomOGtT60CT33EfKgAKYZVPlTA7f3Faann9F_sinsYOye5UiDdXm34tq0kyJCxpbo8O8cuxDzoeszovOCTr7FWW3luFzInPwAwG9V2m3aDUJ3jfRIVF6kQCG6BYx6UdczZjPGEr1kpudEjz0MyEOgud96PvPeDBhzT2k3t2XpTVn9eEkq')">
+        </div>
+        <div class="relative z-10 flex flex-col justify-between h-48">
+          <header class="flex items-center justify-between">
+            <span class="px-space-xs py-0.5 rounded bg-primary text-on-primary font-label-sm text-label-sm uppercase">Comunidad Oeste</span>
+            <span class="material-symbols-outlined text-primary-fixed text-[24px]" aria-hidden="true">workspace_premium</span>
+          </header>
+          <div>
+            <p class="font-headline-md text-headline-md text-surface-container-lowest font-extrabold leading-tight m-0">
+              Tu constancia hoy construye tu bienestar de mañana.
+            </p>
+            <p class="font-body-sm text-body-sm text-surface-variant mt-1 m-0">
+              Llevás {{ metricas.accesos_mes|default:"14" }} entrenamientos este mes. ¡Seguí así!
+            </p>
+          </div>
+        </div>
+      </article>
+
+      <!-- FAQ Acordeón (Usando tag nativo details) -->
+      <section aria-labelledby="heading-faq" class="rounded-xl bg-surface-container-lowest shadow-sm p-space-lg flex flex-col gap-space-md">
+        <header>
+          <span class="font-label-sm text-label-sm uppercase text-secondary tracking-wider block">Políticas OESTE</span>
+          <h2 id="heading-faq" class="font-headline-sm text-headline-sm text-on-surface m-0">Preguntas frecuentes</h2>
+        </header>
+
+        <details class="group rounded-xl bg-surface-container-low transition-all">
+          <summary class="flex items-center justify-between p-space-md cursor-pointer list-none select-none outline-none focus-visible:ring-2 focus-visible:ring-primary">
+            <span class="font-label-md text-label-md text-on-surface font-semibold">¿Cómo renuevo antes del vencimiento?</span>
+            <span class="material-symbols-outlined text-secondary group-open:rotate-180 transition-transform" aria-hidden="true">expand_more</span>
+          </summary>
+          <div class="px-space-md pb-space-md pt-0 font-body-sm text-body-sm text-secondary">
+            Podés renovar en cualquier momento haciendo clic en "Renovar membresía online". El nuevo período de 30 días se sumará automáticamente a partir de la fecha de vencimiento actual, sin perder los días que tenés a favor.
+          </div>
+        </details>
+        
+        <details class="group rounded-xl bg-surface-container-low transition-all">
+          <summary class="flex items-center justify-between p-space-md cursor-pointer list-none select-none outline-none focus-visible:ring-2 focus-visible:ring-primary">
+            <span class="font-label-md text-label-md text-on-surface font-semibold">¿Puedo cambiar de plan?</span>
+            <span class="material-symbols-outlined text-secondary group-open:rotate-180 transition-transform" aria-hidden="true">expand_more</span>
+          </summary>
+          <div class="px-space-md pb-space-md pt-0 font-body-sm text-body-sm text-secondary">
+            Sí. Podés pasar a Solo Musculación o agregar planes personalizados. El cambio tiene vigencia al momento de iniciar tu próxima renovación mensual.
+          </div>
+        </details>
+
+        <details class="group rounded-xl bg-surface-container-low transition-all">
+          <summary class="flex items-center justify-between p-space-md cursor-pointer list-none select-none outline-none focus-visible:ring-2 focus-visible:ring-primary">
+            <span class="font-label-md text-label-md text-on-surface font-semibold">¿Puedo congelar por viaje o salud?</span>
+            <span class="material-symbols-outlined text-secondary group-open:rotate-180 transition-transform" aria-hidden="true">expand_more</span>
+          </summary>
+          <div class="px-space-md pb-space-md pt-0 font-body-sm text-body-sm text-secondary">
+            Con certificado médico o pasaje por viaje superior a 15 días, podés solicitar el congelamiento formal de tu vigencia avisando con anticipación a la administración por WhatsApp.
+          </div>
+        </details>
+
+        <div class="p-space-md rounded-xl bg-surface-container flex flex-col gap-space-xs mt-space-xs">
+          <span class="font-label-sm text-label-sm uppercase text-secondary">¿Dudas particulares?</span>
+          <p class="font-body-sm text-body-sm text-on-surface m-0">Hablá directamente con el equipo administrativo del club.</p>
+          <a class="inline-flex items-center justify-center gap-space-xs py-space-sm px-space-md rounded-lg bg-surface-container-lowest text-primary font-label-md text-label-md hover:bg-surface-container-high transition-colors shadow-sm mt-1" href="https://wa.me/5491112345678" rel="noopener noreferrer" target="_blank">
+            <span class="material-symbols-outlined text-[18px]" aria-hidden="true">chat</span>
+            <span>Consultar por WhatsApp</span>
+          </a>
+        </div>
+      </section>
+
+    </aside>
+
+  </div>
+</div>
+
+<!-- ==========================================
+     MODAL DE RENOVACIÓN (Nativo <dialog>)
+     ========================================== -->
+<dialog id="modal-renovacion" class="bg-transparent p-0 m-auto backdrop:bg-inverse-surface/60 backdrop:backdrop-blur-sm fixed inset-0 z-50 w-full h-full">
+  <!-- Wrapper centrado -->
+  <div class="flex items-center justify-center min-h-screen px-space-md">
+    <!-- Contenido del modal -->
+    <div class="w-full max-w-lg rounded-2xl bg-surface-container-lowest shadow-2xl p-space-xl flex flex-col relative animate-fade-in">
+      
+      <!-- Botón Cerrar -->
+      <button class="btn-cerrar-modal absolute top-space-md right-space-md w-9 h-9 rounded-full bg-surface-container flex items-center justify-center text-secondary hover:text-on-surface hover:bg-surface-container-high transition-colors" type="button" aria-label="Cerrar ventana">
+        <span class="material-symbols-outlined text-[20px]" aria-hidden="true">close</span>
+      </button>
+      
+      <header class="flex items-center gap-space-sm mb-space-md">
+        <div class="w-12 h-12 rounded-xl bg-primary-container text-on-primary-container flex items-center justify-center" aria-hidden="true">
+          <span class="material-symbols-outlined text-[28px]">payments</span>
+        </div>
+        <div>
+          <span class="font-label-sm text-label-sm text-secondary uppercase">Renovación Anticipada</span>
+          <h2 class="font-headline-lg text-headline-lg text-on-surface m-0">Confirmar Período</h2>
+        </div>
+      </header>
+
+      <div class="rounded-xl bg-surface-container-low p-space-md mb-space-md flex flex-col gap-space-xs">
+        <div class="flex justify-between items-center text-body-md font-body-md">
+          <span class="text-secondary">Plan seleccionado:</span>
+          <span class="font-bold text-on-surface">{{ membresia.nombre_plan|default:"Musculación + Clases" }}</span>
+        </div>
+        <div class="flex justify-between items-center text-body-md font-body-md">
+          <span class="text-secondary">Nuevo período:</span>
+          <span class="font-semibold text-primary">16/10/2026 al 15/11/2026</span>
+        </div>
+        <div class="flex justify-between items-center text-body-md font-body-md">
+          <span class="text-secondary">Modalidad:</span>
+          <span class="text-on-surface">Pago mensual completo (1 pago)</span>
+        </div>
+        <div class="pt-space-xs border-t border-surface-container flex justify-between items-baseline mt-2">
+          <span class="font-headline-sm text-headline-sm text-on-surface">Total a abonar:</span>
+          <span class="font-display-lg text-display-lg font-extrabold text-primary">${{ membresia.precio_actual|default:"42.000" }}</span>
+        </div>
+      </div>
+
+      <div class="flex flex-col gap-space-xs mb-space-lg text-body-sm font-body-sm text-secondary">
+        <p class="flex items-center gap-1.5 text-on-surface font-medium m-0">
+          <span class="material-symbols-outlined text-primary text-[18px]" aria-hidden="true">verified</span>
+          Tu vigencia actual de {{ membresia.dias_restantes|default:"12" }} días se mantiene intacta.
+        </p>
+        <p class="m-0">El importe se cancela en un pago único mediante Mercado Pago, transferencia o tarjeta en recepción.</p>
+      </div>
+
+      <footer class="flex items-center gap-space-sm">
+        <button class="btn-cerrar-modal flex-1 py-space-sm px-space-md rounded-xl bg-surface-container hover:bg-surface-container-high text-on-surface font-label-lg text-label-lg transition-colors" type="button">
+          Cancelar
+        </button>
+        <button id="btn-procesar-pago" class="flex-1 py-space-sm px-space-md rounded-xl bg-primary-container text-on-primary-container hover:brightness-105 font-label-lg text-label-lg transition-all shadow-sm" type="button">
+          Pagar ${{ membresia.precio_actual|default:"42.000" }}
+        </button>
+      </footer>
+    </div>
+  </div>
+</dialog>
+
+{% endblock content %}
+
+{% block extra_js %}
+<script>
+document.addEventListener('DOMContentLoaded', () => {
+  /* =========================================================================
+     JAVASCRIPT: INTERACCIONES DE MEMBRESÍA
+     ========================================================================= */
+
+  // 1. Manejo del Modal nativo <dialog>
+  const modalRenovacion = document.getElementById('modal-renovacion');
+  const btnsAbrirModal = document.querySelectorAll('.btn-abrir-modal');
+  const btnsCerrarModal = document.querySelectorAll('.btn-cerrar-modal');
+  const btnProcesarPago = document.getElementById('btn-procesar-pago');
+
+  if (modalRenovacion) {
+    // Abrir modal
+    btnsAbrirModal.forEach(btn => {
+      btn.addEventListener('click', () => {
+        modalRenovacion.showModal();
+        document.body.style.overflow = 'hidden'; // Evitar scroll de fondo
+      });
+    });
+
+    // Cerrar modal
+    btnsCerrarModal.forEach(btn => {
+      btn.addEventListener('click', () => {
+        modalRenovacion.close();
+        document.body.style.overflow = '';
+      });
+    });
+
+    // Cerrar al hacer clic en el backdrop (fondo oscuro)
+    modalRenovacion.addEventListener('click', (e) => {
+      const dialogDimensions = modalRenovacion.getBoundingClientRect();
+      if (
+        e.clientX < dialogDimensions.left ||
+        e.clientX > dialogDimensions.right ||
+        e.clientY < dialogDimensions.top ||
+        e.clientY > dialogDimensions.bottom
+      ) {
+        modalRenovacion.close();
+        document.body.style.overflow = '';
+      }
+    });
+
+    // Acción del botón Pagar (Simulando redirección a pasarela de pagos)
+    if (btnProcesarPago) {
+      btnProcesarPago.addEventListener('click', () => {
+        const originalText = btnProcesarPago.innerText;
+        btnProcesarPago.innerHTML = `<span class="material-symbols-outlined text-[18px] animate-spin">progress_activity</span> Redirigiendo...`;
+        btnProcesarPago.disabled = true;
+
+        // Acá en Django podrías hacer un form submit clásico o llamar a una vista de MercadoPago/Stripe
+        setTimeout(() => {
+          // window.location.href = "{% url 'socio_pagos' %}"; // Ejemplo de redirección
+          alert("Aquí se redirige a la pasarela de cobro seguro (ej. MercadoPago).");
+          modalRenovacion.close();
+          document.body.style.overflow = '';
+          btnProcesarPago.innerHTML = originalText;
+          btnProcesarPago.disabled = false;
+        }, 1200);
+      });
+    }
+  }
+});
+</script>
+
+<style>
+/* Pequeña animación para la entrada del modal */
+.animate-fade-in {
+  animation: fadeIn 0.2s ease-out forwards;
+}
+@keyframes fadeIn {
+  from { opacity: 0; transform: scale(0.95) translateY(10px); }
+  to { opacity: 1; transform: scale(1) translateY(0); }
+}
+/* Estilo nativo para el dialog abierto */
+dialog[open] {
+  display: block;
+}
+</style>
+{% endblock %}

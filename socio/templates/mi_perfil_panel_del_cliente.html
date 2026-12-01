@@ -1,0 +1,596 @@
+{% extends 'base_socio.html' %}
+{% load static %}
+
+{% block title %}Mi Perfil — Panel del Socio | Oeste Fitness Club{% endblock %}
+
+{% block content %}
+<div class="flex flex-col w-full" id="dashboard-perfil" data-csrf="{{ csrf_token }}">
+
+  <!-- ENCABEZADO DE PÁGINA -->
+  <header class="flex flex-col md:flex-row md:items-end justify-between gap-space-md mb-space-xl">
+    <div>
+      <div class="inline-flex items-center gap-space-xs px-space-sm py-space-2xs rounded-full bg-surface-container-high text-tertiary font-label-sm text-label-sm uppercase tracking-wider mb-space-2xs">
+        <span class="material-symbols-outlined text-[14px]" aria-hidden="true">badge</span>
+        Portal de Autogestión
+      </div>
+      <h1 class="font-display-lg text-display-lg text-on-surface tracking-tight m-0">Mi Perfil</h1>
+      <p class="font-body-lg text-body-lg text-secondary max-w-3xl mt-space-2xs m-0">
+        Administrá tus datos personales, credencial digital de identificación, seguridad y consultá tu historial de accesos físicos al gimnasio.
+      </p>
+    </div>
+    
+    <!-- Quick Status Pill -->
+    <aside aria-label="Estado general del socio" class="flex items-center gap-space-sm bg-surface-container-lowest p-space-sm rounded-xl shadow-sm border border-outline-variant/30">
+      <div class="w-10 h-10 rounded-full bg-primary/10 flex items-center justify-center text-primary" aria-hidden="true">
+        <span class="material-symbols-outlined text-[22px]">verified_user</span>
+      </div>
+      <dl class="flex flex-col m-0">
+        <dt class="font-label-sm text-label-sm text-secondary uppercase">Estado del Socio</dt>
+        <dd class="font-headline-sm text-headline-sm text-primary flex items-center gap-1 m-0">
+          <span class="w-2 h-2 rounded-full bg-primary-container animate-ping" aria-hidden="true"></span>
+          {{ socio.estado|default:"Activo Regular" }}
+        </dd>
+      </dl>
+    </aside>
+  </header>
+
+
+
+
+  {% if messages %}
+  <div class="flex flex-col gap-space-xs mb-space-lg" role="status" aria-live="polite">
+    {% for message in messages %}
+    <div class="px-space-md py-space-sm rounded-xl border flex items-center gap-space-sm font-label-md text-label-md
+      {% if 'error' in message.tags %}bg-error-container/60 border-error/30 text-on-error-container
+      {% elif 'warning' in message.tags %}bg-amber-100 border-amber-300 text-amber-900
+      {% else %}bg-primary-container/20 border-primary/30 text-on-primary-container{% endif %}">
+      <span class="material-symbols-outlined text-[18px]" aria-hidden="true">
+        {% if 'error' in message.tags %}error{% elif 'warning' in message.tags %}warning{% else %}check_circle{% endif %}
+      </span>
+      <span>{{ message }}</span>
+    </div>
+    {% endfor %}
+  </div>
+  {% endif %}
+
+
+
+
+  <!-- LAYOUT PRINCIPAL (4 COLUMNAS + 8 COLUMNAS) -->
+  <div class="grid grid-cols-1 lg:grid-cols-12 gap-space-xl items-start">
+    
+    <!-- COLUMNA IZQUIERDA: Credencial Digital + Seguridad (Span 4) -->
+    <div class="lg:col-span-4 flex flex-col gap-space-xl">
+      
+      <!-- CREDENCIAL DIGITAL (PASS / ID VIP STYLE) -->
+      <article aria-label="Credencial Digital del Socio" class="relative overflow-hidden rounded-2xl bg-gradient-to-br from-inverse-surface via-[#142338] to-[#0a1424] text-inverse-on-surface p-space-xl shadow-xl">
+        <!-- Luces Decorativas -->
+        <div class="absolute -top-16 -right-16 w-44 h-44 rounded-full bg-primary-container/20 blur-3xl pointer-events-none" aria-hidden="true"></div>
+        <div class="absolute -bottom-20 -left-12 w-48 h-48 rounded-full bg-tertiary-container/15 blur-3xl pointer-events-none" aria-hidden="true"></div>
+        
+        <!-- Header Credencial -->
+        <header class="relative z-10 flex items-center justify-between pb-space-lg border-b border-surface-variant/10">
+          <div class="flex items-center gap-space-sm">
+            <div class="w-8 h-8 rounded-lg bg-primary-container flex items-center justify-center text-on-primary-container shadow-sm" aria-hidden="true">
+              <span class="material-symbols-outlined text-[20px]">fitness_center</span>
+            </div>
+            <div>
+              <p class="font-headline-sm text-headline-sm font-extrabold tracking-tight text-white leading-none">OESTE</p>
+              <p class="font-label-sm text-label-sm tracking-widest text-primary-fixed uppercase">Fitness Club</p>
+            </div>
+          </div>
+          <span class="inline-flex items-center gap-1.5 px-space-sm py-0.5 rounded-full bg-primary-container/25 text-primary-fixed font-label-sm text-label-sm tracking-wide">
+            <span class="w-2 h-2 rounded-full bg-primary-container" aria-hidden="true"></span>
+            {{ membresia.estado|default:"MEMBRESÍA ACTIVA" }}
+          </span>
+        </header>
+
+        <!-- Medio: Foto y Bio -->
+        <div class="relative z-10 py-space-lg flex gap-space-md items-center">
+          <figure class="relative group m-0">
+            <img class="w-20 h-20 rounded-xl object-cover ring-2 ring-primary-container/50 shadow-md"
+              alt="Foto de perfil de {{ request.user.get_full_name|default:'Juan Pérez' }}"
+              src="{{ socio.foto_perfil.url|default:'https://lh3.googleusercontent.com/aida-public/AB6AXuDOTIlTumYRhj0NKMg91-zcHBWkg4NCnHnrum8GZGPsPyig3YHsklGHTMyiIdEyLs81HsU6IwD41Vcv4rnX19P88oHIHF2QZO87j6928FgTPI1170vsyVlLdGB0CgpOeNbUnY6oXm1OAf3QMlH1DkdIavvbb3vPqln09X10IKQUEHUKI6kXAfrCMWoD7YLKfDthO-58LcBPumiGPI5Kz4ICUVaD4kBlK8WeqkzT-MgLxPIz8NBli978' }}" />
+            <span class="absolute -bottom-1 -right-1 w-5 h-5 rounded-full bg-primary-container text-on-primary-container flex items-center justify-center text-[12px] shadow" aria-label="Identidad verificada">
+              <span class="material-symbols-outlined text-[13px]" aria-hidden="true">check</span>
+            </span>
+          </figure>
+          <div class="flex flex-col min-w-0">
+            <h2 class="font-headline-lg text-headline-lg font-bold text-white tracking-tight leading-snug truncate uppercase m-0">
+              {{ request.user.get_full_name|default:"JUAN PÉREZ" }}
+            </h2>
+            <p class="flex items-center gap-space-2xs text-secondary-fixed m-0 mt-0.5">
+              <span class="font-label-md text-label-md">Socio N°:</span>
+              <span class="font-label-md text-label-md text-primary-fixed font-bold">{{ socio.numero_socio|default:"OF-8492" }}</span>
+            </p>
+            <p class="flex items-center gap-space-xs mt-1 text-surface-variant/80 font-body-sm text-body-sm m-0">
+              <span class="material-symbols-outlined text-[15px]" aria-hidden="true">location_on</span>
+              <span>Sede {{ socio.sede|default:"San Justo" }}</span>
+            </p>
+          </div>
+        </div>
+
+        <!-- Barra de Datos -->
+        <dl class="relative z-10 grid grid-cols-2 gap-space-sm py-space-sm px-space-md rounded-xl bg-white/5 backdrop-blur-md mb-space-lg m-0">
+          <div>
+            <dt class="font-label-sm text-label-sm uppercase tracking-wider text-surface-variant/60 block">Documento DNI</dt>
+            <dd class="font-headline-sm text-headline-sm font-bold text-white tracking-wider m-0">{{ socio.dni|default:"38.452.190" }}</dd>
+          </div>
+          <div>
+            <dt class="font-label-sm text-label-sm uppercase tracking-wider text-surface-variant/60 block">Plan Actual</dt>
+            <dd class="font-headline-sm text-headline-sm font-bold text-primary-fixed truncate block m-0">{{ membresia.nombre_plan|default:"Musculación + Clases" }}</dd>
+          </div>
+        </dl>
+
+        <!-- Footer Credencial: QR y Sello -->
+        <footer class="relative z-10 flex items-center justify-between gap-space-md pt-space-xs">
+          <div class="p-2 rounded-xl bg-white text-inverse-surface shadow-md flex items-center justify-center" aria-hidden="true">
+            <svg class="w-16 h-16" fill="none" viewBox="0 0 100 100">
+              <rect fill="currentColor" height="28" rx="4" width="28" x="6" y="6"></rect>
+              <rect fill="#FFFFFF" height="16" rx="2" width="16" x="12" y="12"></rect>
+              <rect fill="currentColor" height="8" width="8" x="16" y="16"></rect>
+              <rect fill="currentColor" height="28" rx="4" width="28" x="66" y="6"></rect>
+              <rect fill="#FFFFFF" height="16" rx="2" width="16" x="72" y="12"></rect>
+              <rect fill="currentColor" height="8" width="8" x="76" y="16"></rect>
+              <rect fill="currentColor" height="28" rx="4" width="28" x="6" y="66"></rect>
+              <rect fill="#FFFFFF" height="16" rx="2" width="16" x="12" y="72"></rect>
+              <rect fill="currentColor" height="8" width="8" x="16" y="76"></rect>
+              <rect fill="currentColor" height="10" rx="1" width="6" x="42" y="8"></rect>
+              <rect fill="currentColor" height="6" rx="1" width="8" x="52" y="14"></rect>
+              <rect fill="currentColor" height="6" rx="1" width="12" x="40" y="24"></rect>
+              <rect fill="currentColor" height="14" rx="1" width="6" x="56" y="26"></rect>
+              <rect fill="currentColor" height="6" rx="1" width="10" x="8" y="42"></rect>
+              <rect fill="currentColor" height="8" rx="1" width="8" x="22" y="48"></rect>
+              <rect fill="currentColor" height="6" rx="1" width="14" x="36" y="40"></rect>
+              <rect fill="#00c853" height="12" rx="2" width="12" x="44" y="52"></rect>
+              <rect fill="currentColor" height="6" rx="1" width="8" x="62" y="46"></rect>
+              <rect fill="currentColor" height="6" rx="1" width="16" x="76" y="42"></rect>
+              <rect fill="currentColor" height="8" rx="1" width="8" x="84" y="54"></rect>
+              <rect fill="currentColor" height="14" rx="1" width="6" x="40" y="70"></rect>
+              <rect fill="currentColor" height="6" rx="1" width="14" x="52" y="74"></rect>
+              <rect fill="currentColor" height="10" rx="1" width="8" x="72" y="70"></rect>
+              <rect fill="currentColor" height="8" rx="1" width="8" x="84" y="82"></rect>
+              <rect fill="currentColor" height="6" rx="1" width="16" x="60" y="86"></rect>
+            </svg>
+          </div>
+          <div class="flex flex-col flex-1">
+            <span class="font-label-sm text-label-sm uppercase tracking-wider text-surface-variant/80">Credencial Digital</span>
+            <span class="font-body-sm text-body-sm text-white/90">Uso interno para casilleros, toallas y atención de profes.</span>
+            <span class="font-label-sm text-label-sm text-primary-fixed mt-1 flex items-center gap-1">
+              <span class="material-symbols-outlined text-[13px]" aria-hidden="true">lock</span> Token dinámico renovado
+            </span>
+          </div>
+        </footer>
+
+        <!-- Aclaración -->
+        <aside class="relative z-10 mt-space-md p-space-sm rounded-xl bg-surface-container-high/15 border border-white/10 flex items-start gap-space-xs text-inverse-on-surface/90">
+          <span class="material-symbols-outlined text-primary-fixed text-[18px] shrink-0 mt-0.5" aria-hidden="true">info</span>
+          <p class="font-body-sm text-body-sm leading-tight m-0">
+            <strong class="font-bold text-white">Recordatorio importante:</strong> Tu credencial digital te identifica como socio activo dentro del club. Recordá que el acceso por el molinete se realiza directamente ingresando tu DNI.
+          </p>
+        </aside>
+      </article>
+
+      <!-- SEGURIDAD Y CUENTA -->
+      <section aria-labelledby="heading-seguridad" class="bg-surface-container-lowest rounded-2xl p-space-xl shadow-sm border border-outline-variant/30 flex flex-col gap-space-lg">
+        <header class="flex items-center justify-between pb-space-xs border-b border-surface-container">
+          <div class="flex items-center gap-space-xs">
+            <span class="material-symbols-outlined text-tertiary text-[22px]" aria-hidden="true">shield</span>
+            <h2 id="heading-seguridad" class="font-headline-md text-headline-md text-on-surface m-0">Seguridad y Cuenta</h2>
+          </div>
+          <span class="material-symbols-outlined text-secondary text-[20px]" aria-hidden="true">enhanced_encryption</span>
+        </header>
+        
+        <!-- Formulario Cambio Contraseña -->
+        <form class="flex flex-col gap-space-md" id="password-form" method="POST">
+          {% csrf_token %}
+          <input type="hidden" name="accion" value="cambiar_password" />
+          <div class="flex flex-col gap-1">
+            <label for="current_password" class="font-label-md text-label-md text-on-surface">Contraseña actual</label>
+            <div class="relative">
+              <input id="current_password" name="current_password" class="w-full px-space-md py-space-sm pr-10 rounded-xl bg-surface-container-low font-body-md text-on-surface focus:outline-none focus:ring-2 focus:ring-primary-container transition-all" placeholder="••••••••••••" type="password" required />
+              <button class="btn-toggle-password absolute right-3 top-1/2 -translate-y-1/2 text-secondary hover:text-on-surface" type="button" aria-label="Mostrar contraseña">
+                <span class="material-symbols-outlined text-[18px]" aria-hidden="true">visibility</span>
+              </button>
+            </div>
+          </div>
+          
+          <div class="flex flex-col gap-1">
+            <label for="new_password" class="font-label-md text-label-md text-on-surface">Nueva contraseña</label>
+            <div class="relative">
+              <input id="new_password" name="new_password" class="w-full px-space-md py-space-sm pr-10 rounded-xl bg-surface-container-low font-body-md text-on-surface focus:outline-none focus:ring-2 focus:ring-primary-container transition-all" placeholder="Mínimo 8 caracteres" type="password" required minlength="8" />
+              <button class="btn-toggle-password absolute right-3 top-1/2 -translate-y-1/2 text-secondary hover:text-on-surface" type="button" aria-label="Mostrar contraseña">
+                <span class="material-symbols-outlined text-[18px]" aria-hidden="true">visibility</span>
+              </button>
+            </div>
+          </div>
+          
+          <div class="flex flex-col gap-1">
+            <label for="confirm_password" class="font-label-md text-label-md text-on-surface">Confirmar nueva contraseña</label>
+            <div class="relative">
+              <input id="confirm_password" name="confirm_password" class="w-full px-space-md py-space-sm pr-10 rounded-xl bg-surface-container-low font-body-md text-on-surface focus:outline-none focus:ring-2 focus:ring-primary-container transition-all" placeholder="Repetí tu nueva clave" type="password" required minlength="8" />
+              <button class="btn-toggle-password absolute right-3 top-1/2 -translate-y-1/2 text-secondary hover:text-on-surface" type="button" aria-label="Mostrar contraseña">
+                <span class="material-symbols-outlined text-[18px]" aria-hidden="true">visibility</span>
+              </button>
+            </div>
+          </div>
+          
+          <button id="btn-submit-password" class="mt-space-2xs w-full py-space-sm px-space-md rounded-xl bg-surface-container-high hover:bg-surface-variant text-on-surface font-label-lg text-label-lg transition-colors flex items-center justify-center gap-space-xs" type="submit">
+            <span class="material-symbols-outlined text-[18px]" aria-hidden="true">key</span>
+            <span>Actualizar Contraseña</span>
+          </button>
+        </form>
+
+        <!-- Otros Controles de Seguridad -->
+        <div class="pt-space-sm border-t border-surface-container flex flex-col gap-space-sm">
+          <div class="flex items-center justify-between">
+            <div class="flex flex-col">
+              <span class="font-label-md text-label-md text-on-surface">Autenticación en 2 pasos</span>
+              <span class="font-body-sm text-body-sm text-secondary">Código SMS a tu celular</span>
+            </div>
+            <button id="btn-toggle-2fa" class="w-11 h-6 rounded-full bg-primary-container relative p-0.5 transition-colors" type="button" role="switch" aria-checked="true" aria-label="Activar o desactivar Autenticación en 2 pasos">
+              <span class="block w-5 h-5 rounded-full bg-white translate-x-5 shadow transition-transform" aria-hidden="true"></span>
+            </button>
+          </div>
+          
+          <div class="flex items-center justify-between pt-space-xs">
+            <div class="flex flex-col">
+              <span class="font-label-md text-label-md text-on-surface">Sesiones activas</span>
+              <span class="font-body-sm text-body-sm text-secondary">Chrome en Android • San Justo</span>
+            </div>
+            <span class="font-label-sm text-label-sm text-primary font-bold">Esta sesión</span>
+          </div>
+          
+          <button id="btn-logout-all" class="mt-space-xs w-full py-space-sm px-space-md rounded-xl bg-error-container/40 text-on-error-container hover:bg-error-container transition-colors font-label-lg text-label-lg flex items-center justify-center gap-space-xs" type="button">
+            <span class="material-symbols-outlined text-[20px]" aria-hidden="true">logout</span>
+            <span>Cerrar Sesión en Todos los Dispositivos</span>
+          </button>
+        </div>
+      </section>
+
+    </div>
+
+    <!-- COLUMNA DERECHA: Información Personal & Historial de Accesos (Span 8) -->
+    <div class="lg:col-span-8 flex flex-col gap-space-xl">
+      
+      <!-- FORMULARIO DE INFORMACIÓN PERSONAL -->
+      <section aria-labelledby="heading-info-personal" class="bg-surface-container-lowest rounded-2xl p-space-xl shadow-sm border border-outline-variant/30">
+        <header class="flex flex-col sm:flex-row sm:items-center justify-between pb-space-lg mb-space-lg border-b border-surface-container gap-space-md">
+          <div class="flex items-center gap-space-sm">
+            <div class="w-10 h-10 rounded-xl bg-primary/10 flex items-center justify-center text-primary" aria-hidden="true">
+              <span class="material-symbols-outlined text-[22px]">contact_page</span>
+            </div>
+            <div>
+              <h2 id="heading-info-personal" class="font-headline-md text-headline-md text-on-surface m-0">Información Personal</h2>
+              <p class="font-body-sm text-body-sm text-secondary m-0">Controlá tus datos registrados y medios de contacto directos.</p>
+            </div>
+          </div>
+          <div class="inline-flex items-center gap-1.5 px-space-sm py-1 rounded-full bg-surface-container text-secondary font-label-sm text-label-sm">
+            <span class="material-symbols-outlined text-[15px]" aria-hidden="true">security</span> Identidad biométrica validada
+          </div>
+        </header>
+
+        <form id="personal-info-form" class="flex flex-col" method="POST" enctype="multipart/form-data">
+          {% csrf_token %}
+          <input type="hidden" name="accion" value="actualizar_perfil" />
+          <input type="hidden" name="eliminar_foto" id="eliminar_foto_input" value="0" />
+          <!-- Profile Photo Row -->
+          <div class="flex flex-col sm:flex-row items-center gap-space-lg p-space-md rounded-2xl bg-surface-container-low mb-space-xl">
+            <figure class="relative m-0">
+              <img id="profile-img-preview" class="w-24 h-24 rounded-full object-cover shadow-sm ring-4 ring-surface-container-lowest"
+                alt="Foto de perfil"
+                src="{{ socio.foto_perfil.url|default:'https://lh3.googleusercontent.com/aida-public/AB6AXuDE0sRv6AcqLIeZHMaw_OXI1zhfHe2VNuiFVnZqz_yVJT1WPL_gD_IR4wjyIljZnrjiMuveSZYPTVULhRMDqIzjf7Yv-K7nqpZersmO_u2m5hR8gZaK5joczNTBbjpkOF8sYxLUB-nmeUrPM-PlIRM7XiZvGQPHZm78dZWIJNrpuWv-qN1SUuynsVSleImtln44v4hgQdEYU4-J8QUDxBVezKz4m8F5x-oSum4d1WhpzmtaMbeL1x7g' }}" />
+              <label for="profile_image_input" class="absolute bottom-0 right-0 w-8 h-8 rounded-full bg-primary hover:bg-primary-container text-on-primary transition-colors flex items-center justify-center shadow-md cursor-pointer" title="Cambiar foto de perfil">
+                <span class="material-symbols-outlined text-[16px]" aria-hidden="true">photo_camera</span>
+                {{ usuario_form.foto_perfil }}
+              </label>
+            </figure>
+            <div class="flex flex-col text-center sm:text-left flex-1">
+              <h3 class="font-headline-sm text-headline-sm text-on-surface m-0">Foto de Perfil</h3>
+              <p class="font-body-sm text-body-sm text-secondary mt-0.5 m-0">
+                Esta foto se utiliza para el control de identidad en molinetes y recepción. Formatos JPG o PNG hasta 5MB.
+              </p>
+              <div class="flex flex-wrap items-center gap-space-sm mt-space-sm justify-center sm:justify-start">
+                <button class="px-space-md py-space-xs rounded-xl bg-surface-container-lowest text-on-surface font-label-md text-label-md shadow-sm hover:bg-surface transition-all flex items-center gap-1" type="button" onclick="document.getElementById('profile_image_input').click();">
+                  <span class="material-symbols-outlined text-[16px]" aria-hidden="true">cloud_upload</span> Subir nueva imagen
+                </button>
+                <button class="px-space-sm py-space-xs text-secondary hover:text-error font-label-md text-label-md transition-colors" type="button" id="btn-delete-photo">
+                  Eliminar
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Campos del Formulario Grid -->
+          <fieldset class="grid grid-cols-1 md:grid-cols-2 gap-space-lg border-0 p-0 m-0">
+            <legend class="sr-only">Datos del perfil</legend>
+            
+            <div class="flex flex-col gap-1">
+              <div class="flex items-center justify-between">
+                <label for="nombre" class="font-label-md text-label-md text-on-surface">Nombre</label>
+                <span class="inline-flex items-center gap-1 font-label-sm text-label-sm text-secondary bg-surface-container px-2 py-0.5 rounded-md" title="Modificación exclusiva por recepción">
+                  <span class="material-symbols-outlined text-[12px]" aria-hidden="true">lock</span> Requiere recepción
+                </span>
+              </div>
+              <div class="relative">
+                <input id="nombre" class="w-full px-space-md py-space-sm rounded-xl bg-surface-container-high/60 font-body-md text-secondary cursor-not-allowed select-none" readonly type="text" value="{{ request.user.first_name|default:'Juan' }}" />
+                <span class="material-symbols-outlined absolute right-3 top-1/2 -translate-y-1/2 text-secondary/60 text-[18px]" aria-hidden="true">verified</span>
+              </div>
+            </div>
+
+            <div class="flex flex-col gap-1">
+              <div class="flex items-center justify-between">
+                <label for="apellido" class="font-label-md text-label-md text-on-surface">Apellido</label>
+                <span class="inline-flex items-center gap-1 font-label-sm text-label-sm text-secondary bg-surface-container px-2 py-0.5 rounded-md" title="Modificación exclusiva por recepción">
+                  <span class="material-symbols-outlined text-[12px]" aria-hidden="true">lock</span> Requiere recepción
+                </span>
+              </div>
+              <div class="relative">
+                <input id="apellido" class="w-full px-space-md py-space-sm rounded-xl bg-surface-container-high/60 font-body-md text-secondary cursor-not-allowed select-none" readonly type="text" value="{{ request.user.last_name|default:'Pérez' }}" />
+                <span class="material-symbols-outlined absolute right-3 top-1/2 -translate-y-1/2 text-secondary/60 text-[18px]" aria-hidden="true">verified</span>
+              </div>
+            </div>
+
+            <div class="flex flex-col gap-1">
+              <div class="flex items-center justify-between">
+                <label for="dni" class="font-label-md text-label-md text-on-surface">DNI / Documento</label>
+                <span class="inline-flex items-center gap-1 font-label-sm text-label-sm text-secondary bg-surface-container px-2 py-0.5 rounded-md">
+                  <span class="material-symbols-outlined text-[12px]" aria-hidden="true">lock</span> Dato biométrico
+                </span>
+              </div>
+              <div class="relative">
+                <input id="dni" class="w-full px-space-md py-space-sm rounded-xl bg-surface-container-high/60 font-body-md text-secondary font-bold cursor-not-allowed select-none tracking-wider" readonly type="text" value="{{ socio.dni|default:'38.452.190' }}" />
+                <span class="material-symbols-outlined absolute right-3 top-1/2 -translate-y-1/2 text-primary text-[18px]" aria-hidden="true">badge</span>
+              </div>
+            </div>
+
+            <div class="flex flex-col gap-1">
+              <div class="flex items-center justify-between">
+                <label for="sede" class="font-label-md text-label-md text-on-surface">Sede y Localidad</label>
+                <span class="inline-flex items-center gap-1 font-label-sm text-label-sm text-secondary bg-surface-container px-2 py-0.5 rounded-md">
+                  <span class="material-symbols-outlined text-[12px]" aria-hidden="true">lock</span> Contrato
+                </span>
+              </div>
+              <div class="relative">
+                <input id="sede" class="w-full px-space-md py-space-sm rounded-xl bg-surface-container-high/60 font-body-md text-secondary cursor-not-allowed select-none" readonly type="text" value="Sede {{ socio.sede|default:'San Justo, Buenos Aires' }}" />
+                <span class="material-symbols-outlined absolute right-3 top-1/2 -translate-y-1/2 text-secondary/60 text-[18px]" aria-hidden="true">domain</span>
+              </div>
+            </div>
+
+            <div class="flex flex-col gap-1">
+              <div class="flex items-center justify-between">
+                <label for="fecha_nac" class="font-label-md text-label-md text-on-surface">Fecha de Nacimiento</label>
+                <span class="font-label-sm text-label-sm text-secondary">{{ socio.edad|default:"30" }} años</span>
+              </div>
+              <div class="relative">
+                <input id="fecha_nac" class="w-full px-space-md py-space-sm rounded-xl bg-surface-container-high/60 font-body-md text-secondary cursor-not-allowed select-none" readonly type="text" value="{{ socio.fecha_nacimiento|default:'14/08/1994' }}" />
+                <span class="material-symbols-outlined absolute right-3 top-1/2 -translate-y-1/2 text-secondary/60 text-[18px]" aria-hidden="true">cake</span>
+              </div>
+            </div>
+
+            <div class="flex flex-col gap-1">
+              <div class="flex items-center justify-between">
+                <label for="celular" class="font-label-md text-label-md text-on-surface">{{ usuario_form.celular.label }}</label>
+                <span class="font-label-sm text-label-sm text-primary font-bold">Editable</span>
+              </div>
+              <div class="relative">
+                {{ usuario_form.celular }}
+                <span class="material-symbols-outlined absolute left-3 top-1/2 -translate-y-1/2 text-secondary text-[18px]" aria-hidden="true">phone_android</span>
+              </div>
+              {% if usuario_form.celular.errors %}<span class="font-body-sm text-error">{{ usuario_form.celular.errors.0 }}</span>{% endif %}
+            </div>
+
+            <div class="flex flex-col gap-1">
+              <div class="flex items-center justify-between">
+                <label for="email" class="font-label-md text-label-md text-on-surface">{{ usuario_form.email.label }}</label>
+                <span class="font-label-sm text-label-sm text-primary font-bold">Editable</span>
+              </div>
+              <div class="relative">
+                {{ usuario_form.email }}
+                <span class="material-symbols-outlined absolute left-3 top-1/2 -translate-y-1/2 text-secondary text-[18px]" aria-hidden="true">mail</span>
+              </div>
+              {% if usuario_form.email.errors %}<span class="font-body-sm text-error">{{ usuario_form.email.errors.0 }}</span>{% endif %}
+            </div>
+
+            {% if socio_form %}
+            <div class="flex flex-col gap-1">
+              <div class="flex items-center justify-between">
+                <label for="emergencia_nombre" class="font-label-md text-label-md text-on-surface">{{ socio_form.contacto_emergencia_nombre.label }}</label>
+                <span class="font-label-sm text-label-sm text-primary font-bold">Editable</span>
+              </div>
+              <div class="relative">
+                {{ socio_form.contacto_emergencia_nombre }}
+                <span class="material-symbols-outlined absolute left-3 top-1/2 -translate-y-1/2 text-secondary text-[18px]" aria-hidden="true">emergency</span>
+              </div>
+              {% if socio_form.contacto_emergencia_nombre.errors %}<span class="font-body-sm text-error">{{ socio_form.contacto_emergencia_nombre.errors.0 }}</span>{% endif %}
+            </div>
+
+            <div class="flex flex-col gap-1">
+              <div class="flex items-center justify-between">
+                <label for="emergencia_tel" class="font-label-md text-label-md text-on-surface">{{ socio_form.contacto_emergencia_telefono.label }}</label>
+                <span class="font-label-sm text-label-sm text-primary font-bold">Editable</span>
+              </div>
+              <div class="relative">
+                {{ socio_form.contacto_emergencia_telefono }}
+                <span class="material-symbols-outlined absolute left-3 top-1/2 -translate-y-1/2 text-secondary text-[18px]" aria-hidden="true">call</span>
+              </div>
+              {% if socio_form.contacto_emergencia_telefono.errors %}<span class="font-body-sm text-error">{{ socio_form.contacto_emergencia_telefono.errors.0 }}</span>{% endif %}
+            </div>
+
+            <div class="flex flex-col gap-1 md:col-span-2">
+              <div class="flex items-center justify-between">
+                <label for="ocupacion" class="font-label-md text-label-md text-on-surface">{{ socio_form.ocupacion_o_institucion.label }}</label>
+                <span class="font-label-sm text-label-sm text-primary font-bold">Editable</span>
+              </div>
+              <div class="relative">
+                {{ socio_form.ocupacion_o_institucion }}
+                <span class="material-symbols-outlined absolute left-3 top-1/2 -translate-y-1/2 text-secondary text-[18px]" aria-hidden="true">work</span>
+              </div>
+              {% if socio_form.ocupacion_o_institucion.errors %}<span class="font-body-sm text-error">{{ socio_form.ocupacion_o_institucion.errors.0 }}</span>{% endif %}
+            </div>
+            {% endif %}
+            
+          </fieldset>
+
+          <footer class="mt-space-lg pt-space-md border-t border-surface-container flex flex-col sm:flex-row items-center justify-between gap-space-md">
+            <div class="flex items-center gap-space-xs text-secondary">
+              <span class="material-symbols-outlined text-[18px] text-tertiary" aria-hidden="true">contact_support</span>
+              <p class="font-body-sm text-body-sm leading-tight m-0">Para modificar DNI, Nombre o Localidad comunicate con recepción.</p>
+            </div>
+            <div class="flex items-center gap-space-sm w-full sm:w-auto shrink-0">
+              <button id="btn-submit-perfil" class="w-full sm:w-auto px-space-xl py-space-sm rounded-xl bg-primary-container hover:bg-primary-container/90 text-on-primary font-label-lg text-label-lg shadow-sm transition-all flex items-center justify-center gap-space-xs" type="submit">
+                <span class="material-symbols-outlined text-[20px]" aria-hidden="true">save</span>
+                <span>Guardar cambios</span>
+              </button>
+            </div>
+          </footer>
+        </form>
+      </section>
+
+      <!-- HISTORIAL DE ACCESOS -->
+      <section aria-labelledby="heading-historial" class="bg-surface-container-lowest rounded-2xl p-space-xl shadow-sm border border-outline-variant/30 flex flex-col gap-space-lg">
+        <header class="flex flex-col sm:flex-row sm:items-center justify-between gap-space-md pb-space-sm border-b border-surface-container">
+          <div class="flex items-center gap-space-sm">
+            <div class="w-10 h-10 rounded-xl bg-tertiary/10 flex items-center justify-center text-tertiary" aria-hidden="true">
+              <span class="material-symbols-outlined text-[22px]">sensor_door</span>
+            </div>
+            <div>
+              <h2 id="heading-historial" class="font-headline-md text-headline-md text-on-surface m-0">Historial de Accesos</h2>
+              <p class="font-body-sm text-body-sm text-secondary m-0">Registro en tiempo real por torniquetes del club.</p>
+            </div>
+          </div>
+          <div class="flex items-center gap-space-xs px-space-md py-space-xs rounded-xl bg-surface-container text-on-surface">
+            <span class="material-symbols-outlined text-primary text-[20px]" aria-hidden="true">calendar_today</span>
+            <span class="font-label-md text-label-md font-bold">{{ metricas.accesos_mes|default:"14" }} accesos en este mes</span>
+          </div>
+        </header>
+
+        <aside class="p-space-md rounded-xl bg-surface-container-low flex items-start gap-space-sm">
+          <div class="w-8 h-8 rounded-lg bg-tertiary-container flex items-center justify-center text-on-tertiary-container shrink-0" aria-hidden="true">
+            <span class="material-symbols-outlined text-[18px]">fingerprint</span>
+          </div>
+          <div class="flex flex-col">
+            <h3 class="font-headline-sm text-headline-sm text-on-surface m-0">Acceso rápido por DNI</h3>
+            <p class="font-body-sm text-body-sm text-secondary mt-0.5 m-0">El molinete registra tu ingreso automáticamente al validar tu DNI (<strong class="text-on-surface">{{ socio.dni|default:"38.452.190" }}</strong>).</p>
+          </div>
+        </aside>
+
+        <ul class="flex flex-col divide-y divide-surface-container list-none m-0 p-0" id="historial-accesos-lista">
+          {% for acceso in historial_accesos %}
+          <li class="py-space-md flex items-center justify-between gap-space-sm hover:bg-surface/50 rounded-xl px-space-sm transition-colors">
+            <div class="flex items-center gap-space-md">
+              <div class="w-10 h-10 rounded-full {% if acceso.acceso_concedido %}bg-primary-container/20 text-primary{% else %}bg-error-container text-on-error-container{% endif %} flex items-center justify-center shrink-0" aria-hidden="true">
+                <span class="material-symbols-outlined text-[20px]">{% if acceso.acceso_concedido %}how_to_reg{% else %}block{% endif %}</span>
+              </div>
+              <div class="flex flex-col">
+                <div class="flex items-center gap-space-xs">
+                  <span class="font-headline-sm text-headline-sm text-on-surface">{{ acceso.fecha_hora_ingreso|date:"d/m/Y · H:i" }} hs</span>
+                  <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full {% if acceso.acceso_concedido %}bg-primary/10 text-primary{% else %}bg-error-container text-on-error-container{% endif %} font-label-sm text-label-sm font-bold">
+                    <span class="w-1.5 h-1.5 rounded-full {% if acceso.acceso_concedido %}bg-primary-container{% else %}bg-error{% endif %}" aria-hidden="true"></span>
+                    {% if acceso.acceso_concedido %}Acceso permitido{% else %}Acceso rechazado{% endif %}
+                  </span>
+                </div>
+                <span class="font-body-sm text-body-sm text-secondary">{{ acceso.motivo_rechazo|default:"Sede San Justo • Molinete Principal" }}</span>
+              </div>
+            </div>
+            <div class="flex items-center gap-space-xs text-secondary font-label-sm text-label-sm">
+              <span class="hidden sm:inline">DNI validado</span>
+              <span class="material-symbols-outlined {% if acceso.acceso_concedido %}text-primary{% else %}text-error{% endif %} text-[20px]" aria-hidden="true">{% if acceso.acceso_concedido %}check_circle{% else %}cancel{% endif %}</span>
+            </div>
+          </li>
+          {% empty %}
+          <li class="py-space-lg text-center font-body-md text-secondary">
+            Todavía no registrás ingresos en molinete.
+          </li>
+          {% endfor %}
+        </ul>
+
+        <footer class="pt-space-sm flex flex-col sm:flex-row items-center justify-between gap-space-sm">
+          <span class="font-body-sm text-body-sm text-secondary">Mostrando los últimos 5 ingresos.</span>
+          <button class="px-space-md py-space-xs rounded-xl bg-surface-container hover:bg-surface-container-high text-tertiary font-label-md text-label-md transition-colors flex items-center gap-1" type="button">
+            <span>Cargar más accesos</span>
+            <span class="material-symbols-outlined text-[16px]" aria-hidden="true">chevron_right</span>
+          </button>
+        </footer>
+      </section>
+
+    </div>
+  </div>
+</div>
+{% endblock content %}
+
+{% block extra_js %}
+<script>
+document.addEventListener('DOMContentLoaded', () => {
+  document.querySelectorAll('.btn-toggle-password').forEach(btn => {
+    btn.addEventListener('click', function () {
+      const input = this.previousElementSibling;
+      const icon = this.querySelector('.material-symbols-outlined');
+      const mostrar = input.type === 'password';
+      input.type = mostrar ? 'text' : 'password';
+      icon.innerText = mostrar ? 'visibility_off' : 'visibility';
+    });
+  });
+
+  const passwordForm = document.getElementById('password-form');
+  if (passwordForm) {
+    passwordForm.addEventListener('submit', (e) => {
+      const newPwd = document.getElementById('new_password').value;
+      const confirmPwd = document.getElementById('confirm_password').value;
+      if (newPwd !== confirmPwd) {
+        e.preventDefault();
+        alert('Las contraseñas nuevas no coinciden.');
+      }
+    });
+  }
+
+  const imageInput = document.getElementById('profile_image_input');
+  const imagePreview = document.getElementById('profile-img-preview');
+  const deleteFlag = document.getElementById('eliminar_foto_input');
+  const btnDeletePhoto = document.getElementById('btn-delete-photo');
+
+  if (imageInput && imagePreview) {
+    imageInput.addEventListener('change', (e) => {
+      const file = e.target.files[0];
+      if (file) {
+        if (deleteFlag) deleteFlag.value = '0';
+        const reader = new FileReader();
+        reader.onload = (ev) => { imagePreview.src = ev.target.result; };
+        reader.readAsDataURL(file);
+      }
+    });
+
+    if (btnDeletePhoto) {
+      btnDeletePhoto.addEventListener('click', () => {
+        if (confirm('¿Seguro que deseás eliminar tu foto de perfil? Presioná "Guardar cambios" para confirmar.')) {
+          imageInput.value = '';
+          if (deleteFlag) deleteFlag.value = '1';
+          imagePreview.src = 'https://via.placeholder.com/150?text=OF';
+        }
+      });
+    }
+  }
+
+  const btn2fa = document.getElementById('btn-toggle-2fa');
+  if (btn2fa) {
+    btn2fa.addEventListener('click', function () {
+      const knob = this.querySelector('span');
+      const isChecked = this.getAttribute('aria-checked') === 'true';
+      this.setAttribute('aria-checked', String(!isChecked));
+      this.classList.toggle('bg-primary-container', !isChecked);
+      this.classList.toggle('bg-surface-container', isChecked);
+      knob.classList.toggle('translate-x-5', !isChecked);
+    });
+  }
+
+  const btnLogoutAll = document.getElementById('btn-logout-all');
+  if (btnLogoutAll) {
+    btnLogoutAll.addEventListener('click', () => {
+      if (confirm('¿Confirmás cerrar tu sesión actual?')) {
+        window.location.href = "{% url 'logout_front' %}";
+      }
+    });
+  }
+});
+</script>
+{% endblock %}

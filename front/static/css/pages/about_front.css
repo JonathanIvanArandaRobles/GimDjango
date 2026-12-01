@@ -663,6 +663,10 @@
 
  .facilities-cta-wrap {
      margin-top: 4px;
+     display: flex;
+     align-items: center;
+     gap: 16px;
+     flex-wrap: wrap;
  }
 
  .facilities-cta-wrap .btn-primary:hover {

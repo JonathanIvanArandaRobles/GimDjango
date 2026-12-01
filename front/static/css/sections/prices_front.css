@@ -256,6 +256,8 @@
 }
 
 .btn-plan-select {
+    display: block;
+    box-sizing: border-box;
     width: 100%;
     padding: 11px 16px;
     border-radius: 8px;

@@ -1,0 +1,731 @@
+{% extends "base_recepcion.html" %}
+{% load static %}
+
+{% block title %}Clientes · Recepción Oeste Fitness{% endblock title %}
+
+{% block content %}
+<div class="flex flex-col w-full">
+
+  <!-- 1. ENCABEZADO DE LA VISTA -->
+  <header class="flex flex-col md:flex-row md:items-center justify-between gap-space-md mb-space-lg">
+    <div>
+      <div class="flex items-center gap-2">
+        <h1 class="font-headline-lg text-headline-lg text-on-surface tracking-tight">Clientes</h1>
+        <span class="inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-semibold bg-primary/10 text-primary">
+          Sede San Justo
+        </span>
+      </div>
+      <p class="font-body-md text-body-md text-on-surface-variant mt-0.5">
+        Buscá y gestioná la información de los clientes.
+      </p>
+    </div>
+
+    <div class="flex items-center gap-space-sm self-end md:self-auto" role="group" aria-label="Acciones principales de padrón">
+      <button
+        class="hidden sm:inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-surface-container hover:bg-surface-container-high text-on-surface text-label-md font-label-md transition-all shadow-sm cursor-pointer"
+        id="btn-export-quick"
+        type="button">
+        <span class="material-symbols-outlined text-[18px] text-secondary" aria-hidden="true">file_download</span>
+        <span>Exportar</span>
+      </button>
+      <button
+        class="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-primary hover:bg-primary-container text-on-primary text-label-lg font-label-lg shadow-md hover:shadow-lg transition-all duration-150 active:scale-[0.98] cursor-pointer"
+        id="btn-nuevo-cliente"
+        type="button">
+        <span class="material-symbols-outlined text-[20px]" aria-hidden="true">person_add</span>
+        <span>+ Nuevo cliente</span>
+      </button>
+      <button
+        id="hamburger-btn"
+        type="button"
+        class="flex items-center justify-center w-11 h-11 rounded-xl bg-surface-container-lowest hover:bg-surface-container text-on-surface hover:text-primary transition-colors shadow-sm active:scale-95 cursor-pointer shrink-0"
+        title="Abrir menú de navegación"
+        aria-label="Abrir menú lateral">
+        <span class="material-symbols-outlined text-[22px]">menu</span>
+      </button>
+    </div>
+  </header>
+
+  <!-- 2. SECCIÓN DE BÚSQUEDA Y SEGMENTACIÓN OPERATIVA -->
+  <section
+    aria-label="Buscador y filtros de clientes"
+    class="bg-surface-container-lowest rounded-2xl p-space-md shadow-sm mb-space-lg flex flex-col lg:flex-row items-stretch lg:items-center justify-between gap-space-md">
+    
+    <!-- Buscador semántico (<search>) -->
+    <search class="relative flex-1">
+      <label for="input-buscador" class="sr-only">Buscar cliente por Nombre, DNI o Celular</label>
+      <span class="material-symbols-outlined absolute left-3.5 top-1/2 -translate-y-1/2 text-[20px] text-outline" aria-hidden="true">search</span>
+      <input
+        class="w-full pl-11 pr-24 py-3 rounded-xl bg-surface-container-low text-on-surface placeholder:text-outline text-body-md font-body-md focus:outline-none focus:bg-surface-container-lowest focus:ring-2 focus:ring-secondary transition-all"
+        id="input-buscador"
+        placeholder="Buscar por Nombre, DNI o Celular..."
+        type="search"
+        value="" />
+      <div class="absolute right-3 top-1/2 -translate-y-1/2 flex items-center gap-1.5">
+        <button
+          class="p-1 rounded-full text-outline hover:text-on-surface hover:bg-surface-container transition-all cursor-pointer"
+          id="btn-clear-search"
+          title="Limpiar búsqueda"
+           aria-label="Limpiar búsqueda"
+          type="button">
+          <span class="material-symbols-outlined text-[16px]" aria-hidden="true">close</span>
+        </button>
+        <kbd class="hidden sm:inline-block px-1.5 py-0.5 text-[10px] font-semibold tracking-wider rounded bg-surface-container text-on-surface-variant">
+          ESC
+        </kbd>
+      </div>
+    </search>
+
+    <!-- Navegación de Filtros de Estado -->
+    <nav aria-label="Filtrar clientes por estado de membresía" class="flex items-center gap-1.5 p-1 bg-surface-container-low rounded-xl overflow-x-auto">
+      <button
+        class="filter-tab active px-3.5 py-2 rounded-lg font-label-md text-label-md transition-all flex items-center gap-1.5 bg-surface-container-lowest text-on-surface shadow-sm cursor-pointer"
+        aria-pressed="true"
+        type="button">
+        <span>Todos</span>
+        <span class="px-1.5 py-0.2 rounded-full text-[11px] font-bold bg-surface-container text-on-surface-variant">
+          1.420
+        </span>
+      </button>
+      <button
+        class="filter-tab px-3.5 py-2 rounded-lg font-label-md text-label-md transition-all flex items-center gap-1.5 text-on-surface-variant hover:text-on-surface hover:bg-surface-container-lowest/50 cursor-pointer"
+        aria-pressed="false"
+        type="button">
+        <span class="w-2 h-2 rounded-full bg-primary-container" aria-hidden="true"></span>
+        <span>Activos</span>
+        <span class="px-1.5 py-0.2 rounded-full text-[11px] font-semibold bg-surface-container text-on-surface-variant">
+          1.180
+        </span>
+      </button>
+      <button
+        class="filter-tab px-3.5 py-2 rounded-lg font-label-md text-label-md transition-all flex items-center gap-1.5 text-on-surface-variant hover:text-on-surface hover:bg-surface-container-lowest/50 cursor-pointer"
+        aria-pressed="false"
+        type="button">
+        <span class="w-2 h-2 rounded-full bg-error" aria-hidden="true"></span>
+        <span>Vencidos</span>
+        <span class="px-1.5 py-0.2 rounded-full text-[11px] font-semibold bg-surface-container text-on-surface-variant">
+          195
+        </span>
+      </button>
+      <button
+        class="filter-tab px-3.5 py-2 rounded-lg font-label-md text-label-md transition-all flex items-center gap-1.5 text-on-surface-variant hover:text-on-surface hover:bg-surface-container-lowest/50 cursor-pointer"
+        aria-pressed="false"
+        type="button">
+        <span class="w-2 h-2 rounded-full bg-outline" aria-hidden="true"></span>
+        <span>Sin plan</span>
+        <span class="px-1.5 py-0.2 rounded-full text-[11px] font-semibold bg-surface-container text-on-surface-variant">
+          45
+        </span>
+      </button>
+    </nav>
+  </section>
+
+  <!-- 3. CONTENEDOR MAESTRO: PADRÓN (65%) + FICHA DEL SOCIO (35%) -->
+  <div class="grid grid-cols-1 xl:grid-cols-12 gap-space-lg items-start">
+
+    <!-- COLUMNA 1: Sección de Tabla del Padrón General -->
+    <section aria-labelledby="titulo-padron-general" class="xl:col-span-8 flex flex-col gap-space-md">
+      <article class="bg-surface-container-lowest rounded-2xl shadow-sm overflow-hidden flex flex-col">
+        
+        <!-- Cabecera de la tabla -->
+        <header class="px-space-lg py-3 bg-surface-container-lowest flex items-center justify-between border-b border-surface-container-low">
+          <div class="flex items-center gap-2">
+            <span class="material-symbols-outlined text-[18px] text-secondary" aria-hidden="true">badge</span>
+            <h2 id="titulo-padron-general" class="font-label-lg text-label-lg text-on-surface">Padrón General</h2>
+            <span class="text-body-sm font-body-sm text-outline">· Mostrando 5 de 1.420 socios</span>
+          </div>
+          <div class="flex items-center gap-1 text-label-sm font-label-sm text-outline-variant" role="status">
+            <span class="w-2 h-2 rounded-full bg-primary-container animate-pulse" aria-hidden="true"></span>
+            <span class="text-on-surface-variant font-medium">Molinete En Línea</span>
+          </div>
+        </header>
+
+        <!-- Tabla de Datos -->
+        <div class="overflow-x-auto w-full">
+          <table class="w-full text-left border-collapse">
+            <thead>
+              <tr class="bg-surface-container-low text-on-surface-variant font-label-sm text-label-sm uppercase tracking-wider">
+                <th class="py-3 px-space-md font-semibold" scope="col">Cliente</th>
+                <th class="py-3 px-space-md font-semibold" scope="col">Celular</th>
+                <th class="py-3 px-space-md font-semibold" scope="col">Plan Actual</th>
+                <th class="py-3 px-space-md font-semibold" scope="col">Estado</th>
+                <th class="py-3 px-space-md font-semibold" scope="col">Último Acceso Molinete</th>
+                <th class="py-3 px-space-md font-semibold text-right" scope="col">Acción</th>
+              </tr>
+            </thead>
+            <tbody class="divide-y divide-surface-container-low text-body-md font-body-md" id="clients-table-body">
+              <!-- Fila 1 (Seleccionada) -->
+              <tr class="client-row group bg-surface-container/60 hover:bg-surface-container transition-colors cursor-pointer ring-1 ring-inset ring-primary/30" data-client-id="1">
+                <td class="py-3.5 px-space-md">
+                  <div class="flex items-center gap-3">
+                    <figure class="relative w-10 h-10 rounded-full overflow-hidden flex-shrink-0 bg-surface-variant shadow-xs m-0">
+                      <img class="w-full h-full object-cover"
+                        alt="Foto de perfil de Franco Martínez"
+                        src="https://lh3.googleusercontent.com/aida-public/AB6AXuC_6hxFioGjDgSE3wRnKgIBA_a_w7SZiGJ7ImtKqPxRuiiABpN0u5S8SngDxcPg39jh0Sam2-xSjrx-WwiZq3Ssoq-GPYRJSJ5zBvRg2Fo8cSy8ICyeFjbB1y9iLzSUcfBs0TM0BDXP_4dZ9SvoVUPJR_7yO41jpwF0sSHLoL33I21Qzfz20cEVyMk90ud6mZl-NF0X5DoR7uKDMsv0jSKR5Tph9dc9FeYZqhfnXQGVSMsHK-p363oH2w" />
+                    </figure>
+                    <div class="flex flex-col min-w-0">
+                      <span class="font-headline-sm text-body-md font-semibold text-on-surface truncate group-hover:text-primary transition-colors">
+                        Franco Martínez
+                      </span>
+                      <span class="font-body-sm text-body-sm text-outline truncate">DNI 39.452.118</span>
+                    </div>
+                  </div>
+                </td>
+                <td class="py-3.5 px-space-md whitespace-nowrap text-on-surface-variant text-body-sm">
+                  +54 9 11 4982-1204
+                </td>
+                <td class="py-3.5 px-space-md whitespace-nowrap">
+                  <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-surface-container text-on-surface font-label-md text-label-md">
+                    <span class="material-symbols-outlined text-[15px] text-secondary" aria-hidden="true">all_inclusive</span>
+                    Pase Libre Full
+                  </span>
+                </td>
+                <td class="py-3.5 px-space-md whitespace-nowrap">
+                  <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-label-sm font-label-sm bg-primary/10 text-primary font-semibold">
+                    <span class="w-1.5 h-1.5 rounded-full bg-primary-container" aria-hidden="true"></span>
+                    Activo
+                  </span>
+                </td>
+                <td class="py-3.5 px-space-md whitespace-nowrap">
+                  <div class="flex flex-col">
+                    <time datetime="16:22" class="font-label-md text-label-md text-on-surface font-medium">Hoy 16:22</time>
+                    <span class="font-body-sm text-[11px] text-outline">Molinete Principal</span>
+                  </div>
+                </td>
+                <td class="py-3.5 px-space-md text-right whitespace-nowrap">
+                  <button class="view-file-btn inline-flex items-center gap-1 px-3 py-1.5 rounded-lg bg-surface-container-lowest text-primary font-label-md text-label-md hover:bg-primary hover:text-on-primary shadow-xs transition-all cursor-pointer" type="button">
+                    <span>Ver ficha</span>
+                    <span class="material-symbols-outlined text-[16px]" aria-hidden="true">chevron_right</span>
+                  </button>
+                </td>
+              </tr>
+
+              <!-- Fila 2 -->
+              <tr class="client-row group hover:bg-surface-container/40 transition-colors cursor-pointer" data-client-id="2">
+                <td class="py-3.5 px-space-md">
+                  <div class="flex items-center gap-3">
+                    <figure class="relative w-10 h-10 rounded-full overflow-hidden flex-shrink-0 bg-surface-variant shadow-xs m-0">
+                      <img class="w-full h-full object-cover"
+                        alt="Foto de perfil de Camila Soria"
+                        src="https://lh3.googleusercontent.com/aida-public/AB6AXuDwnJsdKTL_Qq2VPvVfuI21f2JQcaNnT2Hvf7FV1fTm2rSuKqxVQaBh0zg9Mz1CPSL7pngeHDKtD4NJBoaEUSGO-jCVq9mYGee41VvZXVymjFwzzSDr3EKWwwuwpGlr_ATqOFwyIYsSabEfTBoy72UREGL-6ZI8fgpFkGpb2PgYAJ9kfBcRWwQzhtjZ-WKhSIhi9Ijm7nmrPa4Z205gzoPjG4PHYoMOFsDFFI1dO2_Vbnmf4RGmK78ZFg" />
+                    </figure>
+                    <div class="flex flex-col min-w-0">
+                      <span class="font-headline-sm text-body-md font-semibold text-on-surface truncate group-hover:text-primary transition-colors">
+                        Camila Soria
+                      </span>
+                      <span class="font-body-sm text-body-sm text-outline truncate">DNI 41.203.992</span>
+                    </div>
+                  </div>
+                </td>
+                <td class="py-3.5 px-space-md whitespace-nowrap text-on-surface-variant text-body-sm">
+                  +54 9 11 5501-8392
+                </td>
+                <td class="py-3.5 px-space-md whitespace-nowrap">
+                  <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-surface-container text-on-surface font-label-md text-label-md">
+                    <span class="material-symbols-outlined text-[15px] text-secondary" aria-hidden="true">fitness_center</span>
+                    Musculación 3x
+                  </span>
+                </td>
+                <td class="py-3.5 px-space-md whitespace-nowrap">
+                  <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-label-sm font-label-sm bg-primary/10 text-primary font-semibold">
+                    <span class="w-1.5 h-1.5 rounded-full bg-primary-container" aria-hidden="true"></span>
+                    Activo
+                  </span>
+                </td>
+                <td class="py-3.5 px-space-md whitespace-nowrap">
+                  <div class="flex flex-col">
+                    <time datetime="15:40" class="font-label-md text-label-md text-on-surface font-medium">Hoy 15:40</time>
+                    <span class="font-body-sm text-[11px] text-outline">Molinete Principal</span>
+                  </div>
+                </td>
+                <td class="py-3.5 px-space-md text-right whitespace-nowrap">
+                  <button class="view-file-btn inline-flex items-center gap-1 px-3 py-1.5 rounded-lg bg-surface-container-low text-on-surface-variant font-label-md text-label-md hover:bg-primary hover:text-on-primary transition-all cursor-pointer" type="button">
+                    <span>Ver ficha</span>
+                    <span class="material-symbols-outlined text-[16px]" aria-hidden="true">chevron_right</span>
+                  </button>
+                </td>
+              </tr>
+
+              <!-- Fila 3 (Vencido) -->
+              <tr class="client-row group hover:bg-surface-container/40 transition-colors cursor-pointer" data-client-id="3">
+                <td class="py-3.5 px-space-md">
+                  <div class="flex items-center gap-3">
+                    <figure class="relative w-10 h-10 rounded-full overflow-hidden flex-shrink-0 bg-surface-variant shadow-xs m-0">
+                      <img class="w-full h-full object-cover"
+                        alt="Foto de perfil de Juan Carlos Vega"
+                        src="https://lh3.googleusercontent.com/aida-public/AB6AXuDU8qaACEP8FlCR8B53nE0Y7cONgsNzZSrvZ_VgD86fKu94aT-0k6LGlYZBFNDdmvBkaYIu-__Yn-vvjADObec8eo8J8MXc2AoagLzol3slOOKlAEjB6Fs7zmS2GvKjQsM3DbtqRfQPsmNxLYyOCbSbIU2hn5XYFx7le7q72ukdw5rr3WwFx6qWLkvDpYQysBXysIkK-ztdrZExdLl91nG3tcaoknveseDKQ6NFXqS03FVI8kuwspYoWg" />
+                    </figure>
+                    <div class="flex flex-col min-w-0">
+                      <span class="font-headline-sm text-body-md font-semibold text-on-surface truncate group-hover:text-primary transition-colors">
+                        Juan Carlos Vega
+                      </span>
+                      <span class="font-body-sm text-body-sm text-outline truncate">DNI 34.881.029</span>
+                    </div>
+                  </div>
+                </td>
+                <td class="py-3.5 px-space-md whitespace-nowrap text-on-surface-variant text-body-sm">
+                  +54 9 11 6321-9944
+                </td>
+                <td class="py-3.5 px-space-md whitespace-nowrap">
+                  <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-surface-container text-on-surface font-label-md text-label-md">
+                    <span class="material-symbols-outlined text-[15px] text-secondary" aria-hidden="true">all_inclusive</span>
+                    Pase Libre Full
+                  </span>
+                </td>
+                <td class="py-3.5 px-space-md whitespace-nowrap">
+                  <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-label-sm font-label-sm bg-error-container text-on-error-container font-semibold">
+                    <span class="w-1.5 h-1.5 rounded-full bg-error" aria-hidden="true"></span>
+                    Vencido
+                  </span>
+                </td>
+                <td class="py-3.5 px-space-md whitespace-nowrap">
+                  <div class="flex flex-col">
+                    <time datetime="19:10" class="font-label-md text-label-md text-error font-medium">Ayer 19:10</time>
+                    <span class="font-body-sm text-[11px] text-error font-medium">Denegado - cuota</span>
+                  </div>
+                </td>
+                <td class="py-3.5 px-space-md text-right whitespace-nowrap">
+                  <button class="view-file-btn inline-flex items-center gap-1 px-3 py-1.5 rounded-lg bg-surface-container-low text-on-surface-variant font-label-md text-label-md hover:bg-primary hover:text-on-primary transition-all cursor-pointer" type="button">
+                    <span>Ver ficha</span>
+                    <span class="material-symbols-outlined text-[16px]" aria-hidden="true">chevron_right</span>
+                  </button>
+                </td>
+              </tr>
+
+              <!-- Fila 4 -->
+              <tr class="client-row group hover:bg-surface-container/40 transition-colors cursor-pointer" data-client-id="4">
+                <td class="py-3.5 px-space-md">
+                  <div class="flex items-center gap-3">
+                    <figure class="relative w-10 h-10 rounded-full overflow-hidden flex-shrink-0 bg-surface-variant shadow-xs m-0">
+                      <img class="w-full h-full object-cover"
+                        alt="Foto de perfil de Mariana Rossi"
+                        src="https://lh3.googleusercontent.com/aida-public/AB6AXuCJjby1mp-fbBmGtBc9shPKLTSSptljO1KGKhuuovFaEZ35H4jONtWqPmzZmpLTNEoEXjasR0r-47Mm-nTzIEPryhDP9gIf9KhPWWl7Ya4VTtQnNkwBtWeH3buOEv_LGkI6-DoXBrF_5L6Yri_bMh1exZJMyIW37vxyeNaHDg4S35C74MDQ6_nHCAmtnzZwf3dz1i4jPZ5TZiBDvV1t98HpG_ISMEYiZSCsMkMSntn0RlBMF8pu4-u7wQ" />
+                    </figure>
+                    <div class="flex flex-col min-w-0">
+                      <span class="font-headline-sm text-body-md font-semibold text-on-surface truncate group-hover:text-primary transition-colors">
+                        Mariana Rossi
+                      </span>
+                      <span class="font-body-sm text-body-sm text-outline truncate">DNI 37.910.445</span>
+                    </div>
+                  </div>
+                </td>
+                <td class="py-3.5 px-space-md whitespace-nowrap text-on-surface-variant text-body-sm">
+                  +54 9 11 3102-7711
+                </td>
+                <td class="py-3.5 px-space-md whitespace-nowrap">
+                  <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-surface-container text-on-surface font-label-md text-label-md">
+                    <span class="material-symbols-outlined text-[15px] text-secondary" aria-hidden="true">directions_bike</span>
+                    Spinning + Funcional
+                  </span>
+                </td>
+                <td class="py-3.5 px-space-md whitespace-nowrap">
+                  <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-label-sm font-label-sm bg-primary/10 text-primary font-semibold">
+                    <span class="w-1.5 h-1.5 rounded-full bg-primary-container" aria-hidden="true"></span>
+                    Activo
+                  </span>
+                </td>
+                <td class="py-3.5 px-space-md whitespace-nowrap">
+                  <div class="flex flex-col">
+                    <time datetime="2025-05-20T18:05" class="font-label-md text-label-md text-on-surface font-medium">20/05 18:05</time>
+                    <span class="font-body-sm text-[11px] text-outline">Molinete Principal</span>
+                  </div>
+                </td>
+                <td class="py-3.5 px-space-md text-right whitespace-nowrap">
+                  <button class="view-file-btn inline-flex items-center gap-1 px-3 py-1.5 rounded-lg bg-surface-container-low text-on-surface-variant font-label-md text-label-md hover:bg-primary hover:text-on-primary transition-all cursor-pointer" type="button">
+                    <span>Ver ficha</span>
+                    <span class="material-symbols-outlined text-[16px]" aria-hidden="true">chevron_right</span>
+                  </button>
+                </td>
+              </tr>
+
+              <!-- Fila 5 (Sin Plan) -->
+              <tr class="client-row group hover:bg-surface-container/40 transition-colors cursor-pointer" data-client-id="5">
+                <td class="py-3.5 px-space-md">
+                  <div class="flex items-center gap-3">
+                    <figure class="relative w-10 h-10 rounded-full overflow-hidden flex-shrink-0 bg-surface-variant shadow-xs m-0">
+                      <img class="w-full h-full object-cover"
+                        alt="Foto de perfil de Lucas Benítez"
+                        src="https://lh3.googleusercontent.com/aida-public/AB6AXuDp3tEA1hLQwoDcud2EAWnrF0Obg5Z93XBnx6iMjYZLT3QAtaG1uBYD3Kfapv_v9k4WkhDVhCmI4Bcv-minXVq9fWaN4b8bohADbm64w5b6K8nmNQSSpe8sTcpjoCZrx90EayrlsHJGYar6BilCrJQA894uUTY3jSKynR_s-r2ELUfYnKpl56R_NDka87Sx1Er_N1mPspJDqAHqKOdB1vcrzX1B4otqCLXMOiHEEW4tJjxahgKdqt6i4g" />
+                    </figure>
+                    <div class="flex flex-col min-w-0">
+                      <span class="font-headline-sm text-body-md font-semibold text-on-surface truncate group-hover:text-primary transition-colors">
+                        Lucas Benítez
+                      </span>
+                      <span class="font-body-sm text-body-sm text-outline truncate">DNI 43.119.820</span>
+                    </div>
+                  </div>
+                </td>
+                <td class="py-3.5 px-space-md whitespace-nowrap text-on-surface-variant text-body-sm">
+                  +54 9 11 2844-0199
+                </td>
+                <td class="py-3.5 px-space-md whitespace-nowrap">
+                  <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-surface-container-low text-outline font-label-md text-label-md">
+                    <span class="material-symbols-outlined text-[15px]" aria-hidden="true">do_not_disturb_on</span>
+                    Sin plan activo
+                  </span>
+                </td>
+                <td class="py-3.5 px-space-md whitespace-nowrap">
+                  <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-label-sm font-label-sm bg-surface-container text-outline font-semibold">
+                    <span class="w-1.5 h-1.5 rounded-full bg-outline" aria-hidden="true"></span>
+                    Sin plan
+                  </span>
+                </td>
+                <td class="py-3.5 px-space-md whitespace-nowrap">
+                  <div class="flex flex-col">
+                    <time datetime="2025-04-12T10:15" class="font-label-md text-label-md text-on-surface font-medium">12/04 10:15</time>
+                    <span class="font-body-sm text-[11px] text-outline">Histórico</span>
+                  </div>
+                </td>
+                <td class="py-3.5 px-space-md text-right whitespace-nowrap">
+                  <button class="view-file-btn inline-flex items-center gap-1 px-3 py-1.5 rounded-lg bg-surface-container-low text-on-surface-variant font-label-md text-label-md hover:bg-primary hover:text-on-primary transition-all cursor-pointer" type="button">
+                    <span>Ver ficha</span>
+                    <span class="material-symbols-outlined text-[16px]" aria-hidden="true">chevron_right</span>
+                  </button>
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <!-- Paginación semántica -->
+        <footer class="p-space-md bg-surface-container-lowest flex items-center justify-between border-t border-surface-container-low">
+          <span class="text-body-sm font-body-sm text-outline">Página 1 de 284</span>
+          <nav aria-label="Paginación del padrón de socios" class="flex items-center gap-1">
+            <button class="p-1.5 rounded-lg text-outline hover:bg-surface-container disabled:opacity-40 cursor-pointer" disabled aria-label="Página anterior" type="button">
+              <span class="material-symbols-outlined text-[18px]" aria-hidden="true">chevron_left</span>
+            </button>
+            <button aria-current="page" class="px-2.5 py-1 rounded-lg bg-primary text-on-primary text-label-sm font-label-sm cursor-pointer" type="button">1</button>
+            <button class="px-2.5 py-1 rounded-lg hover:bg-surface-container text-on-surface text-label-sm font-label-sm cursor-pointer" type="button">2</button>
+            <button class="px-2.5 py-1 rounded-lg hover:bg-surface-container text-on-surface text-label-sm font-label-sm cursor-pointer" type="button">3</button>
+            <span class="px-1 text-outline" aria-hidden="true">...</span>
+            <button class="px-2.5 py-1 rounded-lg hover:bg-surface-container text-on-surface text-label-sm font-label-sm cursor-pointer" type="button">284</button>
+            <button class="p-1.5 rounded-lg text-outline hover:bg-surface-container cursor-pointer" aria-label="Página siguiente" type="button">
+              <span class="material-symbols-outlined text-[18px]" aria-hidden="true">chevron_right</span>
+            </button>
+          </nav>
+        </footer>
+      </article>
+
+      <!-- Aviso operativo al pie de la tabla -->
+      <aside aria-label="Información de seguridad sobre asistencia" class="flex items-center gap-3 p-3.5 rounded-xl bg-surface-container-low text-on-surface-variant text-body-sm font-body-sm">
+        <span class="material-symbols-outlined text-secondary text-[20px] flex-shrink-0" aria-hidden="true">info</span>
+        <p class="m-0">
+          <strong class="font-semibold text-on-surface">Información de seguridad:</strong> El registro de asistencia es automático e irreversible mediante molinete bioplataforma. La recepción no registra asistencia manual.
+        </p>
+      </aside>
+    </section>
+
+    <!-- COLUMNA 2: Ficha lateral del Cliente Seleccionado (35% -> col-span-4) -->
+    <aside aria-labelledby="ficha-socio-nombre" class="xl:col-span-4 flex flex-col gap-space-md sticky top-24">
+      <article class="bg-surface-container-lowest rounded-2xl shadow-md p-space-lg flex flex-col gap-space-lg relative overflow-hidden">
+        <div class="absolute top-0 right-0 w-32 h-32 bg-primary/5 rounded-full blur-2xl pointer-events-none -mr-10 -mt-10" aria-hidden="true"></div>
+
+        <!-- Cabecera de la Ficha: Avatar grande + Info central -->
+        <header class="flex items-start gap-4">
+          <figure class="relative w-16 h-16 rounded-2xl overflow-hidden shadow-sm flex-shrink-0 bg-surface-variant m-0">
+            <img class="w-full h-full object-cover"
+              alt="Retrato de socio Franco Martínez"
+              src="https://lh3.googleusercontent.com/aida-public/AB6AXuAHAzxOwdqMDDK6n7Um2vNUgclxXEYmmDRkO0xgDuYI0uBkrdKvSNVHf3-OuStGei6jN7Lz2en_pP2cXB8kRiJRIuQrXKvKxpqByLiSRkOCLjlY_wj3zq65IALeff1z_yX4RMZSJBJbiGlQrU5tFZnr56hgph4LqrkET_kz22GcCHCB2FbCKlixx0sOfzrb-KCYN91XZZus8jAEra170IOFYzajXOlS2GDl_kq3CeNfBfPteXqq4knPow" />
+            <span class="absolute bottom-1 right-1 w-3.5 h-3.5 bg-primary-container rounded-full ring-2 ring-surface-container-lowest" aria-hidden="true"></span>
+          </figure>
+          <div class="flex flex-col min-w-0 flex-1">
+            <div class="flex items-center justify-between gap-1">
+              <h2 id="ficha-socio-nombre" class="font-headline-md text-headline-md text-on-surface font-bold truncate">
+                Franco Martínez
+              </h2>
+            </div>
+            <p class="font-body-md text-body-md text-outline m-0">DNI 39.452.118</p>
+            <div class="mt-2 flex items-center gap-2">
+              <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-label-sm font-label-sm bg-primary/10 text-primary font-bold">
+                <span class="w-1.5 h-1.5 rounded-full bg-primary-container" aria-hidden="true"></span>
+                Activo
+              </span>
+              <span class="font-label-sm text-[11px] text-outline font-medium">Socio #1842</span>
+            </div>
+          </div>
+        </header>
+
+        <!-- Sección 1: Datos Personales (<dl> Lista de definiciones semántica) -->
+        <section aria-labelledby="heading-datos-personales" class="flex flex-col gap-2.5 pt-2 border-t border-surface-container-low">
+          <header class="flex items-center justify-between">
+            <h3 id="heading-datos-personales" class="font-label-sm text-label-sm text-outline-variant uppercase tracking-wider font-semibold m-0">
+              Datos Personales
+            </h3>
+            <button class="text-secondary hover:text-on-secondary-container text-label-sm font-label-sm flex items-center gap-1 cursor-pointer" id="btn-edit-basic" type="button">
+              <span class="material-symbols-outlined text-[14px]" aria-hidden="true">edit</span>
+              <span>Editar datos básicos</span>
+            </button>
+          </header>
+
+          <dl class="grid grid-cols-1 gap-2 bg-surface-container-low/70 p-3 rounded-xl m-0">
+            <div class="flex items-center gap-2.5 text-body-sm font-body-sm">
+              <dt class="sr-only">Teléfono celular</dt>
+              <span class="material-symbols-outlined text-[17px] text-outline" aria-hidden="true">phone_iphone</span>
+              <dd class="text-on-surface font-medium m-0">+54 9 11 4982-1204</dd>
+            </div>
+            <div class="flex items-center gap-2.5 text-body-sm font-body-sm">
+              <dt class="sr-only">Correo electrónico</dt>
+              <span class="material-symbols-outlined text-[17px] text-outline" aria-hidden="true">mail</span>
+              <dd class="text-on-surface truncate m-0">franco.martinez96@gmail.com</dd>
+            </div>
+            <div class="flex items-center gap-2.5 text-body-sm font-body-sm">
+              <dt class="sr-only">Fecha de nacimiento</dt>
+              <span class="material-symbols-outlined text-[17px] text-outline" aria-hidden="true">cake</span>
+              <dd class="text-on-surface m-0">
+                <time datetime="1996-08-14">14/08/1996</time>
+                <span class="text-outline font-normal">(28 años)</span>
+              </dd>
+            </div>
+            <div class="flex items-center gap-2.5 text-body-sm font-body-sm">
+              <dt class="sr-only">Domicilio</dt>
+              <span class="material-symbols-outlined text-[17px] text-outline" aria-hidden="true">location_on</span>
+              <dd class="text-on-surface truncate m-0">
+                <address class="not-italic inline">Av. de Mayo 840, Ramos Mejía</address>
+              </dd>
+            </div>
+          </dl>
+        </section>
+
+        <!-- Sección 2: Membresía Actual -->
+        <section aria-labelledby="heading-membresia-actual" class="flex flex-col gap-3 pt-1 border-t border-surface-container-low">
+          <header class="flex items-center justify-between">
+            <h3 id="heading-membresia-actual" class="font-label-sm text-label-sm text-outline-variant uppercase tracking-wider font-semibold m-0">
+              Membresía Actual
+            </h3>
+            <span class="px-2 py-0.5 rounded text-[11px] font-semibold bg-secondary-fixed text-on-secondary-fixed-variant">Regular</span>
+          </header>
+
+          <div class="p-3.5 rounded-xl bg-surface-container-low flex flex-col gap-2.5">
+            <div class="flex items-start justify-between">
+              <div>
+                <h4 class="font-headline-sm text-body-md font-bold text-on-surface m-0">Pase Libre Full</h4>
+                <p class="font-body-sm text-[12px] text-outline m-0">Musculación + Clases ilimitadas</p>
+              </div>
+              <span class="font-label-sm text-[11px] font-bold text-primary px-2 py-0.5 rounded bg-primary/10">Al día</span>
+            </div>
+            <div class="mt-1 flex flex-col gap-1.5">
+              <div class="flex justify-between text-[11px] font-body-sm">
+                <time datetime="2025-05-10" class="text-outline">10/05/2025</time>
+                <span class="text-on-surface font-semibold">
+                  Vence: <time datetime="2025-06-10">10/06/2025</time>
+                </span>
+              </div>
+              <div
+                class="w-full h-2 rounded-full bg-surface-container overflow-hidden"
+                role="progressbar"
+                aria-label="Vigencia del plan"
+                aria-valuenow="35"
+                aria-valuemin="0"
+                aria-valuemax="100">
+                <div class="h-full bg-primary-container rounded-full" style="width: 35%;"></div>
+              </div>
+              <span class="text-[12px] text-primary font-medium text-right">Restan 20 días de pase</span>
+            </div>
+          </div>
+
+          <!-- Botón de Asignar Plan / Renovar con selector admin -->
+          <div class="flex flex-col gap-1.5">
+            <button
+              class="w-full py-2.5 px-4 rounded-xl bg-secondary hover:bg-secondary/90 text-on-secondary font-label-lg text-label-lg flex items-center justify-center gap-2 shadow-sm transition-all active:scale-[0.99] cursor-pointer"
+              id="btn-open-renovar"
+              type="button">
+              <span class="material-symbols-outlined text-[18px]" aria-hidden="true">autorenew</span>
+              <span>Asignar plan / Renovar</span>
+            </button>
+            <p class="text-[11px] font-body-sm text-outline text-center flex items-center justify-center gap-1 m-0">
+              <span class="material-symbols-outlined text-[13px]" aria-hidden="true">lock</span>
+              Solo planes preconfigurados por administración.
+            </p>
+          </div>
+        </section>
+
+        <!-- Sección 3: Historial de Accesos (Lista semántica <ul>) -->
+        <section aria-labelledby="heading-historial-accesos" class="flex flex-col gap-2.5 pt-1 border-t border-surface-container-low">
+          <header class="flex items-center justify-between">
+            <h3 id="heading-historial-accesos" class="font-label-sm text-label-sm text-outline-variant uppercase tracking-wider font-semibold m-0">
+              Historial de Accesos
+            </h3>
+            <span class="text-[11px] font-body-sm text-outline">Molinete Automático</span>
+          </header>
+
+          <ul class="flex flex-col gap-2 list-none p-0 m-0">
+            <li class="flex items-center justify-between p-2 rounded-lg bg-surface-container-low/60 text-body-sm">
+              <div class="flex items-center gap-2">
+                <span class="w-2 h-2 rounded-full bg-primary-container" aria-hidden="true"></span>
+                <time datetime="16:22" class="font-medium text-on-surface">Hoy 16:22</time>
+              </div>
+              <span class="text-[12px] text-on-surface-variant font-medium">Acceso permitido (Molinete 1)</span>
+            </li>
+            <li class="flex items-center justify-between p-2 rounded-lg bg-surface-container-low/60 text-body-sm">
+              <div class="flex items-center gap-2">
+                <span class="w-2 h-2 rounded-full bg-primary-container" aria-hidden="true"></span>
+                <time datetime="2025-05-19T18:45" class="font-medium text-on-surface">19/05 18:45</time>
+              </div>
+              <span class="text-[12px] text-on-surface-variant font-medium">Acceso permitido (Molinete 2)</span>
+            </li>
+            <li class="flex items-center justify-between p-2 rounded-lg bg-surface-container-low/60 text-body-sm">
+              <div class="flex items-center gap-2">
+                <span class="w-2 h-2 rounded-full bg-primary-container" aria-hidden="true"></span>
+                <time datetime="2025-05-17T17:10" class="font-medium text-on-surface">17/05 17:10</time>
+              </div>
+              <span class="text-[12px] text-on-surface-variant font-medium">Acceso permitido (Molinete 1)</span>
+            </li>
+            <li class="flex items-center justify-between p-2 rounded-lg bg-surface-container-low/60 text-body-sm">
+              <div class="flex items-center gap-2">
+                <span class="w-2 h-2 rounded-full bg-primary-container" aria-hidden="true"></span>
+                <time datetime="2025-05-15T19:30" class="font-medium text-on-surface">15/05 19:30</time>
+              </div>
+              <span class="text-[12px] text-on-surface-variant font-medium">Acceso permitido (Molinete 1)</span>
+            </li>
+          </ul>
+        </section>
+
+        <!-- Sección 4: Acciones Rápidas del Cliente (<nav>) -->
+        <nav aria-labelledby="heading-acciones-cliente" class="flex flex-col gap-2 pt-1 border-t border-surface-container-low">
+          <h3 id="heading-acciones-cliente" class="font-label-sm text-label-sm text-outline-variant uppercase tracking-wider font-semibold m-0">
+            Acciones Rápidas
+          </h3>
+          <ul class="grid grid-cols-1 gap-2 list-none p-0 m-0">
+            <li>
+              <a href="{% url 'recepcionista:pagos' %}"
+                class="w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl bg-surface-container-low hover:bg-surface-container text-on-surface font-label-md text-label-md transition-all text-left">
+                <div class="flex items-center gap-2.5">
+                  <span class="material-symbols-outlined text-[18px] text-primary" aria-hidden="true">point_of_sale</span>
+                  <span>Cobrar renovación / Ver pagos</span>
+                </div>
+                <span class="material-symbols-outlined text-[16px] text-outline" aria-hidden="true">arrow_forward</span>
+              </a>
+            </li>
+            <li>
+              <a href="{% url 'recepcionista:clases_reservas' %}"
+                class="w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl bg-surface-container-low hover:bg-surface-container text-on-surface font-label-md text-label-md transition-all text-left">
+                <div class="flex items-center gap-2.5">
+                  <span class="material-symbols-outlined text-[18px] text-secondary" aria-hidden="true">event_available</span>
+                  <span>Reservar clase</span>
+                </div>
+                <span class="material-symbols-outlined text-[16px] text-outline" aria-hidden="true">arrow_forward</span>
+              </a>
+            </li>
+            <li>
+              <button
+                class="w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl bg-surface-container-low hover:bg-surface-container text-on-surface font-label-md text-label-md transition-all text-left cursor-pointer"
+                type="button">
+                <div class="flex items-center gap-2.5">
+                  <span class="material-symbols-outlined text-[18px] text-outline" aria-hidden="true">receipt_long</span>
+                  <span>Historial de accesos completo</span>
+                </div>
+                <span class="material-symbols-outlined text-[16px] text-outline" aria-hidden="true">arrow_forward</span>
+              </button>
+            </li>
+          </ul>
+        </nav>
+
+      </article>
+    </aside>
+
+  </div>
+</div>
+{% endblock content %}
+
+{% block modals %}
+<!-- Modal Semántico: Asignar Plan / Renovar -->
+<div
+  class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-inverse-surface/60 backdrop-blur-sm hidden"
+  id="modal-renovacion"
+  role="dialog"
+  aria-modal="true"
+  aria-labelledby="modal-renovacion-titulo">
+  
+  <article class="bg-surface-container-lowest rounded-2xl shadow-2xl max-w-lg w-full p-space-lg flex flex-col gap-space-md animate-in fade-in zoom-in-95 duration-150">
+    <header class="flex items-center justify-between pb-3 border-b border-surface-container-low">
+      <div class="flex items-center gap-2.5">
+        <div class="w-9 h-9 rounded-xl bg-secondary/10 text-secondary flex items-center justify-center">
+          <span class="material-symbols-outlined text-[20px]" aria-hidden="true">autorenew</span>
+        </div>
+        <div>
+          <h2 id="modal-renovacion-titulo" class="font-headline-sm text-headline-sm text-on-surface m-0">Asignar / Renovar Plan</h2>
+          <p class="text-body-sm font-body-sm text-outline m-0">Cliente: Franco Martínez (DNI 39.452.118)</p>
+        </div>
+      </div>
+      <button
+        class="p-1 rounded-full text-outline hover:text-on-surface hover:bg-surface-container cursor-pointer"
+        id="btn-close-modal"
+        aria-label="Cerrar modal"
+        type="button">
+        <span class="material-symbols-outlined text-[20px]" aria-hidden="true">close</span>
+      </button>
+    </header>
+
+    <form class="flex flex-col gap-space-md py-1" onsubmit="return false;">
+      <fieldset class="border-0 p-0 m-0 flex flex-col gap-2.5">
+        <legend class="font-label-md text-label-md text-on-surface font-semibold mb-2">
+          Seleccionar Plan Habilitado (Configurado por Administración)
+        </legend>
+
+        <label class="flex items-start gap-3 p-3.5 rounded-xl border-2 border-primary bg-primary/5 cursor-pointer">
+          <input checked class="mt-1 accent-primary" name="plan-selection" type="radio" value="pase_libre_mensual" />
+          <div class="flex-1">
+            <div class="flex justify-between items-center">
+              <span class="font-headline-sm text-body-md font-bold text-on-surface">Pase Libre Mensual</span>
+              <span class="font-headline-sm text-body-md font-bold text-primary">$ 28.000</span>
+            </div>
+            <p class="font-body-sm text-[12px] text-outline mt-0.5 m-0">
+              Acceso sin límite a sala de musculación y clases grupales. Vigencia 30 días.
+            </p>
+          </div>
+        </label>
+
+        <label class="flex items-start gap-3 p-3.5 rounded-xl border border-surface-container hover:bg-surface-container-low cursor-pointer">
+          <input class="mt-1 accent-primary" name="plan-selection" type="radio" value="pase_libre_trimestral" />
+          <div class="flex-1">
+            <div class="flex justify-between items-center">
+              <span class="font-headline-sm text-body-md font-bold text-on-surface">Pase Libre Trimestral</span>
+              <span class="font-headline-sm text-body-md font-bold text-secondary">$ 75.000</span>
+            </div>
+            <p class="font-body-sm text-[12px] text-outline mt-0.5 m-0">
+              Pase integral por 90 días con bonificación de arancel administrativo.
+            </p>
+          </div>
+        </label>
+
+        <label class="flex items-start gap-3 p-3.5 rounded-xl border border-surface-container hover:bg-surface-container-low cursor-pointer">
+          <input class="mt-1 accent-primary" name="plan-selection" type="radio" value="musculacion_3x" />
+          <div class="flex-1">
+            <div class="flex justify-between items-center">
+              <span class="font-headline-sm text-body-md font-bold text-on-surface">Musculación 3x por semana</span>
+              <span class="font-headline-sm text-body-md font-bold text-on-surface">$ 22.000</span>
+            </div>
+            <p class="font-body-sm text-[12px] text-outline mt-0.5 m-0">
+              3 ingresos semanales con control estricto de molinete.
+            </p>
+          </div>
+        </label>
+      </fieldset>
+
+      <div class="bg-surface-container-low p-3 rounded-xl flex items-center justify-between text-body-sm">
+        <span class="text-on-surface-variant font-medium">Fecha de inicio:</span>
+        <time datetime="{% now 'Y-m-d' %}" class="font-bold text-on-surface">Hoy ({% now "d/m/Y" %})</time>
+      </div>
+
+      <footer class="flex items-center justify-end gap-2 pt-2 border-t border-surface-container-low">
+        <button
+          class="px-4 py-2.5 rounded-xl text-on-surface-variant font-label-md text-label-md hover:bg-surface-container cursor-pointer"
+          id="btn-cancel-renovar"
+          type="button">
+          Cancelar
+        </button>
+        <button
+          class="px-5 py-2.5 rounded-xl bg-primary hover:bg-primary-container text-on-primary font-label-md text-label-md font-bold shadow-md transition-all cursor-pointer"
+          id="btn-confirm-renovar"
+          type="submit">
+          Continuar a Cobro
+        </button>
+      </footer>
+    </form>
+  </article>
+</div>
+{% endblock modals %}
+
+{% block extra_js %}
+  <script src="{% static 'js/clientes.js' %}"></script>
+{% endblock extra_js %}

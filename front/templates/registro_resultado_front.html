@@ -1,0 +1,47 @@
+{% extends 'base_front.html' %}
+{% load static %}
+
+{% block title %}Oeste Fitness Club — Estado de tu Alta{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'css/pages/auth_front.css' %}">
+{% endblock %}
+
+{% block content %}
+<section class="auth-section">
+    <div class="auth-container auth-container-narrow">
+        <div class="auth-card login-glass-card" style="text-align:center;" data-aos="fade-up">
+
+            {% if pago and pago.estado == 'Pagado' %}
+                <div class="result-icon-circle result-ok"><i class='bx bx-check'></i></div>
+                <h1 class="auth-title login-title">¡MEMBRESÍA <span class="green-accent">ACTIVA</span>!</h1>
+                <p class="auth-subtitle">Tu pago por Mercado Pago fue acreditado y tu cuenta ya está lista.</p>
+            {% elif resultado == 'rechazado' or resultado == 'failure' %}
+                <div class="result-icon-circle result-warn"><i class='bx bx-error'></i></div>
+                <h1 class="auth-title login-title">PAGO <span style="color:#facc15;">PENDIENTE</span></h1>
+                <p class="auth-subtitle">Tu cuenta fue creada, pero el pago en Mercado Pago no se completó. Podés abonarlo en recepción.</p>
+            {% else %}
+                <div class="result-icon-circle result-info"><i class='bx bx-store'></i></div>
+                <h1 class="auth-title login-title">¡CUENTA <span class="green-accent">CREADA</span>!</h1>
+                <p class="auth-subtitle">Tu alta quedó registrada como <strong>Pago Pendiente</strong>. Acercate a recepción para abonar y tomarte la foto del molinete.</p>
+            {% endif %}
+
+            {% if pago %}
+            <div class="result-summary-box">
+                <div><span>Comprobante</span><strong>{{ pago.numero_comprobante }}</strong></div>
+                <div><span>Socio</span><strong>{{ pago.socio.usuario.first_name }} {{ pago.socio.usuario.last_name }}</strong></div>
+                <div><span>Plan</span><strong>{{ pago.inscripcion.plan.nombre_plan }}</strong></div>
+                <div><span>Importe</span><strong style="color:var(--green-hover);">${{ pago.monto_total|floatformat:0 }}</strong></div>
+                <div><span>Estado</span><strong>{{ pago.estado }}</strong></div>
+            </div>
+            {% endif %}
+
+            <a href="{% url 'index_front' %}" class="btn-auth-submit" style="margin-top:16px;">
+                <i class='bx bx-home'></i> VOLVER AL INICIO
+            </a>
+        </div>
+    </div>
+</section>
+{% endblock %}
+
+{% block modal_consulta %}{% endblock %}

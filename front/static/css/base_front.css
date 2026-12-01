@@ -167,6 +167,85 @@
 
 
 
+ .btn-outline-inline {
+     display: inline-flex;
+     align-items: center;
+     justify-content: center;
+     gap: 8px;
+     padding: 14px 32px;
+     font-size: 18px;
+     border-radius: 6px;
+     border: 1.5px solid rgba(255, 255, 255, 0.3);
+     background: transparent;
+     color: #FFFFFF;
+     font-family: 'Anton', sans-serif;
+     text-transform: uppercase;
+     letter-spacing: 0.05em;
+     transition: all 0.3s ease;
+     white-space: nowrap;
+     cursor: pointer;
+ }
+
+ .btn-outline-inline:hover {
+     border-color: var(--cyan-glow);
+     box-shadow: 0 0 20px rgba(0, 210, 255, 0.5);
+     transform: translateY(-4px);
+ }
+
+
+
+
+
+ .btn-wa-outline {
+     display: inline-flex;
+     align-items: center;
+     justify-content: center;
+     gap: 20px;
+     padding: 12px 32px;
+     font-size: 20px;
+     border-radius: 6px;
+     border: 1px solid #FFFFFF;
+     background: rgba(37, 211, 102, 0.08);
+     color: #FFFFFF;
+     font-family: 'Anton', sans-serif;
+     text-transform: uppercase;
+     letter-spacing: 0.05em;
+     transition: all 0.35s cubic-bezier(0.34, 1.56, 0.64, 1);
+     white-space: nowrap;
+     cursor: pointer;
+ }
+
+ .btn-wa-outline i {
+     font-size: 22px;
+     color: #25D366;
+     transition: transform 0.35s cubic-bezier(0.34, 1.56, 0.64, 1);
+ }
+
+ .btn-wa-outline:hover {
+     background: rgba(37, 211, 102, 0.14);
+     border-color: #25D366;
+     color: #FFFFFF;
+     box-shadow: 0 0 22px rgba(37, 211, 102, 0.95);
+     transform: translateY(-6px);
+ }
+
+ .btn-wa-outline:hover i {
+     color: #25D366;
+     transform: scale(1.3);
+ }
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 
 
@@ -756,9 +835,17 @@
      transform: rotate(90deg);
  }
 
- .socio-modal-header {
+ .modal-glass-card.modal-consulta-card {
+     text-align: left;
+     max-width: 480px;
+     padding: 32px 28px;
+ }
+
+ .modal-consulta-card .socio-modal-header {
      text-align: center;
+     margin-top: 6px;
      margin-bottom: 20px;
+     padding: 0;
  }
 
  .socio-wa-icon {
@@ -767,41 +854,44 @@
      margin-bottom: 4px;
  }
 
- .modal-title {
-     font-family: 'Anton', sans-serif;
-     font-size: 40px;
-     color: #FFFFFF;
-     letter-spacing: 0.03em;
-     margin-bottom: 6px;
- }
-
-
-
- /* Alineación horizontal del ícono y el título */
- .socio-modal-header .modal-title-wrap {
+ /* Ícono + Título centrados y separados de la cruz */
+ .modal-consulta-card .modal-title-wrap {
      display: inline-flex;
      align-items: center;
      justify-content: center;
      gap: 10px;
+     margin-bottom: 10px;
+     padding: 0 30px;
  }
 
- /* Estilo del ícono en la misma línea */
- .socio-modal-header .socio-wa-icon-title {
-     font-size: 3rem;
+ .modal-consulta-card .socio-wa-icon-title {
+     font-size: 2.7rem;
      color: #25D366;
      line-height: 1;
  }
 
- /* Quitar margen inferior residual del h2 */
- .socio-modal-header .modal-title {
+ .modal-consulta-card .modal-title {
+     font-family: 'Anton', sans-serif;
+     font-size: 38px;
+     font-weight: 400;
+     color: #FFFFFF;
+     letter-spacing: 0.03em;
+     line-height: 1.05;
      margin: 0;
  }
 
-
-
- .modal-description {
-     font-size: 18px;
+ /* Subtítulo y labels del formulario alineados a la izquierda */
+ .modal-consulta-card .modal-description {
+     font-size: 16.5px;
+     line-height: 1.45;
      color: rgba(255, 255, 255, 0.75);
+     text-align: left;
+     margin: 0;
+ }
+
+ .modal-consulta-card .form-group,
+ .modal-consulta-card .form-group label {
+     text-align: left;
  }
 
  .socio-form-grid {
@@ -864,7 +954,8 @@
      background: #25D366;
      color: #0A0A0A;
      font-family: 'Anton', sans-serif;
-     font-size: 18px;
+     font-size: 20px;
+     letter-spacing: 0.04em;
      border: none;
      padding: 12px;
      border-radius: 8px;
@@ -873,12 +964,13 @@
      align-items: center;
      justify-content: center;
      gap: 8px;
-     transition: all 0.3s ease;
+     transition: background-color 0.25s ease, box-shadow 0.25s ease, transform 0.25s ease;
  }
 
  .btn-socio-submit:hover {
      background: #20ba5a;
-     box-shadow: 0 0 20px rgba(37, 211, 102, 0.5);
+     box-shadow: 0 0 20px rgba(37, 211, 102, 0.55);
+     transform: translateY(-2px);
  }
 
 

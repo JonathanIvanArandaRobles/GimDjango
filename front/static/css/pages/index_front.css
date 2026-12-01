@@ -453,6 +453,22 @@
 
  .about-cta {
      margin-top: 24px;
+     display: flex;
+     align-items: center;
+     gap: 28px;
+     flex-wrap: wrap;
+ }
+
+ .about-cta .btn-primary {
+     white-space: nowrap;
+     padding: 12px 26px;
+     font-size: 18px;
+ }
+
+ .about-cta .btn-outline {
+     white-space: nowrap;
+     padding: 10px 26px;
+     font-size: 18px;
  }
 
  .btn-lift {

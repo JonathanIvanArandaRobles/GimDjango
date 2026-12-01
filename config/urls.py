@@ -20,13 +20,18 @@ from django.conf import settings
 from django.conf.urls.static import static
 
 urlpatterns = [
+    # Delega absolutamente todas las rutas a la app 'front'
+    path('', include('front.urls')),
+    
     path('admin/', admin.site.urls),
 
     # Rutas del panel de gerencia (ej: /gerente/dashboard/, /gerente/clientes/, etc.)
     path('gerente/', include('gerente.urls')),
     
-    # Delega absolutamente todas las rutas a la app 'front'
-    path('', include('front.urls')),
+    # Rutas del panel del recepcionista (recepcion)
+    path('recepcionista/', include('recepcionista.urls')),
+    
+    path('socio/', include('socio.urls')),
 ]
 
 # Permite renderizar las fotos/videos subidas en desarrollo

@@ -1,0 +1,2203 @@
+{% extends 'base_gerente.html' %}
+{% load static %}
+
+{% block title %}
+  Oeste Club - Gestión Web (CMS)
+{% endblock %}
+
+{% block content %}
+  <!-- CONTENEDOR PRINCIPAL (MAIN) -->
+  <div class="flex-1 flex flex-col min-w-0 h-full overflow-hidden w-full">
+    <!-- HEADER SUPERIOR -->
+    <header class="bg-white border-b border-slate-200 shrink-0 px-6 py-4 flex flex-col md:flex-row md:items-center justify-between gap-4 z-10 shadow-sm">
+      <div class="flex items-center gap-3">
+        <div>
+          <div class="flex items-center gap-2.5 flex-wrap">
+            <h1 class="text-xl md:text-2xl font-black text-slate-900 tracking-tight">Gestión Web</h1>
+            <span class="bg-emerald-100 text-emerald-800 text-[11px] font-bold px-2.5 py-0.5 rounded-full border border-emerald-200 uppercase tracking-wide flex items-center gap-1">
+              <span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>
+              SEDE CENTRAL SAN JUSTO
+            </span>
+            <span class="bg-teal-50 text-teal-700 text-[11px] font-semibold px-2 py-0.5 rounded-md border border-teal-200/60 hidden sm:inline-flex items-center gap-1"><span class="material-symbols-outlined text-xs">public</span> Portal Online</span>
+          </div>
+          <p class="text-xs md:text-sm text-slate-500 font-normal mt-0.5">Administración de contenidos del portal público</p>
+        </div>
+      </div>
+
+
+      <!-- Acciones de Cabecera -->
+      <div class="flex items-center gap-2.5 self-end md:self-auto">
+        
+        <!-- 1. Botón Descartar Cambios -->
+        <button type="button" onclick="window.location.reload();" class="hidden sm:inline-flex items-center gap-1.5 px-3 py-1.5 bg-white border border-slate-200 hover:bg-rose-50 hover:text-rose-700 hover:border-rose-200 text-slate-700 text-xs font-bold rounded-lg transition-all shadow-sm cursor-pointer" title="Descartar cambios no guardados">
+          <span class="material-symbols-outlined text-sm">undo</span>
+          Descartar
+        </button>
+
+        <!-- 2. Botón Ver Sitio Público (Dinámico) -->
+        <a class="hidden sm:inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold text-slate-600 bg-slate-100 hover:bg-slate-200 rounded-lg border border-slate-200 transition-colors" href="{% url 'index_front' %}" target="_blank" title="Ver portal público">
+          <span class="material-symbols-outlined text-sm">open_in_new</span>
+          Ver Sitio
+        </a>
+
+        <!-- 3. Botón Guardar / Publicar Global -->
+        <button type="button" id="btn-publicar-global" class="inline-flex items-center gap-2 px-4 py-2 bg-emerald-600 hover:bg-emerald-700 text-white text-xs md:text-sm font-bold rounded-xl shadow-md shadow-emerald-600/20 transition-all hover:shadow-lg hover:shadow-emerald-600/30 cursor-pointer active:scale-95">
+          <span class="material-symbols-outlined text-base">cloud_sync</span>
+          Publicar Cambios
+        </button>
+
+        <!-- BOTÓN HAMBURGUESA FIJO -->
+        <button id="hamburger-btn" class="flex items-center justify-center w-10 h-10 bg-slate-100 hover:bg-slate-200 border border-slate-200 rounded-xl text-slate-700 hover:text-emerald-700 shadow-sm transition active:scale-95 cursor-pointer shrink-0 ml-1" type="button" title="Abrir menú lateral">
+          <svg id="hamburger-icon" class="w-5 h-5 transition-transform duration-200" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16"></path>
+          </svg>
+        </button>
+      </div>
+    </header>
+
+    <!-- NAVEGACIÓN POR PESTAÑAS (TABS HORIZONTALES AJUSTADO) -->
+    <div class="bg-white border-b border-slate-200 px-6 shrink-0 overflow-x-auto scrollbar-none">
+      <nav aria-label="Tabs" class="flex items-center space-x-1 sm:space-x-4 min-w-max py-1">
+        <!-- Tab 1 -->
+        <button class="tab-button flex items-center gap-2 py-3 px-3 text-sm font-bold border-b-2 border-transparent text-slate-500 hover:text-slate-800 transition-colors" id="btn-tab-landings" onclick="switchTab('tab-landings')">
+          <span class="material-symbols-outlined text-lg">sports_gymnastics</span>
+          Clases
+        </button>
+        <!-- Tab 2 -->
+        <button class="tab-button flex items-center gap-2 py-3 px-3 text-sm font-semibold border-b-2 border-transparent text-slate-500 hover:text-slate-800 transition-colors" id="btn-tab-contacto" onclick="switchTab('tab-contacto')">
+          <span class="material-symbols-outlined text-lg">contact_support</span>
+          Contacto
+        </button>
+        <!-- Tab 3 -->
+        <button class="tab-button flex items-center gap-2 py-3 px-3 text-sm font-semibold border-b-2 border-transparent text-slate-500 hover:text-slate-800 transition-colors" id="btn-tab-faq" onclick="switchTab('tab-faq')">
+          <span class="material-symbols-outlined text-lg">quiz</span>
+          Preguntas Frecuentes
+        </button>
+        <!-- Tab 4 -->
+        <button class="tab-button flex items-center gap-2 py-3 px-3 text-sm font-semibold border-b-2 border-transparent text-slate-500 hover:text-slate-800 transition-colors" id="btn-tab-testimonios" onclick="switchTab('tab-testimonios')">
+          <span class="material-symbols-outlined text-lg">reviews</span>
+          Testimonios de Google
+        </button>
+        <!-- Tab 5 -->
+        <button class="tab-button flex items-center gap-2 py-3 px-3 text-sm font-semibold border-b-2 border-transparent text-slate-500 hover:text-slate-800 transition-colors" id="btn-tab-galerias" onclick="switchTab('tab-galerias')">
+          <span class="material-symbols-outlined text-lg">photo_library</span>
+          Carga de Imagenes
+        </button>
+        <!-- Tab 6: Profesores -->
+        <button class="tab-button flex items-center gap-2 py-3 px-3 text-sm font-semibold border-b-2 border-transparent text-slate-500 hover:text-slate-800 transition-colors" id="btn-tab-profesores" onclick="switchTab('tab-profesores')">
+          <span class="material-symbols-outlined text-lg">badge</span>
+          Profesores
+        </button>
+      </nav>
+    </div>
+
+    <!-- MAIN SCROLLABLE BODY -->
+    <main class="flex-1 overflow-y-auto p-4 md:p-8 bg-slate-50">
+      <div class="max-w-7xl mx-auto space-y-6">
+
+        <!-- ALERTAS GLOBALES DE GUARDADO -->
+        {% if messages %}
+          {% for message in messages %}
+            <div class="flex items-center gap-2 px-4 py-3 rounded-xl {% if message.tags == 'error' %}bg-rose-50 border-rose-200 text-rose-700{% else %}bg-emerald-50 border-emerald-200 text-emerald-700{% endif %} border text-sm font-bold animate-fade-in shadow-sm w-full">
+              <span class="material-symbols-outlined text-lg">{% if message.tags == 'error' %}error{% else %}check_circle{% endif %}</span>
+              {{ message }}
+            </div>
+          {% endfor %}
+        {% endif %}
+
+
+
+
+        <!-- ============================================================= -->
+        <!-- TAB 1: LANDINGS DE CLASES (CONTENIDO WEB) -->
+        <!-- ============================================================= -->
+        <section class="tab-content hidden space-y-6" id="tab-landings">
+          {% if sin_clases %}
+            <!-- ESTADO VACÍO: RESTRICCIÓN SI NO HAY CLASES CREADAS OPERATIVAMENTE -->
+            <div class="p-12 bg-white rounded-2xl border border-slate-200 shadow-sm text-center flex flex-col items-center justify-center mt-6">
+              <div class="w-20 h-20 rounded-full bg-slate-50 text-slate-300 flex items-center justify-center mb-5 border border-slate-100 shadow-inner">
+                <span class="material-symbols-outlined text-[40px]">sports_gymnastics</span>
+              </div>
+              <h4 class="text-lg text-slate-900 font-extrabold tracking-tight">No hay disciplinas operativas configuradas</h4>
+              <p class="text-sm text-slate-500 mt-2 max-w-md mx-auto leading-relaxed">Para poder configurar el diseño y el marketing de una landing page, primero debes crear la clase (y asignarle horarios) desde la pestaña operativa del sistema.</p>
+              <a href="{% url 'clases' %}" class="mt-6 inline-flex items-center gap-2 px-6 py-3 rounded-xl bg-slate-900 text-white font-bold shadow-md hover:bg-slate-800 transition-all">
+                <span class="material-symbols-outlined text-base">calendar_month</span>
+                Ir a Gestión de Clases
+              </a>
+            </div>
+          {% else %}
+            <!-- Selector de Disciplina & Mensaje de Éxito -->
+            <div class="bg-white p-5 rounded-2xl border border-slate-200/90 shadow-sm flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
+              <!-- Lado Izquierdo: Selector -->
+              <div class="flex items-center gap-3 w-full sm:w-auto">
+                <label class="text-xs font-bold text-slate-500 uppercase tracking-wider whitespace-nowrap" for="disciplina-select">Disciplina en Edición:</label>
+                <div class="relative w-full sm:w-64">
+                  <!-- SELECTOR DINÁMICO DE CLASES -->
+                  <select class="w-full bg-slate-50 border border-slate-300 text-slate-900 text-sm rounded-xl focus:ring-emerald-500 focus:border-emerald-500 block p-2.5 font-bold appearance-none pr-8 cursor-pointer" id="disciplina-select" onchange="window.location.href='?clase_id=' + this.value;">
+                    {% for c in clases_disponibles %}
+                      {% if c.id == clase_actual.id %}
+                        <option value="{{ c.id }}" selected="selected">{{ c.nombre }}</option>
+                      {% else %}
+                        <option value="{{ c.id }}">{{ c.nombre }}</option>
+                      {% endif %}
+                    {% endfor %}
+                  </select>
+                  <span class="material-symbols-outlined absolute right-2.5 top-2.5 text-slate-400 pointer-events-none text-xl">arrow_drop_down</span>
+                </div>
+                <span class="inline-flex items-center px-2.5 py-1 rounded-full text-xs font-semibold bg-emerald-100 text-emerald-800">Editando Ahora</span>
+              </div>
+
+              <!-- Lado Derecho: Mensajes y Botón Puente -->
+              <div class="flex items-center gap-3 w-full sm:w-auto justify-end">
+                
+
+                <!-- BOTÓN HACIA GESTIÓN OPERATIVA -->
+                <a href="{% url 'clases' %}" class="inline-flex items-center gap-1.5 px-4 py-2.5 bg-white border border-slate-300 hover:bg-slate-50 hover:text-emerald-700 text-slate-700 text-xs font-bold rounded-xl transition-colors shadow-sm whitespace-nowrap">
+                  <span class="material-symbols-outlined text-sm text-slate-400">calendar_month</span>
+                  Configurar Horarios de Clases
+                </a>
+              </div>
+            </div>
+
+            <!-- Caja de Notificación Informativa -->
+            <div class="bg-blue-50/80 border border-blue-200 rounded-2xl p-4 flex items-start gap-3 shadow-xs">
+              <span class="material-symbols-outlined text-blue-600 text-2xl shrink-0 mt-0.5">info</span>
+              <div>
+                <h5 class="text-sm font-bold text-blue-900">Presentación y Marketing de la Clase</h5>
+                <p class="text-xs md:text-sm text-blue-700 mt-0.5">
+                  Estás editando la landing page pública de <strong class="uppercase">{{ clase_actual.nombre }}</strong>. Los horarios semanales y los profesores a cargo se toman directamente desde la pestaña
+                  <a href="{% url 'clases' %}" class="font-bold underline hover:text-blue-900">"Clases"</a>.
+                </p>
+              </div>
+            </div>
+
+            <!-- FORMULARIO CONECTADO A DJANGO -->
+            <form class="space-y-6" id="landing-form" method="POST" enctype="multipart/form-data">
+              {% csrf_token %}
+
+              <!-- BLOQUE 1: HERO (ENCABEZADO PRINCIPAL) -->
+              <div class="bg-white p-6 rounded-2xl border border-slate-200/90 shadow-sm space-y-6">
+                <div class="flex items-center gap-2.5 pb-3 border-b border-slate-100">
+                  <span class="material-symbols-outlined text-emerald-600">badge</span>
+                  <h3 class="text-base font-bold text-slate-900">1. HERO (ENCABEZADO PRINCIPAL)</h3>
+                </div>
+
+                <!-- FILA PRINCIPAL: TEXTOS (IZQ) E IMAGEN (DER) -->
+                <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 items-stretch">
+                  <!-- Columna Izquierda: Textos -->
+                  <div class="bg-slate-50/80 border border-slate-200 rounded-2xl p-5 space-y-4 flex flex-col h-full">
+                    <div>
+                      <label class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1.5">Nombre de la clase (Solo lectura)</label>
+                      {{ form.nombre }}
+                    </div>
+                    <div>
+                      <label class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1.5">Slug / URL (Solo lectura)</label>
+                      <div class="flex items-center rounded-xl bg-slate-50 border border-slate-200 overflow-hidden">
+                        <span class="text-xs font-medium text-slate-400 bg-slate-100 px-3 py-2.5 border-r border-slate-200 select-none">/clases/</span>
+                        {{ form.slug }}
+                      </div>
+                    </div>
+                    <div class="flex-1 flex flex-col">
+                      <label class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1.5">Bajada de texto (Hero)</label>
+                      {{ form.descripcion_hero }}
+                    </div>
+                  </div>
+
+                  <!-- Columna Derecha: Foto de Fondo Principal -->
+                  <div class="bg-slate-50/80 border border-slate-200 rounded-2xl p-5 md:p-6 space-y-4 h-full flex flex-col justify-between shadow-sm hover:shadow-md transition-shadow">
+                    <div>
+                      <div class="flex items-center gap-2.5 mb-3">
+                        <span class="material-symbols-outlined text-emerald-600 text-xl">wallpaper</span>
+                        <label class="text-xs font-bold text-slate-800 uppercase tracking-wider">Foto de fondo principal</label>
+                      </div>
+
+                      <div class="w-full h-48 md:h-56 rounded-2xl overflow-hidden bg-slate-900 border border-slate-200 flex flex-col items-center justify-center shadow-inner relative group">
+                        {% if clase_actual.imagen_hero %}
+                          <img class="w-full h-full object-cover" src="{{ clase_actual.imagen_hero.url }}" alt="Hero" />
+                        {% else %}
+                          <img class="w-full h-full object-cover hidden" src="" alt="Hero" /><div class="flex flex-col items-center justify-center text-slate-400">
+                            <span class="material-symbols-outlined text-4xl mb-2 opacity-50">hide_image</span><span class="text-xs font-bold">Sin imagen cargada</span>
+                          </div>
+                        {% endif %}
+                      </div>
+                    </div>
+
+                    <div class="flex flex-col gap-2 pt-3">
+                      <label class="cursor-pointer inline-flex items-center justify-center gap-2 px-4 py-3 bg-white hover:bg-emerald-50 hover:text-emerald-700 hover:border-emerald-300 text-slate-800 border border-slate-300 text-xs font-bold rounded-xl transition shadow-sm w-full">
+                        <span class="material-symbols-outlined text-base text-emerald-600">cloud_upload</span>
+                        <span>Subir / Reemplazar Imagen Hero</span>
+                        {{ form.imagen_hero }}
+                      </label>
+                      <p class="text-[11px] text-slate-500 truncate text-center px-2">
+                        {% if clase_actual.imagen_hero %}
+                          Actual: {{ clase_actual.imagen_hero.name }}
+                        {% else %}
+                          Formato recomendado: JPG o WebP (1920x1080)
+                        {% endif %}
+                      </p>
+                    </div>
+                  </div>
+                </div>
+
+                <!-- Tres Bloques de Métricas (Stat 1, 2 y 3) -->
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-4 pt-4 border-t border-slate-100">
+                  <div class="bg-slate-50 border border-slate-200 rounded-xl p-3.5 space-y-2.5">
+                    <div>
+                      <label class="block text-[10px] font-bold text-slate-500 uppercase tracking-wider mb-1">Stat 1 - Título</label>
+                      {{ form.stat_1_titulo }}
+                    </div>
+                    <div>
+                      <label class="block text-[10px] font-bold text-slate-500 uppercase tracking-wider mb-1">Stat 1 - Subtítulo</label>
+                      {{ form.stat_1_sub }}
+                    </div>
+                  </div>
+                  <div class="bg-slate-50 border border-slate-200 rounded-xl p-3.5 space-y-2.5">
+                    <div>
+                      <label class="block text-[10px] font-bold text-slate-500 uppercase tracking-wider mb-1">Stat 2 - Título</label>
+                      {{ form.stat_2_titulo }}
+                    </div>
+                    <div>
+                      <label class="block text-[10px] font-bold text-slate-500 uppercase tracking-wider mb-1">Stat 2 - Subtítulo</label>
+                      {{ form.stat_2_sub }}
+                    </div>
+                  </div>
+                  <div class="bg-slate-50 border border-slate-200 rounded-xl p-3.5 space-y-2.5">
+                    <div>
+                      <label class="block text-[10px] font-bold text-slate-500 uppercase tracking-wider mb-1">Stat 3 - Título</label>
+                      {{ form.stat_3_titulo }}
+                    </div>
+                    <div>
+                      <label class="block text-[10px] font-bold text-slate-500 uppercase tracking-wider mb-1">Stat 3 - Subtítulo</label>
+                      {{ form.stat_3_sub }}
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+
+
+
+
+
+
+              <!-- BLOQUE 2: SECCIÓN: ¿DE QUÉ SE TRATA? -->
+              <div class="bg-white p-6 rounded-2xl border border-slate-200/90 shadow-sm space-y-5">
+                <div class="flex items-center gap-2.5 pb-3 border-b border-slate-100">
+                  <span class="material-symbols-outlined text-emerald-600">article</span>
+                  <div>
+                    <h3 class="text-base font-bold text-slate-900">2. SECCIÓN: ¿DE QUÉ SE TRATA?</h3>
+                    <p class="text-xs text-slate-500">Textos explicativos y los checks con tilde verde.</p>
+                  </div>
+                </div>
+
+                <!-- Títulos superiores -->
+                <div class="grid grid-cols-1 md:grid-cols-12 gap-5">
+                  <div class="md:col-span-4">
+                    <label class="block text-xs font-bold text-slate-700 mb-1.5 uppercase tracking-wider">Etiqueta verde</label>
+                    {{ form.sec2_tag }}
+                  </div>
+                  <div class="md:col-span-8">
+                    <label class="block text-xs font-bold text-slate-700 mb-1.5 uppercase tracking-wider">Título grande</label>
+                    {{ form.sec2_titulo }}
+                  </div>
+                </div>
+
+                <!-- FILA INFERIOR: Párrafos (IZQ) y Checks (DER) -->
+                <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 items-start">
+                  <!-- Columna Izquierda: Párrafos -->
+                  <div class="bg-slate-50/80 border border-slate-200 rounded-2xl p-5 gap-5 h-full flex flex-col">
+                    <div class="flex-1 flex flex-col">
+                      <label class="block text-xs font-bold text-slate-700 mb-1.5 uppercase tracking-wider">Primer párrafo</label>
+                      {{ form.sec2_parrafo_1 }}
+                    </div>
+                    <div class="flex-1 flex flex-col">
+                      <label class="block text-xs font-bold text-slate-700 mb-1.5 uppercase tracking-wider">Segundo párrafo</label>
+                      {{ form.sec2_parrafo_2 }}
+                    </div>
+                  </div>
+
+                  <!-- Columna Derecha: Checks -->
+                  <div class="bg-slate-50/80 border border-slate-200 rounded-2xl p-5 space-y-3.5 h-full flex flex-col">
+                    <span class="text-xs font-bold text-slate-700 uppercase tracking-wider block mb-1">Beneficios / Detalles (Checks)</span>
+
+                    <div>
+                      <label class="block text-[11px] font-bold text-slate-500 mb-1">Check 1</label>
+                      {{ form.sec2_check_1 }}
+                    </div>
+                    <div>
+                      <label class="block text-[11px] font-bold text-slate-500 mb-1">Check 2</label>
+                      {{ form.sec2_check_2 }}
+                    </div>
+                    <div>
+                      <label class="block text-[11px] font-bold text-slate-500 mb-1">Check 3</label>
+                      {{ form.sec2_check_3 }}
+                    </div>
+                    <div>
+                      <label class="block text-[11px] font-bold text-slate-500 mb-1">Check 4</label>
+                      {{ form.sec2_check_4 }}
+                    </div>
+                    <div>
+                      <label class="block text-[11px] font-bold text-slate-500 mb-1">Check 5</label>
+                      {{ form.sec2_check_5 }}
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+
+
+
+
+
+
+              <!-- BLOQUE 2.5: CARRUSEL TÉCNICO (CONECTADO A DJANGO FORMSETS) -->
+              <div class="bg-white rounded-2xl border border-slate-200/90 shadow-sm overflow-hidden" id="bloque-carrusel">
+                <!-- ENCABEZADO CORREGIDO -->
+                <div class="px-6 py-5 border-b border-slate-100 flex flex-wrap items-center justify-between gap-4 bg-white">
+                  <div class="flex items-center gap-4">
+                    <div class="w-11 h-11 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center shrink-0">
+                      <span class="material-symbols-outlined text-2xl">view_carousel</span>
+                    </div>
+                    <div>
+                      <h3 class="text-base font-extrabold text-slate-900 tracking-tight">Carrusel Técnico (Imágenes de Posturas)</h3>
+                      <p class="text-xs text-slate-500 mt-0.5">Estas imágenes acompañan visualmente a la Sección 2 ("¿De qué se trata?"). Tilda "Eliminar" para borrar.</p>
+                    </div>
+                  </div>
+                </div>
+
+                <div class="p-6 md:p-7 space-y-5 bg-slate-50">
+                  <!-- Elemento VITAL para que Django entienda cuántos forms hay -->
+                  {{ formset.management_form }}
+
+                  <!-- Grilla de Diapositivas Actuales -->
+                  <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6" id="formset-container">
+                    {% for form_slide in formset.forms %}
+                      <div class="slide-card bg-white border border-slate-200 rounded-2xl p-5 flex flex-col justify-start space-y-4 hover:border-emerald-300 transition-colors shadow-sm form-row">
+                        <!-- ID oculto obligatorio para modificar registros existentes -->
+                        {{ form_slide.id }}
+
+                        <!-- Cabecera de Tarjeta -->
+                        <div class="flex items-center justify-between">
+                          <span class="slide-number text-xs font-extrabold text-slate-600 bg-slate-100 px-2.5 py-1 rounded-lg border border-slate-200">Diapositiva #{{ forloop.counter }}</span>
+
+                          <!-- Checkbox de Eliminar proporcionado por Django -->
+                          {% if formset.can_delete %}
+                            <label class="text-xs font-bold text-rose-600 bg-rose-50 px-2.5 py-1.5 rounded-lg border border-rose-200 flex items-center gap-2 cursor-pointer hover:bg-rose-100 transition shadow-sm">
+                              {{ form_slide.DELETE }}
+                              <span>Eliminar</span>
+                            </label>
+                          {% endif %}
+                        </div>
+
+                        <!-- Imagen y Carga -->
+                        <div class="space-y-2">
+                          <label class="block text-[10px] font-bold text-slate-500 uppercase tracking-wider">Foto de la Postura</label>
+                          <div class="relative h-44 rounded-xl overflow-hidden border border-slate-200 bg-slate-100 group flex items-center justify-center">
+                            {% if form_slide.instance.imagen %}
+                              <img class="w-full h-full object-cover" src="{{ form_slide.instance.imagen.url }}" />
+                            {% else %}
+                              <span class="text-slate-400 text-xs font-semibold flex flex-col items-center gap-1">
+                                <span class="material-symbols-outlined text-2xl">image_not_supported</span>
+                                Sin imagen cargada
+                              </span>
+                            {% endif %}
+
+                            <!-- Overlay de carga -->
+                            <label class="absolute inset-0 bg-slate-900/60 opacity-0 group-hover:opacity-100 transition-opacity duration-300 flex flex-col items-center justify-center cursor-pointer text-white text-xs font-bold gap-1 backdrop-blur-sm">
+                              <span class="material-symbols-outlined text-2xl">cloud_upload</span>
+                              {% if form_slide.instance.imagen %}
+                                Reemplazar Imagen
+                              {% else %}
+                                Subir archivo
+                              {% endif %}
+                              {{ form_slide.imagen }}
+                            </label>
+                          </div>
+                          <p class="text-[9px] text-slate-400 text-center truncate px-2">
+                            {% if form_slide.instance.imagen %}{{ form_slide.instance.imagen.name }}{% endif %}
+                          </p>
+                        </div>
+
+                        <!-- Textos -->
+                        <div class="space-y-3 pt-3 border-t border-slate-100">
+                          <div>
+                            <label class="block text-[10px] font-bold text-slate-500 uppercase tracking-wider mb-1">Nombre (Ej: BALASANA)</label>
+                            {{ form_slide.titulo }}
+                          </div>
+                          <div>
+                            <label class="block text-[10px] font-bold text-slate-500 uppercase tracking-wider mb-1">Subtítulo</label>
+                            {{ form_slide.descripcion }}
+                          </div>
+                          <div class="flex items-center justify-between pt-1">
+                            <label class="text-[10px] font-bold text-slate-500 uppercase tracking-wider">Orden</label>
+                            {{ form_slide.orden }}
+                          </div>
+                        </div>
+                      </div>
+                    {% endfor %}
+                  </div>
+
+                  <!-- Botón para añadir nueva diapositiva -->
+                  <button class="w-full border-2 border-dashed border-slate-300 hover:border-emerald-500 bg-white hover:bg-emerald-50/40 rounded-2xl py-4 flex items-center justify-center gap-2 text-sm font-bold text-slate-700 hover:text-emerald-700 transition shadow-sm" id="add-formset-btn" type="button">
+                    <span class="material-symbols-outlined text-emerald-600">add_photo_alternate</span>
+                    <span>+ Agregar nueva diapositiva al carrusel</span>
+                  </button>
+                </div>
+              </div>
+
+              <!-- TEMPLATE OCULTO PARA JAVASCRIPT -->
+              <!-- Django usa este molde vacío "__prefix__" para clonar campos nuevos con JS -->
+              <div id="empty-form" class="hidden">
+                <div class="slide-card bg-white border border-slate-200 rounded-2xl p-5 flex flex-col justify-start space-y-4 hover:border-emerald-300 transition-colors shadow-sm form-row">
+                  {{ formset.empty_form.id }}
+
+                  <div class="flex items-center justify-between">
+                    <span class="slide-number text-xs font-extrabold text-slate-600 bg-slate-100 px-2.5 py-1 rounded-lg border border-slate-200">Nueva Diapositiva</span>
+                  </div>
+
+                  <div class="space-y-2">
+                    <label class="block text-[10px] font-bold text-slate-500 uppercase tracking-wider">Foto de la Postura</label>
+                    <div class="relative h-44 rounded-xl overflow-hidden border-2 border-dashed border-slate-300 bg-slate-50 group flex items-center justify-center hover:bg-slate-100 transition">
+                      <span class="text-slate-400 text-xs font-semibold flex flex-col items-center gap-1">
+                        <span class="material-symbols-outlined text-2xl">add_a_photo</span>
+                        Subir foto
+                      </span>
+                      <label class="absolute inset-0 bg-slate-900/60 opacity-0 group-hover:opacity-100 transition-opacity duration-300 flex flex-col items-center justify-center cursor-pointer text-white text-xs font-bold gap-1 backdrop-blur-sm">
+                        <span class="material-symbols-outlined text-2xl">cloud_upload</span>
+                        Seleccionar
+                        {{ formset.empty_form.imagen }}
+                      </label>
+                    </div>
+                  </div>
+
+                  <div class="space-y-3 pt-3 border-t border-slate-100">
+                    <div>
+                      <label class="block text-[10px] font-bold text-slate-500 uppercase tracking-wider mb-1">Nombre (Ej: BALASANA)</label>
+                      {{ formset.empty_form.titulo }}
+                    </div>
+                    <div>
+                      <label class="block text-[10px] font-bold text-slate-500 uppercase tracking-wider mb-1">Subtítulo</label>
+                      {{ formset.empty_form.descripcion }}
+                    </div>
+                    <div class="flex items-center justify-between pt-1">
+                      <label class="text-[10px] font-bold text-slate-500 uppercase tracking-wider">Orden</label>
+                      {{ formset.empty_form.orden }}
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <!-- BLOQUE 3: SECCIÓN: VIDEO Y DETALLES COMERCIALES -->
+              <div class="bg-white p-6 rounded-2xl border border-slate-200/90 shadow-sm space-y-6">
+                <div class="flex items-center gap-2.5 pb-3 border-b border-slate-100">
+                  <span class="material-symbols-outlined text-emerald-600">movie</span>
+                  <div>
+                    <h3 class="text-base font-bold text-slate-900">3. SECCIÓN: VIDEO Y DETALLES COMERCIALES</h3>
+                    <p class="text-xs text-slate-500">Video promocional y los 3 puntos de valor comercial que acompañan al reproductor.</p>
+                  </div>
+                </div>
+
+                <!-- FILA SUPERIOR: TEXTOS COMERCIALES (IZQ) Y 3 PUNTOS CLAVE (DER) -->
+                <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 items-stretch">
+                  <!-- Arriba Izquierda: Textos descriptivos -->
+                  <div class="bg-slate-50/80 border border-slate-200 rounded-2xl p-5 space-y-3.5 flex flex-col justify-between">
+                    <div>
+                      <label class="block text-xs font-bold text-slate-700 mb-1 uppercase tracking-wider">Etiqueta verde</label>
+                      {{ form.sec3_tag }}
+                    </div>
+                    <div>
+                      <label class="block text-xs font-bold text-slate-700 mb-1 uppercase tracking-wider">Título comercial</label>
+                      {{ form.sec3_titulo }}
+                    </div>
+                    <div>
+                      <label class="block text-xs font-bold text-slate-700 mb-1 uppercase tracking-wider">Texto aclaratorio</label>
+                      {{ form.sec3_bajada }}
+                    </div>
+                  </div>
+
+                  <!-- Arriba Derecha: 3 Puntos Clave de Venta -->
+                  <div class="bg-slate-50/80 border border-slate-200 rounded-2xl p-5 space-y-3 flex flex-col justify-between">
+                    <span class="text-xs font-bold text-slate-700 uppercase tracking-wider block mb-1">3 PUNTOS CLAVE DE VENTA</span>
+                    <div>
+                      <label class="block text-[11px] font-bold text-slate-500 mb-1">Punto clave 1</label>
+                      {{ form.sec3_check_1 }}
+                    </div>
+                    <div>
+                      <label class="block text-[11px] font-bold text-slate-500 mb-1">Punto clave 2</label>
+                      {{ form.sec3_check_2 }}
+                    </div>
+                    <div>
+                      <label class="block text-[11px] font-bold text-slate-500 mb-1">Punto clave 3</label>
+                      {{ form.sec3_check_3 }}
+                    </div>
+                  </div>
+                </div>
+
+                <!-- FILA INFERIOR: ARCHIVO DE VIDEO (COLUMNA 1) Y PÓSTER (COLUMNA 2) -->
+                <div class="grid grid-cols-1 lg:grid-cols-2 gap-8 items-start pt-4">
+                  <!-- Abajo Izquierda: Video MP4 -->
+                  <div class="bg-slate-50/60 border border-slate-200 rounded-3xl p-6 md:p-8 h-full flex flex-col justify-between shadow-sm hover:shadow-md transition-shadow">
+                    <div>
+                      <div class="flex items-center gap-2.5 mb-5">
+                        <span class="material-symbols-outlined text-emerald-600 text-2xl">videocam</span>
+                        <label class="text-sm font-extrabold text-slate-800 uppercase tracking-wider">Archivo de Video MP4</label>
+                      </div>
+
+                      <div class="relative w-full rounded-2xl overflow-hidden bg-slate-900 border border-slate-200 shadow-inner" id="tarjeta-video">
+                        {% if clase_actual.video_archivo %}
+                          <video class="w-full h-[420px] md:h-[460px] object-cover" controls preload="metadata">
+                            <source src="{{ clase_actual.video_archivo.url }}" type="video/mp4" />
+                          </video>
+                        {% else %}
+                          <div class="w-full h-[420px] md:h-[460px] bg-slate-100 border-2 border-dashed border-slate-300 flex flex-col items-center justify-center text-slate-400">
+                            <span class="material-symbols-outlined text-5xl mb-3 opacity-50">movie</span>
+                            <span class="text-sm font-bold">Sin video cargado</span>
+                          </div>
+                        {% endif %}
+
+                        <!-- BARRA DE PROGRESO -->
+                        <div id="video-progress-overlay" class="hidden absolute inset-0 bg-white/95 backdrop-blur-[2px] z-10 flex-col justify-center px-8 border border-emerald-200 rounded-2xl">
+                          <div class="flex justify-between text-sm font-bold text-slate-600 mb-3">
+                            <span id="video-status-text" class="flex items-center gap-2"><span class="material-symbols-outlined text-base animate-spin">sync</span> Subiendo video...</span>
+                            <span id="video-percentage" class="text-emerald-700 font-extrabold text-lg">0%</span>
+                          </div>
+                          <div class="w-full bg-slate-200 rounded-full h-3.5 overflow-hidden shadow-inner">
+                            <div id="video-progress-bar" class="bg-emerald-500 h-3.5 rounded-full transition-all duration-200" style="width: 0%"></div>
+                          </div>
+                        </div>
+                      </div>
+                    </div>
+
+                    <div class="flex flex-col gap-2.5 pt-5">
+                      <label class="cursor-pointer inline-flex items-center justify-center gap-2.5 px-5 py-3.5 bg-white hover:bg-emerald-50 hover:text-emerald-700 hover:border-emerald-300 text-slate-800 border border-slate-300 text-sm font-bold rounded-xl transition shadow-sm w-full">
+                        <span class="material-symbols-outlined text-xl text-emerald-600">cloud_upload</span>
+                        <span>Subir / Reemplazar Video MP4</span>
+                        {{ form.video_archivo }}
+                      </label>
+                      <span id="video-file-name" class="text-xs font-bold text-slate-500 truncate text-center px-2">
+                        {% if clase_actual.video_archivo %}
+                          Actual: {{ clase_actual.video_archivo.name }}
+                        {% else %}
+                          Ningún archivo seleccionado
+                        {% endif %}
+                      </span>
+                    </div>
+                  </div>
+
+                  <!-- Abajo Derecha: Imagen fija del Video (Póster) -->
+                  <div class="bg-slate-50/60 border border-slate-200 rounded-3xl p-6 md:p-8 h-full flex flex-col justify-between shadow-sm hover:shadow-md transition-shadow">
+                    <div>
+                      <div class="flex items-center gap-2.5 mb-5">
+                        <span class="material-symbols-outlined text-emerald-600 text-2xl">image</span>
+                        <label class="text-sm font-extrabold text-slate-800 uppercase tracking-wider">Imagen Fija del Video (Poster)</label>
+                      </div>
+
+                      <div class="w-full h-[420px] md:h-[460px] rounded-2xl overflow-hidden bg-slate-900 border border-slate-200 flex flex-col items-center justify-center shadow-inner relative group">
+                        {% if clase_actual.video_poster %}
+                          <img id="poster-preview-img" class="w-full h-full object-cover" src="{{ clase_actual.video_poster.url }}" alt="Poster" />
+                        {% else %}
+                          <img id="poster-preview-img" class="w-full h-full object-cover hidden" src="" alt="Poster" />
+                          <div id="poster-placeholder" class="flex flex-col items-center justify-center text-slate-400">
+                            <span class="material-symbols-outlined text-5xl mb-3 opacity-50">hide_image</span>
+                            <span class="text-sm font-bold">Sin imagen de póster</span>
+                          </div>
+                        {% endif %}
+                      </div>
+                    </div>
+
+                    <div class="flex flex-col gap-2.5 pt-5">
+                      <label class="cursor-pointer inline-flex items-center justify-center gap-2.5 px-5 py-3.5 bg-white hover:bg-emerald-50 hover:text-emerald-700 hover:border-emerald-300 text-slate-800 border border-slate-300 text-sm font-bold rounded-xl transition shadow-sm w-full">
+                        <span class="material-symbols-outlined text-xl text-emerald-600">photo_camera</span>
+                        <span>Cambiar Imagen de Poster</span>
+                        {{ form.video_poster }}
+                      </label>
+                      <p id="poster-file-name" class="text-xs font-bold text-slate-400 truncate text-center px-2">Formato recomendado: JPG o PNG (16:9)</p>
+                    </div>
+                  </div>
+                </div> <!-- Cierre de grid de la fila inferior de video y póster -->
+              </div> <!-- Cierre del BLOQUE 3 contenedor principal -->
+
+              
+            </form>
+          {% endif %}
+        </section>
+
+
+
+
+
+
+
+
+
+
+        <!-- ============================================================= -->
+        <!-- TAB 2: CONTACTO & REDES -->
+        <!-- ============================================================= -->
+        <section class="tab-content hidden space-y-6" id="tab-contacto">
+          <form method="POST" action="">
+            {% csrf_token %}
+            <input type="hidden" name="seccion" value="contacto" />
+
+            <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-6 space-y-6">
+              <div class="flex items-center justify-between pb-4 border-b border-slate-100">
+                <div>
+                  <h3 class="text-base font-extrabold text-slate-900">Canales Directos y Redes Sociales</h3>
+                  <p class="text-xs text-slate-500">Esta información se sincroniza con el pie de página (footer) y la cabecera.</p>
+                </div>
+                <span class="inline-flex items-center px-2.5 py-1 rounded-full text-xs font-semibold bg-emerald-100 text-emerald-800">Sincronizado</span>
+              </div>
+
+              <!-- BLOQUE SUPERIOR: HORARIOS (3 Columnas) -->
+              <div class="bg-slate-50/50 p-5 rounded-2xl border border-slate-200 space-y-3">
+                <h4 class="text-xs font-bold text-slate-500 uppercase tracking-wider flex items-center gap-2"><span class="material-symbols-outlined text-base">schedule</span> Horarios de Sede</h4>
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-5">
+                  <div>
+                    <label class="block text-[11px] font-bold text-slate-600 mb-1">Lunes a Viernes</label>
+                    <input type="text" name="horario_semana" value="{{ config_contacto.horario_semana|default:'' }}" placeholder="06:30 — 22:00 HS" class="w-full px-3 py-2.5 rounded-xl border border-slate-200 bg-white text-xs font-semibold text-slate-800 outline-none focus:border-emerald-500 shadow-sm" />
+                  </div>
+                  <div>
+                    <label class="block text-[11px] font-bold text-slate-600 mb-1">Sábados</label>
+                    <input type="text" name="horario_sabados" value="{{ config_contacto.horario_sabados|default:'' }}" placeholder="09:00 — 17:00 HS" class="w-full px-3 py-2.5 rounded-xl border border-slate-200 bg-white text-xs font-semibold text-slate-800 outline-none focus:border-emerald-500 shadow-sm" />
+                  </div>
+                  <div>
+                    <label class="block text-[11px] font-bold text-slate-600 mb-1">Feriados</label>
+                    <input type="text" name="horario_feriados" value="{{ config_contacto.horario_feriados|default:'' }}" placeholder="09:00 — 15:00 HS" class="w-full px-3 py-2.5 rounded-xl border border-slate-200 bg-white text-xs font-semibold text-slate-800 outline-none focus:border-emerald-500 shadow-sm" />
+                  </div>
+                </div>
+              </div>
+
+              <div class="grid grid-cols-1 md:grid-cols-2 gap-8">
+                <!-- COLUMNA IZQUIERDA: ATENCIÓN AL SOCIO -->
+                <div class="space-y-4">
+                  <h4 class="text-xs font-bold text-slate-400 uppercase tracking-wider">Atención al Socio</h4>
+
+                  <!-- WHATSAPP OFICIAL -->
+                  <div>
+                    <label class="block text-xs font-bold text-slate-700 mb-1">WhatsApp Comercial (Clic Directo)</label>
+                    <div class="relative">
+                      <input type="text" name="whatsapp" value="{{ config_contacto.whatsapp|default:'' }}" placeholder="11539396546" class="w-full pl-10 pr-4 py-2.5 rounded-xl border border-slate-200 bg-slate-50 text-sm font-semibold text-slate-800 outline-none focus:bg-white focus:border-emerald-500 transition" />
+                      <!-- Logo SVG oficial de WhatsApp -->
+                      <svg class="absolute left-3 top-3 w-[18px] h-[18px] text-emerald-500" fill="currentColor" viewBox="0 0 24 24">
+                        <path d="M12.031 0C5.385 0 0 5.388 0 12.038c0 2.125.553 4.195 1.604 6.015L.014 23.993l6.09-1.597c1.764.954 3.738 1.458 5.927 1.458 6.646 0 12.034-5.388 12.034-12.038S18.677 0 12.031 0zm-.006 21.84c-1.8 0-3.56-.484-5.11-1.4l-.367-.218-3.799.997 1.015-3.704-.24-.382c-1.004-1.604-1.533-3.456-1.533-5.342 0-5.545 4.512-10.059 10.06-10.059 2.686 0 5.21 1.046 7.108 2.946 1.898 1.9 2.943 4.423 2.943 7.11 0 5.544-4.512 10.052-10.076 10.052zm5.518-7.53c-.302-.152-1.787-.883-2.063-.984-.276-.1-.477-.152-.678.152-.2.304-.778.984-.954 1.185-.176.202-.352.228-.654.076-1.542-.78-2.613-1.428-3.6-2.822-.228-.323.018-.466.257-.732.065-.074.135-.164.214-.265.074-.1.101-.176.152-.276.05-.101.025-.202-.025-.276-.05-.076-.678-1.636-.928-2.242-.245-.591-.494-.51-.678-.52-.176-.008-.377-.008-.578-.008-.201 0-.528.076-.804.378-.276.304-1.054 1.033-1.054 2.518 0 1.486 1.079 2.923 1.23 3.125.151.202 2.13 3.253 5.158 4.558.72.31 1.28.495 1.718.634.723.23 1.381.197 1.902.12.584-.086 1.787-.73 2.038-1.436.251-.706.251-1.313.176-1.438-.076-.126-.277-.202-.579-.354z" />
+                      </svg>
+                    </div>
+                    <p class="text-[11px] text-slate-400 mt-1">Número internacional para generar link automático.</p>
+                  </div>
+
+                  <!-- EMAIL OFICIAL -->
+                  <div>
+                    <label class="block text-xs font-bold text-slate-700 mb-1">Correo Electrónico Institucional</label>
+                    <div class="relative">
+                      <input type="email" name="email" value="{{ config_contacto.email|default:'' }}" placeholder="oestefitnessclub@gmail.com" class="w-full pl-10 pr-4 py-2.5 rounded-xl border border-slate-200 bg-slate-50 text-sm font-semibold text-slate-800 outline-none focus:bg-white focus:border-emerald-500 transition" />
+                      <!-- Icono SVG estándar de Correo (Envelope) -->
+                      <svg class="absolute left-3 top-3 w-[18px] h-[18px] text-slate-400" fill="currentColor" viewBox="0 0 24 24">
+                        <path d="M20 4H4c-1.1 0-1.99.9-1.99 2L2 18c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V6c0-1.1-.9-2-2-2zm0 4l-8 5-8-5V6l8 5 8-5v2z" />
+                      </svg>
+                    </div>
+                  </div>
+                </div>
+
+                <!-- COLUMNA DERECHA: REDES SOCIALES DINÁMICAS -->
+                <div class="space-y-4">
+                  <div class="flex items-center justify-between">
+                    <h4 class="text-xs font-bold text-slate-400 uppercase tracking-wider">Redes Sociales Oficiales</h4>
+                    <button type="button" id="btn-add-red" class="inline-flex items-center gap-1 px-3 py-1.5 bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold rounded-lg transition-colors cursor-pointer shadow-xs"><span class="material-symbols-outlined text-sm text-emerald-600">add</span> Añadir Enlace</button>
+                  </div>
+
+                  <!-- Contenedor del FormSet de Redes -->
+                  <div id="redes-container" class="space-y-3">
+                    {{ redes_formset.management_form }}
+
+                    {% for form_red in redes_formset %}
+                      <div class="red-row flex flex-col xl:flex-row xl:items-center gap-4 bg-slate-50 p-4 rounded-2xl border border-slate-200 hover:border-slate-300 transition-all shadow-xs has-[input[type=checkbox]:checked]:opacity-50 has-[input[type=checkbox]:checked]:bg-rose-50/40">
+                        {{ form_red.id }}
+                        {{ form_red.nombre }}
+
+                        <div class="flex-1 w-full space-y-3 xl:space-y-0">
+                          <div class="grid grid-cols-1 xl:grid-cols-3 gap-4">
+                            <div class="xl:col-span-1">
+                              <label class="block text-[11px] font-bold text-slate-600 uppercase tracking-wider mb-1">Plataforma</label>
+
+                              <!-- MAGIA ACÁ: Si la red ya existe (tiene un pk), bloqueamos la edición del select -->
+                              {% if form_red.instance.pk %}
+                                <div class="px-3.5 py-2.5 bg-slate-100 border border-slate-200 rounded-xl text-xs font-bold text-slate-500 cursor-not-allowed select-none flex items-center gap-1.5 shadow-inner">
+                                  <span class="material-symbols-outlined text-sm">lock</span>
+                                  {{ form_red.instance.nombre }}
+                                </div>
+                                <!-- Ocultamos el input real para que Django lo siga recibiendo por POST -->
+                                <div class="hidden">{{ form_red.icono }}</div>
+                              {% else %}
+                                <!-- Si es nueva (fue recién agregada por JS), mostramos el desplegable -->
+                                {{ form_red.icono }}
+                              {% endif %}
+                            </div>
+
+                            <div class="xl:col-span-2">
+                              <label class="block text-[11px] font-bold text-slate-600 uppercase tracking-wider mb-1">Enlace / Perfil</label>
+                              {{ form_red.url }}
+                            </div>
+                          </div>
+                        </div>
+
+                        {% if redes_formset.can_delete %}
+                          <div class="shrink-0 self-end xl:self-center mt-2 xl:mt-0">
+                            <label class="inline-flex items-center gap-1.5 px-3 py-2.5 rounded-xl bg-white border border-slate-200 text-rose-500 cursor-pointer hover:bg-rose-50 hover:text-rose-600 transition shadow-sm" title="Marcar para eliminar">
+                              <span class="hidden">{{ form_red.DELETE }}</span>
+                              <span class="material-symbols-outlined text-lg">delete</span>
+                              <span class="text-[11px] font-bold">Borrar</span>
+                            </label>
+                          </div>
+                        {% endif %}
+                      </div>
+                    {% endfor %}
+                  </div>
+                </div>
+              </div>
+
+              
+            </div>
+
+            <!-- MOLDE OCULTO PARA JAVASCRIPT (Nuevos Enlaces) -->
+            <div id="empty-red-form" class="hidden">
+              <div class="red-row flex flex-col xl:flex-row xl:items-center gap-4 bg-emerald-50/50 p-4 rounded-2xl border border-emerald-200 animate-fade-in shadow-xs">
+                {{ redes_formset.empty_form.id }}
+                {{ redes_formset.empty_form.nombre }}
+
+                <div class="flex-1 w-full space-y-3 xl:space-y-0">
+                  <div class="grid grid-cols-1 xl:grid-cols-3 gap-4">
+                    <div class="xl:col-span-1">
+                      <label class="block text-[11px] font-bold text-slate-600 uppercase tracking-wider mb-1">Plataforma</label>
+                      <!-- Al agregar uno nuevo, siempre se muestra el select -->
+                      {{ redes_formset.empty_form.icono }}
+                    </div>
+                    <div class="xl:col-span-2">
+                      <label class="block text-[11px] font-bold text-slate-600 uppercase tracking-wider mb-1">Enlace / Perfil</label>
+                      {{ redes_formset.empty_form.url }}
+                    </div>
+                  </div>
+                </div>
+
+                <div class="shrink-0 self-end xl:self-center mt-2 xl:mt-0">
+                  <button type="button" onclick="this.closest('.red-row').remove()" class="inline-flex items-center gap-1.5 px-3 py-2.5 rounded-xl bg-white border border-slate-200 text-rose-500 cursor-pointer hover:bg-rose-50 hover:text-rose-600 transition shadow-sm" title="Descartar enlace">
+                    <span class="material-symbols-outlined text-lg">close</span>
+                    <span class="text-[11px] font-bold">Descartar</span>
+                  </button>
+                </div>
+              </div>
+            </div>
+          </form>
+        </section>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+        <!-- ============================================================= -->
+        <!-- TAB 3: PREGUNTAS FRECUENTES (FAQ) -->
+        <!-- ============================================================= -->
+        <section class="tab-content hidden space-y-6" id="tab-faq">
+          <div class="bg-white p-6 rounded-2xl border border-slate-200/90 shadow-sm space-y-6">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-4 border-b border-slate-100">
+              <div>
+                <h3 class="text-lg font-bold text-slate-900">Preguntas Frecuentes del Portal (FAQ)</h3>
+                <p class="text-xs text-slate-500">Organiza las dudas habituales divididas en dos columnas para el acordeón de la web.</p>
+              </div>
+              <button type="button" onclick="abrirModalFAQCrear()" class="inline-flex items-center gap-2 px-4 py-2 bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold rounded-xl shadow-sm transition-all self-start sm:self-auto cursor-pointer">
+                <span class="material-symbols-outlined text-base">add_circle</span>
+                + Nueva Pregunta
+              </button>
+            </div>
+
+            <!-- Tabla Dinámica de Preguntas -->
+            <div class="overflow-x-auto border border-slate-200 rounded-xl">
+              <table class="w-full text-left border-collapse">
+                <thead>
+                  <tr class="bg-slate-50 border-b border-slate-200 text-[11px] font-extrabold text-slate-500 uppercase tracking-wider">
+                    <th class="py-3 px-4 w-1/4">Pregunta</th>
+                    <th class="py-3 px-4 w-2/5">Respuesta Resumida</th>
+                    <th class="py-3 px-4 text-center">Columna Web</th>
+                    <th class="py-3 px-4 text-right">Acciones</th>
+                  </tr>
+                </thead>
+                <tbody class="divide-y divide-slate-100 text-xs">
+                  {% for f in faqs %}
+                    <tr class="hover:bg-slate-50/80 transition-colors">
+                      <td class="py-3.5 px-4 font-bold text-slate-900 align-top">{{ f.pregunta }}</td>
+                      <td class="py-3.5 px-4 text-slate-600 align-top line-clamp-2">{{ f.respuesta }}</td>
+                      <td class="py-3.5 px-4 text-center align-top whitespace-nowrap">
+                        {% if f.columna == 1 or f.columna == '1' %}
+                          <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[11px] font-bold bg-indigo-50 text-indigo-700 border border-indigo-100">
+                            <span class="w-1.5 h-1.5 rounded-full bg-indigo-600"></span>
+                            Columna 1 (Izquierda)
+                          </span>
+                        {% else %}
+                          <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[11px] font-bold bg-amber-50 text-amber-700 border border-amber-100">
+                            <span class="w-1.5 h-1.5 rounded-full bg-amber-600"></span>
+                            Columna 2 (Derecha)
+                          </span>
+                        {% endif %}
+                      </td>
+                      <td class="py-3.5 px-4 text-right align-top whitespace-nowrap">
+                        <button type="button" onclick="abrirModalFAQEditar('{{ f.id }}', '{{ f.pregunta|escapejs }}', '{{ f.respuesta|escapejs }}', '{{ f.columna|default:1 }}')" class="p-1.5 text-slate-400 hover:text-emerald-600 hover:bg-slate-100 rounded-lg transition-colors mr-1" title="Editar pregunta"><span class="material-symbols-outlined text-base">edit</span></button>
+                        <button type="button" onclick="confirmarEliminarFAQ('{{ f.id }}', '{{ f.pregunta|escapejs }}')" class="p-1.5 text-slate-400 hover:text-rose-600 hover:bg-rose-50 rounded-lg transition-colors" title="Eliminar pregunta"><span class="material-symbols-outlined text-base">delete</span></button>
+                      </td>
+                    </tr>
+                  {% empty %}
+                    <tr>
+                      <td colspan="4" class="py-12 text-center text-slate-400">
+                        <span class="material-symbols-outlined text-4xl mb-2 opacity-40">help_center</span>
+                        <p class="font-bold text-sm text-slate-600">No hay preguntas frecuentes registradas.</p>
+                        <p class="text-xs mt-0.5">Usa el botón "+ Nueva Pregunta" para crear la primera.</p>
+                      </td>
+                    </tr>
+                  {% endfor %}
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+
+
+
+
+
+
+
+
+
+        <!-- ============================================================= -->
+        <!-- TAB 4: TESTIMONIOS GOOGLE -->
+        <!-- ============================================================= -->
+        <section class="tab-content hidden space-y-6" id="tab-testimonios">
+          <div class="bg-white p-6 rounded-2xl border border-slate-200/90 shadow-sm space-y-6">
+            <!-- Encabezado de la pestaña -->
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-4 border-b border-slate-100">
+              <div class="flex items-center gap-3">
+                <div class="w-10 h-10 rounded-xl bg-amber-50 border border-amber-200 flex items-center justify-center text-amber-500">
+                  <span class="material-symbols-outlined text-2xl">hotel_class</span>
+                </div>
+                <div>
+                  <h3 class="text-lg font-bold text-slate-900">Reseñas de Google Maps (Carrusel Web)</h3>
+                  <p class="text-xs text-slate-500">
+                    Promedio actual: <span class="font-bold text-slate-800">4.9 / 5 estrellas</span> en más de 240 reseñas verificadas.
+                  </p>
+                </div>
+              </div>
+              <button type="button" onclick="abrirModalResenaCrear()" class="inline-flex items-center gap-2 px-4 py-2 bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold rounded-xl shadow-sm transition-all self-start sm:self-auto cursor-pointer active:scale-95">
+                <span class="material-symbols-outlined text-base">add_box</span>
+                + Nuevo Testimonio
+              </button>
+            </div>
+
+            <!-- Grilla de Cards de Testimonios Dinámica -->
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
+              {% for r in resenas %}
+                <div class="p-5 bg-white border border-slate-200 rounded-2xl space-y-3.5 flex flex-col justify-between hover:shadow-sm transition-all">
+                  <div>
+                    <div class="flex items-center justify-between mb-2">
+                      <div class="flex items-center gap-3">
+                        {% if r.avatar %}
+                          <img src="{{ r.avatar }}" alt="{{ r.nombre }}" class="w-9 h-9 rounded-full object-cover border border-slate-200" onerror="this.style.display='none'; this.nextElementSibling.classList.remove('hidden');" />
+                          <div class="w-9 h-9 rounded-full bg-emerald-600 text-white font-bold text-xs hidden items-center justify-center">{{ r.nombre|slice:':2'|upper }}</div>
+                        {% else %}
+                          <div class="w-9 h-9 rounded-full bg-emerald-600 text-white font-bold text-xs flex items-center justify-center">{{ r.nombre|slice:':2'|upper }}</div>
+                        {% endif %}
+                        <div>
+                          <h4 class="text-xs font-bold text-slate-900 leading-tight">{{ r.nombre }}</h4>
+                          <p class="text-[10px] text-slate-400 mt-0.5">{{ r.tiempo|default:'Hace poco' }} • Reseña Google</p>
+                        </div>
+                      </div>
+
+                      <!-- 5 Estrellas Doradas -->
+                      <!-- Estrellas en la Card del CMS -->
+                      <div class="flex text-amber-400 text-sm">
+                        <span class="material-symbols-outlined text-base {% if r.estrellas >= 1 %}
+                            
+                            fill-1 text-amber-400
+
+                          {% else %}
+                            
+                            text-slate-200
+
+                          {% endif %}">
+                          star
+                        </span>
+                        <span class="material-symbols-outlined text-base {% if r.estrellas >= 2 %}
+                            
+                            fill-1 text-amber-400
+
+                          {% else %}
+                            
+                            text-slate-200
+
+                          {% endif %}">
+                          star
+                        </span>
+                        <span class="material-symbols-outlined text-base {% if r.estrellas >= 3 %}
+                            
+                            fill-1 text-amber-400
+
+                          {% else %}
+                            
+                            text-slate-200
+
+                          {% endif %}">
+                          star
+                        </span>
+                        <span class="material-symbols-outlined text-base {% if r.estrellas >= 4 %}
+                            
+                            fill-1 text-amber-400
+
+                          {% else %}
+                            
+                            text-slate-200
+
+                          {% endif %}">
+                          star
+                        </span>
+                        <span class="material-symbols-outlined text-base {% if r.estrellas >= 5 %}
+                            
+                            fill-1 text-amber-400
+
+                          {% else %}
+                            
+                            text-slate-200
+
+                          {% endif %}">
+                          star
+                        </span>
+                      </div>
+                    </div>
+
+                    <p class="text-xs text-slate-600 italic leading-relaxed line-clamp-4">"{{ r.texto }}"</p>
+                  </div>
+
+                  <!-- Acciones al pie de la Card -->
+                  <div class="pt-3 border-t border-slate-100 flex items-center justify-between text-xs">
+                    {% if r.link_google %}
+                      <a class="text-blue-500 hover:text-blue-700 font-semibold flex items-center gap-1 text-[11px] transition-colors" href="{{ r.link_google }}" target="_blank">
+                        <span class="material-symbols-outlined text-xs">link</span>
+                        Ver en Google
+                      </a>
+                    {% else %}
+                      <span class="text-slate-400 text-[11px] flex items-center gap-1"><span class="material-symbols-outlined text-xs">link_off</span> Sin enlace</span>
+                    {% endif %}
+
+                    <div class="flex items-center gap-1">
+                      <button type="button" onclick="abrirModalResenaEditar('{{ r.id }}', '{{ r.nombre|escapejs }}', '{{ r.avatar|escapejs }}', '{{ r.texto|escapejs }}', '{{ r.tiempo|escapejs }}', '{{ r.link_google|escapejs }}', '{{ r.estrellas|default:5 }}')" class="p-1.5 text-slate-400 hover:text-emerald-600 hover:bg-slate-100 rounded-lg transition-colors" title="Editar testimonio"><span class="material-symbols-outlined text-sm">edit</span></button>
+                      <button type="button" onclick="confirmarEliminarResena('{{ r.id }}', '{{ r.nombre|escapejs }}')" class="p-1.5 text-slate-400 hover:text-rose-600 hover:bg-rose-50 rounded-lg transition-colors" title="Eliminar testimonio"><span class="material-symbols-outlined text-sm">delete</span></button>
+                    </div>
+                  </div>
+                </div>
+              {% empty %}
+                <div class="col-span-full py-12 text-center text-slate-400 bg-slate-50 rounded-2xl border border-dashed border-slate-200">
+                  <span class="material-symbols-outlined text-4xl mb-2 opacity-40">hotel_class</span>
+                  <p class="font-bold text-sm text-slate-600">No hay testimonios cargados.</p>
+                  <p class="text-xs mt-0.5">Usa el botón "+ Nuevo Testimonio" para agregar la primera reseña.</p>
+                </div>
+              {% endfor %}
+            </div>
+          </div>
+        </section>
+
+
+
+
+
+
+
+
+
+
+
+        <!-- ============================================================= -->
+        <!-- TAB 5: GALERÍAS & COMUNIDAD -->
+        <!-- ============================================================= -->
+        <section class="tab-content hidden space-y-6" id="tab-galerias">
+          <!-- SUBSECCIÓN A: FOTOS DE INSTALACIONES (SERVICIOS MUSCULACIÓN Y CARDIO) -->
+          <div class="bg-white p-6 rounded-2xl border border-slate-200/90 shadow-sm space-y-5">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-4 border-b border-slate-100">
+              <div>
+                <h3 class="text-base font-bold text-slate-900 flex items-center gap-2">
+                  <span class="material-symbols-outlined text-emerald-600">domain</span>
+                  Subsección A: Fotos de Instalaciones (Servicios)
+                </h3>
+                <p class="text-xs text-slate-500">Imágenes que rotan en las mini-galerías de Musculación y Cardio del inicio.</p>
+              </div>
+
+              <!-- Filtro por Área funcional con JS -->
+              <div class="flex items-center gap-2">
+                <span class="text-xs font-bold text-slate-400">Área:</span>
+                <div class="inline-flex rounded-xl p-1 bg-slate-100 text-xs font-semibold">
+                  <button type="button" onclick="filtrarFotosInstalacion('todas', this)" class="btn-filtro-foto px-3 py-1 rounded-lg bg-white text-slate-900 shadow-2xs font-bold transition">Todas</button>
+                  <button type="button" onclick="filtrarFotosInstalacion('musculacion', this)" class="btn-filtro-foto px-3 py-1 rounded-lg text-slate-600 hover:text-slate-900 transition">Musculación</button>
+                  <button type="button" onclick="filtrarFotosInstalacion('cardio', this)" class="btn-filtro-foto px-3 py-1 rounded-lg text-slate-600 hover:text-slate-900 transition">Cardio</button>
+                </div>
+              </div>
+            </div>
+
+            <!-- FORMULARIO PARA GUARDAR LOS ÓRDENES DE LAS FOTOS -->
+            <form method="POST" action="" id="form-orden-instalaciones">
+              {% csrf_token %}
+              <input type="hidden" name="seccion" value="instalaciones" />
+              <input type="hidden" name="accion" value="actualizar_orden" />
+
+              <!-- Grilla Dinámica de Fotos -->
+              <div class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-4" id="contenedor-fotos-instalaciones">
+                {% for foto in fotos_instalaciones %}
+                  <div class="card-foto-instalacion bg-slate-50 p-2.5 border border-slate-200 rounded-2xl space-y-2 relative group hover:border-slate-300 transition" data-seccion="{{ foto.seccion }}">
+                    <input type="hidden" name="foto_ids[]" value="{{ foto.id }}" />
+
+                    <!-- Imagen con botón flotante para eliminar -->
+                    <div class="h-32 rounded-xl overflow-hidden relative bg-slate-900 border border-slate-100 flex items-center justify-center">
+                      <img class="w-full h-full object-cover" src="{{ foto.imagen.url }}" alt="{{ foto.get_seccion_display }}" />
+                      <button type="button" onclick="confirmarEliminarFotoInstalacion('{{ foto.id }}', '{{ foto.get_seccion_display }}')" class="absolute top-2 right-2 w-7 h-7 bg-rose-600/90 hover:bg-rose-600 text-white rounded-lg flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity shadow-sm" title="Eliminar foto"><span class="material-symbols-outlined text-sm">delete</span></button>
+                    </div>
+
+                    <div class="flex items-center justify-between text-[11px] px-1">
+                      <span class="font-bold text-slate-700 capitalize flex items-center gap-1">
+                        <span class="w-2 h-2 rounded-full {% if foto.seccion == 'musculacion' %}
+                            bg-emerald-500
+                          {% else %}
+                            bg-blue-500
+                          {% endif %}">
+
+                        </span>
+                        {{ foto.seccion }}
+                      </span>
+
+                      <div class="flex items-center gap-1">
+                        <span class="text-slate-400 font-semibold">Orden:</span>
+                        <input type="number" name="ordenes[]" value="{{ foto.orden }}" min="1" class="w-12 bg-white border border-slate-200 rounded-lg px-1.5 py-0.5 text-[11px] font-bold text-slate-800 text-center outline-none focus:border-emerald-500" />
+                      </div>
+                    </div>
+                  </div>
+                {% empty %}
+                  <div class="col-span-full py-10 text-center text-slate-400 bg-slate-50/50 rounded-2xl border border-dashed border-slate-200">
+                    <span class="material-symbols-outlined text-4xl mb-1 opacity-40">photo_library</span>
+                    <p class="font-bold text-sm text-slate-600">No hay fotos de instalaciones cargadas.</p>
+                    <p class="text-xs text-slate-400">Usa el botón de abajo para subir la primera imagen.</p>
+                  </div>
+                {% endfor %}
+              </div>
+
+              {% if fotos_instalaciones %}
+                <div class="pt-4 flex justify-end">
+                  <button type="submit" class="inline-flex items-center gap-1.5 px-4 py-2 bg-slate-100 hover:bg-slate-200 border border-slate-200 text-slate-700 text-xs font-bold rounded-xl transition shadow-2xs">
+                    <span class="material-symbols-outlined text-sm text-emerald-600">save</span>
+                    Guardar Orden de Fotos
+                  </button>
+                </div>
+              {% endif %}
+            </form>
+
+            <!-- Dropzone / Botón para Subir Nuevas Fotos -->
+            <div onclick="abrirModalSubirFotoInstalacion()" class="border-2 border-dashed border-slate-300 hover:border-emerald-500 rounded-2xl p-6 text-center bg-slate-50/60 hover:bg-emerald-50/30 transition-colors cursor-pointer group">
+              <span class="material-symbols-outlined text-slate-400 group-hover:text-emerald-600 text-3xl mb-1 transition-colors">cloud_upload</span>
+              <p class="text-xs font-bold text-slate-700 group-hover:text-emerald-800">Haz clic aquí para subir una nueva foto de instalaciones</p>
+              <p class="text-[11px] text-slate-400 mt-0.5">JPG, PNG o WebP (Formato recomendado 1920x1080 o 16:9)</p>
+            </div>
+          </div>
+
+          <!-- SUBSECCIÓN B: FOTOS DEL CARRUSEL DE COMUNIDAD (PÁGINA "NOSOTROS") -->
+          <div class="bg-white p-6 rounded-2xl border border-slate-200/90 shadow-sm space-y-5">
+            <div class="pb-4 border-b border-slate-100 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+              <div>
+                <h3 class="text-base font-bold text-slate-900 flex items-center gap-2">
+                  <span class="material-symbols-outlined text-emerald-600">diversity_3</span>
+                  Subsección B: Fotos del Carrusel de Comunidad (Página "Nosotros")
+                </h3>
+                <p class="text-xs text-slate-500">Fotografías espontáneas de eventos, celebraciones de socios y entrenamientos grupales.</p>
+              </div>
+            </div>
+
+            <!-- FORMULARIO PARA GUARDAR EL ORDEN DE COMUNIDAD -->
+            <form method="POST" action="" id="form-orden-comunidad">
+              {% csrf_token %}
+              <input type="hidden" name="seccion" value="comunidad" />
+              <input type="hidden" name="accion" value="actualizar_orden" />
+
+              <div class="grid grid-cols-2 sm:grid-cols-4 gap-4">
+                {% for foto in fotos_comunidad_cms %}
+                  <div class="bg-slate-50 p-2.5 border border-slate-200 rounded-xl space-y-2 relative group hover:border-slate-300 transition">
+                    <input type="hidden" name="foto_comunidad_ids[]" value="{{ foto.id }}" />
+
+                    <!-- Imagen con badge de orden y botón eliminar -->
+                    <div class="h-28 rounded-lg overflow-hidden relative bg-slate-900 flex items-center justify-center">
+                      <img class="w-full h-full object-cover" src="{{ foto.imagen.url }}" alt="Foto Comunidad #{{ foto.orden }}" />
+                      <span class="absolute bottom-1 right-1 bg-slate-900/80 text-white text-[10px] px-1.5 py-0.5 rounded font-bold">#{{ foto.orden }}</span>
+                      <button type="button" onclick="confirmarEliminarFotoComunidad('{{ foto.id }}')" class="absolute top-1 right-1 w-6 h-6 bg-rose-600 hover:bg-rose-700 text-white rounded-md flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity shadow-sm" title="Eliminar foto"><span class="material-symbols-outlined text-xs">delete</span></button>
+                    </div>
+
+                    <!-- Input para editar orden directamente -->
+                    <div class="flex items-center justify-between text-[11px] px-1">
+                      <span class="font-bold text-slate-600 truncate">Foto #{{ forloop.counter }}</span>
+                      <div class="flex items-center gap-1">
+                        <span class="text-slate-400">Orden:</span>
+                        <input type="number" name="ordenes_comunidad[]" value="{{ foto.orden }}" min="1" class="w-11 bg-white border border-slate-200 rounded px-1.5 py-0.5 text-[11px] font-bold text-slate-800 text-center outline-none focus:border-emerald-500" />
+                      </div>
+                    </div>
+                  </div>
+                {% endfor %}
+
+                <!-- Tarjeta de Añadir Foto (Abre el modal) -->
+                <div onclick="abrirModalSubirFotoComunidad()" class="border-2 border-dashed border-slate-300 hover:border-emerald-500 rounded-xl p-4 flex flex-col items-center justify-center text-center cursor-pointer bg-slate-50/60 hover:bg-emerald-50/30 transition group min-h-[140px]">
+                  <span class="material-symbols-outlined text-slate-400 group-hover:text-emerald-600 text-2xl transition">add_photo_alternate</span>
+                  <span class="text-xs font-bold text-slate-700 group-hover:text-emerald-800 mt-1">+ Añadir Foto</span>
+                  <span class="text-[10px] text-slate-400">Formato cuadrado o 4:3</span>
+                </div>
+              </div>
+
+              {% if fotos_comunidad_cms %}
+                <div class="pt-4 flex justify-end">
+                  <button type="submit" class="inline-flex items-center gap-1.5 px-4 py-2 bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold rounded-xl shadow-sm transition active:scale-95">
+                    <span class="material-symbols-outlined text-base">save</span>
+                    Guardar Orden de Galerías
+                  </button>
+                </div>
+              {% endif %}
+            </form>
+          </div>
+        </section>
+
+
+
+
+
+
+
+        <!-- ============================================================= -->
+        <!-- TAB 6: STAFF / PROFESORES (TRAINERS) -->
+        <!-- ============================================================= -->
+        <section class="tab-content hidden space-y-6" id="tab-profesores">
+          <div class="bg-white p-6 rounded-2xl border border-slate-200/90 shadow-sm space-y-6">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-4 border-b border-slate-100">
+              <div class="flex items-center gap-3">
+                <div class="w-10 h-10 rounded-xl bg-emerald-50 border border-emerald-200 flex items-center justify-center text-emerald-600">
+                  <span class="material-symbols-outlined">fitness_center</span>
+                </div>
+                <div>
+                  <h3 class="text-lg font-bold text-slate-900">Staff &amp; Profesores (Inicio)</h3>
+                  <p class="text-xs text-slate-500">Equipo de entrenadores exhibido en la sección "Nuestros Profes" de la pagina web.</p>
+                </div>
+              </div>
+              <button type="button" onclick="abrirModalProfesorCrear()" class="inline-flex items-center gap-2 px-4 py-2 bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold rounded-xl shadow-sm transition-all self-start sm:self-auto cursor-pointer active:scale-95">
+                <span class="material-symbols-outlined text-base">person_add</span>
+                + Nuevo Profesor
+              </button>
+            </div>
+
+            <!-- Grilla de Tarjetas de Profesores -->
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-5">
+              {% for p in profesores_cms %}
+                <div class="bg-slate-50 border border-slate-200 rounded-2xl p-4 flex flex-col justify-between space-y-3 hover:border-slate-300 transition shadow-2xs">
+                  <div class="space-y-3">
+                    <!-- Foto de Perfil -->
+                    <div class="h-44 w-full rounded-xl overflow-hidden bg-slate-900 relative border border-slate-200 flex items-center justify-center">
+                      {% if p.foto %}
+                        <img src="{{ p.foto.url }}" alt="{{ p.nombre }}" class="w-full h-full object-cover" />
+                      {% else %}
+                        <span class="material-symbols-outlined text-4xl text-slate-500">person</span>
+                      {% endif %}
+                    </div>
+
+                    <!-- Datos de Identificación -->
+                    <div>
+                      <h4 class="text-sm font-black text-slate-900 truncate uppercase tracking-tight">{{ p.nombre }}</h4>
+                      <p class="text-xs font-semibold text-emerald-600 mt-0.5 line-clamp-1">{{ p.disciplinas }}</p>
+                    </div>
+
+                    <!-- Badges de Redes Sociales Activas -->
+                    <div class="flex flex-wrap items-center gap-1.5 pt-1">
+                      {% if p.instagram %}
+                        <span class="w-6 h-6 rounded-lg bg-pink-100 text-pink-700 flex items-center justify-center text-xs font-bold" title="Instagram: {{ p.instagram }}">IG</span>
+                      {% endif %}
+                      {% if p.facebook %}
+                        <span class="w-6 h-6 rounded-lg bg-blue-100 text-blue-700 flex items-center justify-center text-xs font-bold" title="Facebook: {{ p.facebook }}">FB</span>
+                      {% endif %}
+                      {% if p.tiktok %}
+                        <span class="w-6 h-6 rounded-lg bg-slate-200 text-slate-900 flex items-center justify-center text-xs font-bold" title="TikTok: {{ p.tiktok }}">TT</span>
+                      {% endif %}
+                      {% if p.linkedin %}
+                        <span class="w-6 h-6 rounded-lg bg-sky-100 text-sky-800 flex items-center justify-center text-xs font-bold" title="LinkedIn: {{ p.linkedin }}">IN</span>
+                      {% endif %}
+                      {% if p.youtube %}
+                        <span class="w-6 h-6 rounded-lg bg-red-100 text-red-700 flex items-center justify-center text-xs font-bold" title="YouTube: {{ p.youtube }}">YT</span>
+                      {% endif %}
+                    </div>
+                  </div>
+
+                  <!-- Botones de Acción -->
+                  <div class="pt-3 border-t border-slate-200/80 flex items-center justify-end gap-1.5">
+                    <button type="button" onclick="abrirModalProfesorEditar('{{ p.id }}', '{{ p.nombre|escapejs }}', '{{ p.disciplinas|escapejs }}', '{{ p.instagram|default:''|escapejs }}', '{{ p.facebook|default:''|escapejs }}', '{{ p.tiktok|default:''|escapejs }}', '{{ p.linkedin|default:''|escapejs }}', '{{ p.youtube|default:''|escapejs }}')" class="p-1.5 text-slate-400 hover:text-emerald-600 hover:bg-white rounded-lg border border-transparent hover:border-slate-200 transition" title="Editar profesor"><span class="material-symbols-outlined text-base">edit</span></button>
+                    <button type="button" onclick="confirmarEliminarProfesor('{{ p.id }}', '{{ p.nombre|escapejs }}')" class="p-1.5 text-slate-400 hover:text-rose-600 hover:bg-rose-50 rounded-lg border border-transparent hover:border-rose-100 transition" title="Eliminar profesor"><span class="material-symbols-outlined text-base">delete</span></button>
+                  </div>
+                </div>
+              {% empty %}
+                <div class="col-span-full py-12 text-center text-slate-400 bg-slate-50/50 rounded-2xl border border-dashed border-slate-200">
+                  <span class="material-symbols-outlined text-4xl mb-2 opacity-40">sports_handball</span>
+                  <p class="font-bold text-sm text-slate-600">No hay profesores registrados en el staff.</p>
+                  <p class="text-xs mt-0.5">Usa el botón "+ Nuevo Profesor" para dar de alta al equipo.</p>
+                </div>
+              {% endfor %}
+            </div>
+          </div>
+        </section>
+
+
+
+
+      </div>
+    </main>
+  </div>
+
+
+
+
+
+
+
+
+
+
+
+
+  
+
+
+
+
+
+
+
+
+
+
+
+
+  <!--   ═══════════════════════════════════════════════════════════════
+     MODAL FLUIDO: CREAR / EDITAR PREGUNTA FRECUENTE
+     ═══════════════════════════════════════════════════════════════   -->
+  <div id="modal-faq" class="fixed inset-0 bg-slate-900/60 backdrop-blur-xs z-50 hidden items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-xl w-full border border-slate-200 shadow-2xl overflow-hidden flex flex-col max-h-[90vh]">
+      <!-- Modal Header -->
+      <div class="px-6 py-4 border-b border-slate-100 flex items-center justify-between bg-slate-50">
+        <div class="flex items-center gap-2.5">
+          <span id="modal-faq-icon" class="material-symbols-outlined text-emerald-600 text-xl">help</span>
+          <h4 id="modal-faq-title" class="text-base font-extrabold text-slate-900">Nueva Pregunta Frecuente</h4>
+        </div>
+        <button type="button" onclick="cerrarModalFAQ()" class="w-8 h-8 rounded-lg flex items-center justify-center text-slate-400 hover:text-slate-700 hover:bg-slate-200 transition"><span class="material-symbols-outlined text-lg">close</span></button>
+      </div>
+
+      <!-- Modal Form -->
+      <form id="form-faq" method="POST" action="">
+        {% csrf_token %}
+        <input type="hidden" name="seccion" value="faq" />
+        <input type="hidden" name="accion" id="faq-campo-accion" value="crear" />
+        <input type="hidden" name="faq_id" id="faq-campo-id" value="" />
+
+        <div class="p-6 overflow-y-auto space-y-4 bg-white">
+          <!-- Pregunta -->
+          <div>
+            <label class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1.5">Pregunta *</label>
+            <input type="text" name="pregunta" id="faq-input-pregunta" required placeholder="Ej: ¿Qué incluye el Pase Libre Full?" class="w-full px-4 py-2.5 rounded-xl border border-slate-300 bg-slate-50 text-sm font-bold text-slate-900 outline-none focus:bg-white focus:border-emerald-500 focus:ring-2 focus:ring-emerald-100 transition shadow-xs" />
+          </div>
+
+          <!-- Respuesta -->
+          <div>
+            <label class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1.5">Respuesta Explicativa *</label>
+            <textarea name="respuesta" id="faq-input-respuesta" rows="4" required placeholder="Detalle que verá el socio al abrir el acordeón..." class="w-full px-4 py-2.5 rounded-xl border border-slate-300 bg-slate-50 text-sm font-semibold text-slate-800 outline-none focus:bg-white focus:border-emerald-500 focus:ring-2 focus:ring-emerald-100 transition shadow-xs"></textarea>
+          </div>
+
+          <!-- Columna -->
+          <div>
+            <label class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1.5">Columna en la Web</label>
+            <select name="columna" id="faq-input-columna" class="w-full px-3 py-2.5 rounded-xl border border-slate-300 bg-slate-50 text-xs font-bold text-slate-800 outline-none focus:bg-white focus:border-emerald-500 cursor-pointer">
+              <option value="1">Columna 1 (Izquierda)</option>
+              <option value="2">Columna 2 (Derecha)</option>
+            </select>
+          </div>
+        </div>
+
+        <!-- Modal Footer -->
+        <div class="px-6 py-4 bg-slate-50 border-t border-slate-100 flex items-center justify-end gap-2.5">
+          <button type="button" onclick="cerrarModalFAQ()" class="px-4 py-2 rounded-xl border border-slate-200 bg-white text-slate-600 text-xs font-bold hover:bg-slate-100 transition">Cancelar</button>
+          <button type="submit" id="faq-btn-submit" class="inline-flex items-center gap-1.5 px-5 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold transition shadow-md shadow-emerald-600/20">
+            <span class="material-symbols-outlined text-base">save</span>
+            <span id="faq-btn-submit-txt">Guardar Pregunta</span>
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Formulario oculto para borrado directo -->
+  <form id="form-eliminar-faq-directo" method="POST" action="" class="hidden">
+    {% csrf_token %}
+    <input type="hidden" name="seccion" value="faq" />
+    <input type="hidden" name="accion" value="eliminar" />
+    <input type="hidden" name="faq_id" id="faq-eliminar-id-directo" value="" />
+  </form>
+
+
+
+
+
+  <!--   ═══════════════════════════════════════════════════════════════
+     MODAL FLUIDO: CREAR / EDITAR TESTIMONIO DE GOOGLE
+     ═══════════════════════════════════════════════════════════════   -->
+  <div id="modal-resena" class="fixed inset-0 bg-slate-900/60 backdrop-blur-xs z-50 hidden items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-xl w-full border border-slate-200 shadow-2xl overflow-hidden flex flex-col max-h-[90vh]">
+      <!-- Modal Header -->
+      <div class="px-6 py-4 border-b border-slate-100 flex items-center justify-between bg-slate-50">
+        <div class="flex items-center gap-2.5">
+          <span id="modal-resena-icon" class="material-symbols-outlined text-amber-500 text-xl">star</span>
+          <h4 id="modal-resena-title" class="text-base font-extrabold text-slate-900">Nuevo Testimonio Google</h4>
+        </div>
+        <button type="button" onclick="cerrarModalResena()" class="w-8 h-8 rounded-lg flex items-center justify-center text-slate-400 hover:text-slate-700 hover:bg-slate-200 transition"><span class="material-symbols-outlined text-lg">close</span></button>
+      </div>
+
+      <!-- Modal Form -->
+      <form id="form-resena" method="POST" action="">
+        {% csrf_token %}
+        <input type="hidden" name="seccion" value="testimonios" />
+        <input type="hidden" name="accion" id="resena-campo-accion" value="crear" />
+        <input type="hidden" name="resena_id" id="resena-campo-id" value="" />
+
+        <div class="p-6 overflow-y-auto space-y-4 bg-white">
+          <!-- Nombre y Tiempo -->
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div>
+              <label class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1.5">Nombre del cliente *</label>
+              <input type="text" name="nombre" id="resena-input-nombre" required placeholder="Ej: Martín González" class="w-full px-4 py-2.5 rounded-xl border border-slate-300 bg-slate-50 text-sm font-bold text-slate-900 outline-none focus:bg-white focus:border-emerald-500 focus:ring-2 focus:ring-emerald-100 transition shadow-xs" />
+            </div>
+            <div>
+              <label class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1.5">Tiempo *</label>
+              <input type="text" name="tiempo" id="resena-input-tiempo" required placeholder="Ej: Hace 2 semanas" class="w-full px-4 py-2.5 rounded-xl border border-slate-300 bg-slate-50 text-sm font-semibold text-slate-900 outline-none focus:bg-white focus:border-emerald-500 focus:ring-2 focus:ring-emerald-100 transition shadow-xs" />
+            </div>
+          </div>
+
+          <!-- Selector de Estrellas (ACÁ VA) -->
+          <div>
+            <label class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1.5">Puntuación / Estrellas *</label>
+            <select name="estrellas" id="resena-input-estrellas" class="w-full px-4 py-2.5 rounded-xl border border-slate-300 bg-slate-50 text-sm font-bold text-slate-800 outline-none focus:bg-white focus:border-emerald-500 focus:ring-2 focus:ring-emerald-100 transition shadow-xs cursor-pointer">
+              <option value="5">★★★★★ (5 Estrellas - Excelente)</option>
+              <option value="4">★★★★☆ (4 Estrellas - Muy Bueno)</option>
+              <option value="3">★★★☆☆ (3 Estrellas - Bueno)</option>
+              <option value="2">★★☆☆☆ (2 Estrellas - Regular)</option>
+              <option value="1">★☆☆☆☆ (1 Estrella - Malo)</option>
+            </select>
+          </div>
+
+          <!-- Foto de Perfil (Avatar URL) -->
+          <div>
+            <label class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1.5">Link de la foto de perfil (Google)</label>
+            <div class="relative">
+              <input type="url" name="avatar" id="resena-input-avatar" placeholder="https://lh3.googleusercontent.com/..." class="w-full pl-10 pr-4 py-2.5 rounded-xl border border-slate-300 bg-slate-50 text-xs font-semibold text-slate-800 outline-none focus:bg-white focus:border-emerald-500 focus:ring-2 focus:ring-emerald-100 transition shadow-xs" />
+              <span class="material-symbols-outlined absolute left-3 top-2.5 text-slate-400 text-lg">account_circle</span>
+            </div>
+            <p class="text-[11px] text-slate-400 mt-1">Opcional. Si queda vacío, se mostrarán las iniciales con fondo verde.</p>
+          </div>
+
+          <!-- Texto de la Reseña -->
+          <div>
+            <label class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1.5">Texto de la reseña *</label>
+            <textarea name="texto" id="resena-input-texto" rows="3" required placeholder="Opinión del cliente..." class="w-full px-4 py-2.5 rounded-xl border border-slate-300 bg-slate-50 text-sm font-semibold text-slate-800 outline-none focus:bg-white focus:border-emerald-500 focus:ring-2 focus:ring-emerald-100 transition shadow-xs"></textarea>
+          </div>
+
+          <!-- Enlace a Google Maps -->
+          <div>
+            <label class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1.5">Link a la reseña en Google Maps</label>
+            <div class="relative">
+              <input type="url" name="link_google" id="resena-input-link" placeholder="https://maps.app.goo.gl/..." class="w-full pl-10 pr-4 py-2.5 rounded-xl border border-slate-300 bg-slate-50 text-xs font-semibold text-slate-800 outline-none focus:bg-white focus:border-emerald-500 focus:ring-2 focus:ring-emerald-100 transition shadow-xs" />
+              <span class="material-symbols-outlined absolute left-3 top-2.5 text-slate-400 text-lg">link</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Modal Footer -->
+        <div class="px-6 py-4 bg-slate-50 border-t border-slate-100 flex items-center justify-end gap-2.5">
+          <button type="button" onclick="cerrarModalResena()" class="px-4 py-2 rounded-xl border border-slate-200 bg-white text-slate-600 text-xs font-bold hover:bg-slate-100 transition">Cancelar</button>
+          <button type="submit" id="resena-btn-submit" class="inline-flex items-center gap-1.5 px-5 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold transition shadow-md shadow-emerald-600/20">
+            <span class="material-symbols-outlined text-base">save</span>
+            <span id="resena-btn-submit-txt">Guardar Testimonio</span>
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Formulario oculto para eliminación -->
+  <form id="form-eliminar-resena" method="POST" action="" class="hidden">
+    {% csrf_token %}
+    <input type="hidden" name="seccion" value="testimonios" />
+    <input type="hidden" name="accion" value="eliminar" />
+    <input type="hidden" name="resena_id" id="resena-eliminar-id" value="" />
+  </form>
+
+
+
+
+
+
+
+
+  <!--  ═══════════════════════════════════════════════════════════════
+     MODAL: SUBIR NUEVA FOTO DE INSTALACIÓN
+     ═══════════════════════════════════════════════════════════════  -->
+  <div id="modal-foto-instalacion" class="fixed inset-0 bg-slate-900/60 backdrop-blur-xs z-50 hidden items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-md w-full border border-slate-200 shadow-2xl overflow-hidden flex flex-col">
+      <div class="px-6 py-4 border-b border-slate-100 flex items-center justify-between bg-slate-50">
+        <div class="flex items-center gap-2.5">
+          <span class="material-symbols-outlined text-emerald-600 text-xl">add_photo_alternate</span>
+          <h4 class="text-base font-extrabold text-slate-900">Subir Foto de Instalación</h4>
+        </div>
+        <button type="button" onclick="cerrarModalSubirFotoInstalacion()" class="w-8 h-8 rounded-lg flex items-center justify-center text-slate-400 hover:text-slate-700 hover:bg-slate-200 transition"><span class="material-symbols-outlined text-lg">close</span></button>
+      </div>
+
+      <form method="POST" action="" enctype="multipart/form-data">
+        {% csrf_token %}
+        <input type="hidden" name="seccion" value="instalaciones" />
+        <input type="hidden" name="accion" value="crear" />
+
+        <div class="p-6 space-y-4 bg-white">
+          <!-- Sección / Servicio -->
+          <div>
+            <label class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1.5">Sección de la Web *</label>
+            <select name="seccion_foto" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 bg-slate-50 text-sm font-bold text-slate-800 outline-none focus:bg-white focus:border-emerald-500 cursor-pointer">
+              <option value="musculacion">Galería Musculación</option>
+              <option value="cardio">Galería Cardio</option>
+            </select>
+          </div>
+
+          <!-- Archivo de Imagen -->
+          <div>
+            <label class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1.5">Archivo de Imagen *</label>
+            <input type="file" name="imagen" accept="image/*" required class="w-full text-xs text-slate-500 file:mr-4 file:py-2.5 file:px-4 file:rounded-xl file:border-0 file:text-xs file:font-bold file:bg-emerald-50 file:text-emerald-700 hover:file:bg-emerald-100 cursor-pointer border border-slate-200 rounded-xl bg-slate-50 p-1" />
+          </div>
+
+          <!-- Orden -->
+          <div>
+            <label class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1.5">Posición / Orden</label>
+            <input type="number" name="orden" min="1" value="1" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 bg-slate-50 text-sm font-semibold text-slate-800 outline-none focus:bg-white focus:border-emerald-500" />
+          </div>
+        </div>
+
+        <div class="px-6 py-4 bg-slate-50 border-t border-slate-100 flex items-center justify-end gap-2.5">
+          <button type="button" onclick="cerrarModalSubirFotoInstalacion()" class="px-4 py-2 rounded-xl border border-slate-200 bg-white text-slate-600 text-xs font-bold hover:bg-slate-100 transition">Cancelar</button>
+          <button type="submit" class="inline-flex items-center gap-1.5 px-5 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold transition shadow-md shadow-emerald-600/20">
+            <span class="material-symbols-outlined text-base">cloud_upload</span>
+            Subir Foto
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Formulario oculto para eliminar foto de instalación -->
+  <form id="form-eliminar-foto-instalacion" method="POST" action="" class="hidden">
+    {% csrf_token %}
+    <input type="hidden" name="seccion" value="instalaciones" />
+    <input type="hidden" name="accion" value="eliminar" />
+    <input type="hidden" name="foto_id" id="foto-instalacion-eliminar-id" value="" />
+  </form>
+
+
+
+
+
+
+
+
+  <!--  ═══════════════════════════════════════════════════════════════
+     MODAL: SUBIR NUEVA FOTO DE COMUNIDAD
+     ═══════════════════════════════════════════════════════════════  -->
+  <div id="modal-foto-comunidad" class="fixed inset-0 bg-slate-900/60 backdrop-blur-xs z-50 hidden items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-md w-full border border-slate-200 shadow-2xl overflow-hidden flex flex-col">
+      <div class="px-6 py-4 border-b border-slate-100 flex items-center justify-between bg-slate-50">
+        <div class="flex items-center gap-2.5">
+          <span class="material-symbols-outlined text-emerald-600 text-xl">add_photo_alternate</span>
+          <h4 class="text-base font-extrabold text-slate-900">Añadir Foto de Comunidad</h4>
+        </div>
+        <button type="button" onclick="cerrarModalSubirFotoComunidad()" class="w-8 h-8 rounded-lg flex items-center justify-center text-slate-400 hover:text-slate-700 hover:bg-slate-200 transition"><span class="material-symbols-outlined text-lg">close</span></button>
+      </div>
+
+      <form method="POST" action="" enctype="multipart/form-data">
+        {% csrf_token %}
+        <input type="hidden" name="seccion" value="comunidad" />
+        <input type="hidden" name="accion" value="crear" />
+
+        <div class="p-6 space-y-4 bg-white">
+          <!-- Archivo de Imagen -->
+          <div>
+            <label class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1.5">Foto de la comunidad *</label>
+            <input type="file" name="imagen" accept="image/*" required class="w-full text-xs text-slate-500 file:mr-4 file:py-2.5 file:px-4 file:rounded-xl file:border-0 file:text-xs file:font-bold file:bg-emerald-50 file:text-emerald-700 hover:file:bg-emerald-100 cursor-pointer border border-slate-200 rounded-xl bg-slate-50 p-1" />
+          </div>
+
+          <!-- Orden -->
+          <div>
+            <label class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1.5">Posición / Orden</label>
+            <input type="number" name="orden" min="1" value="1" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 bg-slate-50 text-sm font-semibold text-slate-800 outline-none focus:bg-white focus:border-emerald-500" />
+          </div>
+        </div>
+
+        <div class="px-6 py-4 bg-slate-50 border-t border-slate-100 flex items-center justify-end gap-2.5">
+          <button type="button" onclick="cerrarModalSubirFotoComunidad()" class="px-4 py-2 rounded-xl border border-slate-200 bg-white text-slate-600 text-xs font-bold hover:bg-slate-100 transition">Cancelar</button>
+          <button type="submit" class="inline-flex items-center gap-1.5 px-5 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold transition shadow-md shadow-emerald-600/20">
+            <span class="material-symbols-outlined text-base">cloud_upload</span>
+            Subir Foto
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Formulario oculto para eliminar foto de comunidad -->
+  <form id="form-eliminar-foto-comunidad" method="POST" action="" class="hidden">
+    {% csrf_token %}
+    <input type="hidden" name="seccion" value="comunidad" />
+    <input type="hidden" name="accion" value="eliminar" />
+    <input type="hidden" name="foto_id" id="foto-comunidad-eliminar-id" value="" />
+  </form>
+
+
+
+
+
+
+
+
+
+  <!-- ═══════════════════════════════════════════════════════════════
+      MODAL: CREAR / EDITAR PROFESOR DEL STAFF (REDES DINÁMICAS)
+      ═══════════════════════════════════════════════════════════════ -->
+  <div id="modal-profesor" class="fixed inset-0 bg-slate-900/60 backdrop-blur-xs z-50 hidden items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-xl w-full border border-slate-200 shadow-2xl overflow-hidden flex flex-col max-h-[90vh]">
+      
+      <div class="px-6 py-4 border-b border-slate-100 flex items-center justify-between bg-slate-50 shrink-0">
+        <div class="flex items-center gap-2.5">
+          <span id="modal-profe-icon" class="material-symbols-outlined text-emerald-600 text-xl">person_add</span>
+          <h4 id="modal-profe-title" class="text-base font-extrabold text-slate-900">Nuevo Profesor</h4>
+        </div>
+        <button type="button" onclick="cerrarModalProfesor()" class="w-8 h-8 rounded-lg flex items-center justify-center text-slate-400 hover:text-slate-700 hover:bg-slate-200 transition">
+          <span class="material-symbols-outlined text-lg">close</span>
+        </button>
+      </div>
+
+      <form id="form-profesor" method="POST" action="" enctype="multipart/form-data" class="flex flex-col flex-1 overflow-hidden">
+        {% csrf_token %}
+        <input type="hidden" name="seccion" value="profesores">
+        <input type="hidden" name="accion" id="profe-campo-accion" value="crear">
+        <input type="hidden" name="profesor_id" id="profe-campo-id" value="">
+
+        <!-- Campos ocultos que viajarán a Django -->
+        <input type="hidden" name="instagram" id="hidden-profe-instagram" value="">
+        <input type="hidden" name="facebook" id="hidden-profe-facebook" value="">
+        <input type="hidden" name="tiktok" id="hidden-profe-tiktok" value="">
+        <input type="hidden" name="linkedin" id="hidden-profe-linkedin" value="">
+        <input type="hidden" name="youtube" id="hidden-profe-youtube" value="">
+        <input type="hidden" name="twitter" id="hidden-profe-twitter" value="">
+
+        <div class="p-6 overflow-y-auto space-y-5 bg-white flex-1 pb-20">
+          <!-- Nombre Completo -->
+          <!-- BLOQUE CREACIÓN: Selección de Empleado de la Nómina -->
+          <div id="bloque-seleccion-empleado">
+            <label class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1.5">Seleccionar Profesor de la Nómina *</label>
+            <div class="relative">
+              <select name="empleado_id" id="profe-input-empleado-id" class="w-full px-4 py-2.5 rounded-xl border border-slate-300 bg-white text-sm font-bold text-slate-900 outline-none focus:border-emerald-500 focus:ring-2 focus:ring-emerald-100 transition shadow-xs cursor-pointer appearance-none">
+                <option value="" disabled selected>-- Elegir colaborador operativo --</option>
+                {% for emp in empleados_elegibles %}
+                  <!-- Obtenemos el ID y Nombre directamente de su conexión AbstractUser -->
+                  <option value="{{ emp.usuario.id }}">{{ emp.usuario.first_name }} {{ emp.usuario.last_name }} (DNI: {{ emp.usuario.dni }})</option>
+                {% endfor %}
+              </select>
+              <span class="material-symbols-outlined absolute right-3 top-2.5 text-slate-400 pointer-events-none text-xl">arrow_drop_down</span>
+            </div>
+            <p class="text-[11px] text-slate-400 mt-1">Solo se muestran empleados de RRHH (Grupo: Profesores) que aún no están en la web.</p>
+          </div>
+
+          <!-- BLOQUE EDICIÓN: Nombre Fijo (Solo Lectura) -->
+          <div id="bloque-nombre-fijo" class="hidden">
+            <label class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1.5">Profesor en edición</label>
+            <div class="px-4 py-2.5 rounded-xl border border-slate-200 bg-slate-100 text-sm font-bold text-slate-500 flex items-center gap-2 select-none shadow-inner">
+              <span class="material-symbols-outlined text-base">lock</span>
+              <span id="profe-display-nombre"></span>
+            </div>
+          </div>
+
+          <!-- Disciplinas -->
+          <div>
+            <label class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1.5">Disciplinas (separadas por coma) *</label>
+            <input type="text" name="disciplinas" id="profe-input-disciplinas" required placeholder="Ej: Spinning · Zumba · Pilates · Localizada" class="w-full px-4 py-2.5 rounded-xl border border-slate-300 bg-slate-50 text-xs font-semibold text-slate-800 outline-none focus:bg-white focus:border-emerald-500 focus:ring-2 focus:ring-emerald-100 transition shadow-xs">
+          </div>
+
+          <!-- Foto del Profesor -->
+          <div>
+            <label class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1.5">Foto de perfil *</label>
+            <input type="file" name="foto" id="profe-input-foto" accept="image/*" class="w-full text-xs text-slate-500 file:mr-4 file:py-2.5 file:px-4 file:rounded-xl file:border-0 file:text-xs file:font-bold file:bg-emerald-50 file:text-emerald-700 hover:file:bg-emerald-100 cursor-pointer border border-slate-200 rounded-xl bg-slate-50 p-1">
+            <p id="profe-help-foto" class="text-[11px] text-slate-400 mt-1">Recomendado: Fondo neutro, formato vertical o cuadrado.</p>
+          </div>
+
+          <!-- SECCIÓN DE REDES SOCIALES DINÁMICAS (IGUAL A CONTACTO) -->
+          <div class="pt-4 border-t border-slate-100 space-y-3">
+            <div class="flex items-center justify-between">
+              <div>
+                <h5 class="text-xs font-bold text-slate-700 uppercase tracking-wider">Redes Sociales del Profesor</h5>
+                <p class="text-[11px] text-slate-400">Podés agregar hasta las 6 redes oficiales.</p>
+              </div>
+              <button type="button" onclick="agregarFilaRedProfesor()" class="inline-flex items-center gap-1 px-2.5 py-1.5 bg-emerald-50 hover:bg-emerald-100 text-emerald-700 text-xs font-bold rounded-lg border border-emerald-200 transition">
+                <span class="material-symbols-outlined text-sm">add</span> Añadir Enlace
+              </button>
+            </div>
+
+            <!-- Contenedor dinámico de filas de redes -->
+            <div id="contenedor-redes-profe" class="space-y-2.5 pt-1">
+              <!-- Inyectado por JavaScript -->
+            </div>
+          </div>
+        </div>
+
+        <!-- Footer con respiro de separación inferior -->
+        <div class="px-6 py-4 bg-slate-50 border-t border-slate-100 flex items-center justify-end gap-3 shrink-0">
+          <button type="button" onclick="cerrarModalProfesor()" class="px-4 py-2 rounded-xl border border-slate-200 bg-white text-slate-600 text-xs font-bold hover:bg-slate-100 transition">
+            Cancelar
+          </button>
+          <button type="submit" id="profe-btn-submit" class="inline-flex items-center gap-1.5 px-5 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold transition shadow-md shadow-emerald-600/20">
+            <span class="material-symbols-outlined text-base">save</span>
+            <span id="profe-btn-submit-txt">Guardar Profesor</span>
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+
+
+
+
+
+
+
+
+  
+{% endblock %}
+
+{% block extra_js %}
+  <!-- SCRIPT SÍNCRONO ANTI-PARPADEO (Depende 100% de la URL) -->
+  <script>
+    (function() {
+      // 1. Averiguamos la pestaña leyendo SOLO el "#" de la URL. Si no hay (como al entrar desde el menú), abre 'tab-landings' (Clases).
+      const hash = window.location.hash.replace('#', '');
+      const tabToOpen = hash || 'tab-landings';
+
+      // 2. Encendemos el contenido de esa pestaña directamente
+      const targetContent = document.getElementById(tabToOpen);
+      if (targetContent) {
+        targetContent.classList.remove('hidden');
+        targetContent.classList.add('block');
+      }
+
+      // 3. Pintamos de verde el botón correspondiente
+      const targetBtn = document.getElementById('btn-' + tabToOpen);
+      if (targetBtn) {
+        targetBtn.classList.remove('border-transparent', 'text-slate-500', 'hover:text-slate-800');
+        targetBtn.classList.add('border-emerald-600', 'text-emerald-600');
+      }
+    })();
+  </script>
+
+  <!-- Subimos la versión a 6 para forzar limpieza de caché -->
+  <script src="{% static 'js/gestion_web.js' %}?v=6"></script>
+
+  <script>
+    // SCRIPT PARA ILUMINAR LA PESTAÑA "GESTIÓN WEB (CMS)" EN EL MENÚ LATERAL
+    document.addEventListener('DOMContentLoaded', () => {
+      // Asegúrate de que el enlace de CMS en base_gerente.html tenga el atributo data-menu="cms"
+      const activeMenu = document.querySelector('aside nav a[data-menu="cms"]')
+      if (activeMenu) {
+        // Elimina clases inactivas
+        activeMenu.classList.remove('text-slate-700', 'hover:bg-slate-50')
+        // Agrega clases activas del estilo original de la imagen
+        activeMenu.classList.add('bg-emerald-50', 'text-emerald-800', 'font-bold', 'border', 'border-emerald-200/80', 'shadow-sm')
+    
+        const iconContainer = activeMenu.querySelector('span.material-symbols-outlined') || activeMenu.querySelector('svg')
+        if (iconContainer) {
+          iconContainer.classList.remove('text-slate-700', 'text-slate-500')
+          iconContainer.classList.add('text-emerald-600')
+        }
+      }
+
+
+
+      // --- BOTÓN GLOBAL SUPERIOR: PUBLICAR / GUARDAR CAMBIOS ---
+      const btnPublicarGlobal = document.getElementById('btn-publicar-global');
+      if (btnPublicarGlobal) {
+        btnPublicarGlobal.addEventListener('click', () => {
+          // Identificamos cuál pestaña (tab-content) está visible actualmente
+          const activeTab = document.querySelector('.tab-content:not(.hidden)');
+          if (!activeTab) return;
+
+          const tabId = activeTab.id;
+
+          if (tabId === 'tab-landings') {
+            // Pestaña Clases / Landings
+            const formLandings = document.getElementById('landing-form');
+            if (formLandings) formLandings.submit();
+          } 
+          else if (tabId === 'tab-contacto') {
+            // Pestaña Contacto y Redes
+            const formContacto = activeTab.querySelector('form');
+            if (formContacto) formContacto.submit();
+          } 
+          else if (tabId === 'tab-galerias') {
+            // Pestaña Galerías (si hay cambios de orden en instalaciones, enviamos ese form por defecto)
+            const formInstalaciones = document.getElementById('form-orden-instalaciones');
+            if (formInstalaciones) {
+              formInstalaciones.submit();
+            } else {
+              alert('Por favor, utilizá los botones internos de guardado para esta sección.');
+            }
+          } 
+          else {
+            // Para pestañas como FAQ, Testimonios o Profesores que funcionan con modales
+            alert('Esta sección se gestiona mediante sus botones individuales de creación y edición.');
+          }
+        });
+      }
+    })
+    
+    // ==========================================
+    // LÓGICA DE PREGUNTAS FRECUENTES (FAQ)
+    // ==========================================
+    function abrirModalFAQCrear() {
+      const modal = document.getElementById('modal-faq')
+      document.getElementById('faq-campo-accion').value = 'crear'
+      document.getElementById('faq-campo-id').value = ''
+      document.getElementById('faq-input-pregunta').value = ''
+      document.getElementById('faq-input-respuesta').value = ''
+      document.getElementById('faq-input-columna').value = '1'
+    
+      document.getElementById('modal-faq-title').textContent = 'Nueva Pregunta Frecuente'
+      document.getElementById('modal-faq-icon').textContent = 'add_circle'
+      document.getElementById('faq-btn-submit-txt').textContent = 'Crear Pregunta'
+    
+      modal.classList.remove('hidden')
+      modal.classList.add('flex')
+      document.getElementById('faq-input-pregunta').focus()
+    }
+    
+    function abrirModalFAQEditar(id, pregunta, respuesta, columna) {
+      const modal = document.getElementById('modal-faq')
+      document.getElementById('faq-campo-accion').value = 'editar'
+      document.getElementById('faq-campo-id').value = id
+      document.getElementById('faq-input-pregunta').value = pregunta
+      document.getElementById('faq-input-respuesta').value = respuesta
+      document.getElementById('faq-input-columna').value = columna
+    
+      document.getElementById('modal-faq-title').textContent = 'Editar Pregunta Frecuente'
+      document.getElementById('modal-faq-icon').textContent = 'edit'
+      document.getElementById('faq-btn-submit-txt').textContent = 'Guardar Cambios'
+    
+      modal.classList.remove('hidden')
+      modal.classList.add('flex')
+    }
+    
+    function cerrarModalFAQ() {
+      const modal = document.getElementById('modal-faq')
+      if (modal) {
+        modal.classList.add('hidden')
+        modal.classList.remove('flex')
+      }
+    }
+    
+    function confirmarEliminarFAQ(id, pregunta) {
+      if (confirm(`¿Estás seguro de que deseas eliminar la pregunta: "${pregunta}"?\n\nEsta acción no se puede deshacer.`)) {
+        document.getElementById('faq-eliminar-id-directo').value = id
+        document.getElementById('form-eliminar-faq-directo').submit()
+      }
+    }
+    
+    // ==========================================
+    // CONTROL DE TESTIMONIOS (RESEÑAS GOOGLE)
+    // ==========================================
+    function abrirModalResenaCrear() {
+      const modal = document.getElementById('modal-resena')
+      document.getElementById('resena-campo-accion').value = 'crear'
+      document.getElementById('resena-campo-id').value = ''
+      document.getElementById('resena-input-nombre').value = ''
+      document.getElementById('resena-input-tiempo').value = ''
+      document.getElementById('resena-input-estrellas').value = '5' // <-- Por defecto 5 estrellas
+      document.getElementById('resena-input-avatar').value = ''
+      document.getElementById('resena-input-texto').value = ''
+      document.getElementById('resena-input-link').value = ''
+    
+      document.getElementById('modal-resena-title').textContent = 'Nuevo Testimonio Google'
+      document.getElementById('modal-resena-icon').textContent = 'add_box'
+      document.getElementById('resena-btn-submit-txt').textContent = 'Crear Testimonio'
+    
+      modal.classList.remove('hidden')
+      modal.classList.add('flex')
+      document.getElementById('resena-input-nombre').focus()
+    }
+    
+    function abrirModalResenaEditar(id, nombre, avatar, texto, tiempo, link_google, estrellas) {
+      const modal = document.getElementById('modal-resena')
+      document.getElementById('resena-campo-accion').value = 'editar'
+      document.getElementById('resena-campo-id').value = id
+      document.getElementById('resena-input-nombre').value = nombre
+      document.getElementById('resena-input-tiempo').value = tiempo
+      document.getElementById('resena-input-estrellas').value = estrellas || '5' // <-- Carga las estrellas guardadas
+      document.getElementById('resena-input-avatar').value = avatar
+      document.getElementById('resena-input-texto').value = texto
+      document.getElementById('resena-input-link').value = link_google
+    
+      document.getElementById('modal-resena-title').textContent = `Editar Testimonio: ${nombre}`
+      document.getElementById('modal-resena-icon').textContent = 'edit'
+      document.getElementById('resena-btn-submit-txt').textContent = 'Guardar Cambios'
+    
+      modal.classList.remove('hidden')
+      modal.classList.add('flex')
+    }
+    
+    function cerrarModalResena() {
+      const modal = document.getElementById('modal-resena')
+      if (modal) {
+        modal.classList.add('hidden')
+        modal.classList.remove('flex')
+      }
+    }
+    
+    function confirmarEliminarResena(id, nombre) {
+      if (confirm(`¿Estás seguro de que deseas eliminar el testimonio de "${nombre}"?\nEsta acción no se puede deshacer.`)) {
+        document.getElementById('resena-eliminar-id').value = id
+        document.getElementById('form-eliminar-resena').submit()
+      }
+    }
+    
+    // ==========================================
+    // FILTRO Y GESTIÓN DE FOTOS DE INSTALACIONES
+    // ==========================================
+    function filtrarFotosInstalacion(area, botonActivo) {
+      const cards = document.querySelectorAll('.card-foto-instalacion')
+      const botones = document.querySelectorAll('.btn-filtro-foto')
+    
+      // Cambiar clases visuales de los botones de filtro
+      botones.forEach((btn) => {
+        btn.classList.remove('bg-white', 'text-slate-900', 'shadow-2xs', 'font-bold')
+        btn.classList.add('text-slate-600')
+      })
+      botonActivo.classList.add('bg-white', 'text-slate-900', 'shadow-2xs', 'font-bold')
+      botonActivo.classList.remove('text-slate-600')
+    
+      // Mostrar / ocultar tarjetas
+      cards.forEach((card) => {
+        const seccionCard = card.getAttribute('data-seccion')
+        if (area === 'todas' || seccionCard === area) {
+          card.classList.remove('hidden')
+        } else {
+          card.classList.add('hidden')
+        }
+      })
+    }
+    
+    function abrirModalSubirFotoInstalacion() {
+      const modal = document.getElementById('modal-foto-instalacion')
+      modal.classList.remove('hidden')
+      modal.classList.add('flex')
+    }
+    
+    function cerrarModalSubirFotoInstalacion() {
+      const modal = document.getElementById('modal-foto-instalacion')
+      if (modal) {
+        modal.classList.add('hidden')
+        modal.classList.remove('flex')
+      }
+    }
+    
+    function confirmarEliminarFotoInstalacion(id, nombreSeccion) {
+      if (confirm(`¿Estás seguro de que deseas eliminar esta imagen de la ${nombreSeccion}?`)) {
+        document.getElementById('foto-instalacion-eliminar-id').value = id
+        document.getElementById('form-eliminar-foto-instalacion').submit()
+      }
+    }
+    
+    // ==========================================
+    // GESTIÓN DE FOTOS DE COMUNIDAD (PÁGINA ABOUT)
+    // ==========================================
+    function abrirModalSubirFotoComunidad() {
+      const modal = document.getElementById('modal-foto-comunidad')
+      modal.classList.remove('hidden')
+      modal.classList.add('flex')
+    }
+    
+    function cerrarModalSubirFotoComunidad() {
+      const modal = document.getElementById('modal-foto-comunidad')
+      if (modal) {
+        modal.classList.add('hidden')
+        modal.classList.remove('flex')
+      }
+    }
+    
+    function confirmarEliminarFotoComunidad(id) {
+      if (confirm('¿Estás seguro de que deseas eliminar esta foto de comunidad?')) {
+        document.getElementById('foto-comunidad-eliminar-id').value = id
+        document.getElementById('form-eliminar-foto-comunidad').submit()
+      }
+    }
+
+
+
+
+
+
+
+
+
+
+
+
+    // ==========================================
+  // GESTIÓN DE PROFESORES CON REDES DINÁMICAS
+  // ==========================================
+  const REDES_PERMITIDAS = [
+    { key: 'instagram', label: 'Instagram' },
+    { key: 'facebook', label: 'Facebook' },
+    { key: 'tiktok', label: 'TikTok' },
+    { key: 'linkedin', label: 'LinkedIn' },
+    { key: 'youtube', label: 'YouTube' },
+    { key: 'twitter', label: 'X / Twitter' }
+  ];
+
+  function agregarFilaRedProfesor(plataforma = 'instagram', url = '') {
+    const contenedor = document.getElementById('contenedor-redes-profe');
+    const fila = document.createElement('div');
+    fila.className = 'fila-red-profe flex items-center gap-2 p-2.5 bg-slate-50 rounded-xl border border-slate-200';
+
+    let optionsHtml = '';
+    REDES_PERMITIDAS.forEach(r => {
+      const selected = (r.key === plataforma) ? 'selected' : '';
+      optionsHtml += `<option value="${r.key}" ${selected}>${r.label}</option>`;
+    });
+
+    fila.innerHTML = `
+      <div class="w-36">
+        <select class="select-plataforma-profe w-full px-2.5 py-1.5 bg-white border border-slate-200 rounded-lg text-xs font-bold text-slate-700 outline-none focus:border-emerald-500">
+          ${optionsHtml}
+        </select>
+      </div>
+      <div class="flex-1">
+        <input type="url" value="${url}" placeholder="https://..." class="input-url-profe w-full px-3 py-1.5 bg-white border border-slate-200 rounded-lg text-xs text-slate-800 outline-none focus:border-emerald-500">
+      </div>
+      <button type="button" onclick="this.closest('.fila-red-profe').remove()" class="p-1.5 text-slate-400 hover:text-rose-600 rounded-lg transition" title="Quitar">
+        <span class="material-symbols-outlined text-base">close</span>
+      </button>
+    `;
+    contenedor.appendChild(fila);
+  }
+
+  function abrirModalProfesorCrear() {
+    const modal = document.getElementById('modal-profesor');
+    document.getElementById('profe-campo-accion').value = 'crear';
+    document.getElementById('profe-campo-id').value = '';
+    
+    // Mostramos el selector de empleados y ocultamos el bloque fijo
+    document.getElementById('bloque-seleccion-empleado').classList.remove('hidden');
+    document.getElementById('profe-input-empleado-id').value = '';
+    document.getElementById('profe-input-empleado-id').required = true;
+    
+    document.getElementById('bloque-nombre-fijo').classList.add('hidden');
+
+    document.getElementById('profe-input-disciplinas').value = '';
+    document.getElementById('profe-input-foto').value = '';
+    document.getElementById('profe-input-foto').required = true;
+    document.getElementById('profe-help-foto').textContent = 'Recomendado: Fondo neutro, formato vertical o cuadrado.';
+
+    document.getElementById('contenedor-redes-profe').innerHTML = '';
+    agregarFilaRedProfesor('instagram', '');
+
+    document.getElementById('modal-profe-title').textContent = 'Publicar Nuevo Profesor';
+    document.getElementById('modal-profe-icon').textContent = 'person_add';
+    document.getElementById('profe-btn-submit-txt').textContent = 'Publicar en Web';
+
+    modal.classList.remove('hidden');
+    modal.classList.add('flex');
+    document.getElementById('profe-input-empleado-id').focus();
+  }
+
+  function abrirModalProfesorEditar(id, nombre, disciplinas, instagram, facebook, tiktok, linkedin, youtube, twitter = '') {
+    const modal = document.getElementById('modal-profesor');
+    document.getElementById('profe-campo-accion').value = 'editar';
+    document.getElementById('profe-campo-id').value = id;
+    
+    // Ocultamos el selector y mostramos el nombre bloqueado
+    document.getElementById('bloque-seleccion-empleado').classList.add('hidden');
+    document.getElementById('profe-input-empleado-id').required = false;
+    
+    document.getElementById('bloque-nombre-fijo').classList.remove('hidden');
+    document.getElementById('profe-display-nombre').textContent = nombre;
+
+    document.getElementById('profe-input-disciplinas').value = disciplinas;
+    
+    document.getElementById('profe-input-foto').value = '';
+    document.getElementById('profe-input-foto').required = false;
+    document.getElementById('profe-help-foto').textContent = 'Opcional: Seleccioná un archivo solo si deseás cambiar la foto actual.';
+
+    const contenedor = document.getElementById('contenedor-redes-profe');
+    contenedor.innerHTML = '';
+
+    const redesActuales = [
+      { key: 'instagram', url: instagram },
+      { key: 'facebook', url: facebook },
+      { key: 'tiktok', url: tiktok },
+      { key: 'linkedin', url: linkedin },
+      { key: 'youtube', url: youtube },
+      { key: 'twitter', url: twitter }
+    ];
+
+    let tieneRedes = false;
+    redesActuales.forEach(r => {
+      if (r.url && r.url.trim() !== '' && r.url !== 'None') {
+        agregarFilaRedProfesor(r.key, r.url);
+        tieneRedes = true;
+      }
+    });
+
+    if (!tieneRedes) agregarFilaRedProfesor('instagram', '');
+
+    document.getElementById('modal-profe-title').textContent = `Editar Ficha Comercial`;
+    document.getElementById('modal-profe-icon').textContent = 'edit';
+    document.getElementById('profe-btn-submit-txt').textContent = 'Guardar Cambios';
+
+    modal.classList.remove('hidden');
+    modal.classList.add('flex');
+  }
+
+  function cerrarModalProfesor() {
+    const modal = document.getElementById('modal-profesor');
+    if (modal) {
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+  }
+
+  function confirmarEliminarProfesor(id, nombre) {
+    if (confirm(`¿Estás seguro de que deseás eliminar al profesor "${nombre}" del staff?`)) {
+      document.getElementById('profesor-eliminar-id').value = id;
+      document.getElementById('form-eliminar-profesor').submit();
+    }
+  }
+
+  // Al enviar el formulario, recopilamos los inputs dinámicos en los campos ocultos
+  document.getElementById('form-profesor').addEventListener('submit', function() {
+    // Limpiamos los campos ocultos
+    REDES_PERMITIDAS.forEach(r => {
+      const hiddenInput = document.getElementById(`hidden-profe-${r.key}`);
+      if (hiddenInput) hiddenInput.value = '';
+    });
+
+    // Mapeamos las filas dinámicas
+    document.querySelectorAll('.fila-red-profe').forEach(fila => {
+      const plataforma = fila.querySelector('.select-plataforma-profe').value;
+      const url = fila.querySelector('.input-url-profe').value.trim();
+      const hiddenInput = document.getElementById(`hidden-profe-${plataforma}`);
+      if (hiddenInput && url) {
+        hiddenInput.value = url;
+      }
+    });
+  });
+
+
+
+
+
+
+
+
+
+  // ==========================================
+  // GESTIÓN DE PLANES Y MEMBRESÍAS
+  // ==========================================
+  function agregarFilaBeneficio(texto = '') {
+    const contenedor = document.getElementById('contenedor-beneficios-plan');
+    const fila = document.createElement('div');
+    fila.className = 'flex items-center gap-2 bg-slate-50 border border-slate-200 rounded-lg p-1.5';
+    
+    fila.innerHTML = `
+      <div class="flex items-center justify-center w-6 h-6 shrink-0 text-emerald-500">
+        <span class="material-symbols-outlined text-sm">check_circle</span>
+      </div>
+      <div class="flex-1">
+        <input type="text" name="beneficios[]" value="${texto}" required placeholder="Ej: Acceso libre a musculación" class="w-full px-2 py-1 bg-transparent text-xs font-semibold text-slate-700 outline-none">
+      </div>
+      <button type="button" onclick="this.parentElement.remove()" class="w-7 h-7 flex items-center justify-center text-slate-400 hover:text-rose-500 hover:bg-rose-50 rounded-md transition" title="Quitar">
+        <span class="material-symbols-outlined text-base">close</span>
+      </button>
+    `;
+    contenedor.appendChild(fila);
+  }
+
+  function abrirModalPlanCrear() {
+    const modal = document.getElementById('modal-plan');
+    document.getElementById('plan-campo-accion').value = 'crear';
+    document.getElementById('plan-campo-id').value = '';
+    
+    // Mostrar y obligar selector
+    const selDiv = document.getElementById('contenedor-select-plan-operativo');
+    const selInput = document.getElementById('plan-input-operativo');
+    if (selDiv && selInput) { selDiv.classList.remove('hidden'); selInput.required = true; selInput.value = ''; }
+    
+    // ... reseteo de inputs (nombre, precios, beneficios) ...
+
+    document.getElementById('modal-plan-title').textContent = 'Publicar Nuevo Plan en la Web';
+    modal.classList.remove('hidden');
+    modal.classList.add('flex');
+  }
+
+  function abrirModalPlanEditar(id, nombre, destacado, mod1Tit, mod1Pre, mod2Tit, mod2Pre, arrayBeneficios) {
+    const modal = document.getElementById('modal-plan');
+    document.getElementById('plan-campo-accion').value = 'editar';
+    document.getElementById('plan-campo-id').value = id;
+    
+    // Ocultar selector (ya está vinculado)
+    const selDiv = document.getElementById('contenedor-select-plan-operativo');
+    const selInput = document.getElementById('plan-input-operativo');
+    if (selDiv && selInput) { selDiv.classList.add('hidden'); selInput.required = false; }
+
+    document.getElementById('plan-input-nombre').value = nombre;
+    // ... llenado de inputs (precios, beneficios) ...
+
+    document.getElementById('modal-plan-title').textContent = `Editar Plan Comercial: ${nombre}`;
+    modal.classList.remove('hidden');
+    modal.classList.add('flex');
+  }
+
+  function cerrarModalPlan() {
+    const modal = document.getElementById('modal-plan');
+    if (modal) {
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+  }
+
+  function confirmarEliminarPlan(id, nombre) {
+    if (confirm(`¿Estás seguro de que deseás eliminar el plan "${nombre}"?\nSe borrarán también todos sus beneficios.`)) {
+      document.getElementById('plan-eliminar-id').value = id;
+      document.getElementById('form-eliminar-plan').submit();
+    }
+  }
+  </script>
+{% endblock %}

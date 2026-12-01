@@ -1,0 +1,37 @@
+/* recepcionista/static/css/pagos.css */
+/* Estilos específicos del módulo de Pagos (complementa common.css) */
+
+/* Contenedor del código QR dinámico de Mercado Pago */
+.mp-qr-box canvas,
+.mp-qr-box img {
+  max-width: 100%;
+  max-height: 100%;
+  display: block;
+}
+
+/* Impresión limpia exclusiva del ticket de comprobante */
+@media print {
+  body * {
+    visibility: hidden !important;
+  }
+
+  #receipt-printable,
+  #receipt-printable * {
+    visibility: visible !important;
+  }
+
+  #receipt-printable {
+    position: fixed;
+    inset: 0;
+    width: 100%;
+    max-width: 420px;
+    height: fit-content;
+    margin: 0 auto;
+    padding: 20px;
+    background: #ffffff !important;
+    color: #121c2d !important;
+    box-shadow: none !important;
+    border: 1px dashed #6c7a71 !important;
+    border-radius: 0 !important;
+  }
+}

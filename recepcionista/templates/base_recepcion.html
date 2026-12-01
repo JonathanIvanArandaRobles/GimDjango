@@ -1,0 +1,255 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+  <meta charset="utf-8" />
+  <meta content="width=device-width, initial-scale=1.0" name="viewport" />
+  <meta content="web_dashboard" name="shell-type" />
+  <title>{% block title %}Panel de Recepción · Oeste Fitness{% endblock title %}</title>
+
+  <!-- Google Fonts: Material Symbols & Inter -->
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200" />
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@100..900&display=swap" />
+
+  <!-- Estilos comunes de la recepción -->
+  <link rel="stylesheet" href="{% static 'css/common.css' %}" />
+
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <!-- Configuración común de Tailwind (colores, espaciados y tipografías) -->
+  <script src="{% static 'js/tailwind-config.js' %}"></script>
+
+  {% block extra_css %}{% endblock extra_css %}
+</head>
+
+<body class="bg-surface font-body-md text-on-surface antialiased">
+  {% with current_url=request.resolver_match.url_name|default:active_tab %}
+
+  <!-- Fondo oscuro translúcido al abrir el menú -->
+  <div id="sidebar-overlay" class="fixed inset-0 bg-inverse-surface/50 backdrop-blur-xs z-50 hidden opacity-0 transition-opacity duration-300"></div>
+
+  <!-- =====================================================================
+       ASIDE / SIDEBAR PRINCIPAL UNIFICADO (OCULTO POR DEFECTO)
+       ===================================================================== -->
+  <aside id="main-sidebar" class="fixed left-0 top-0 h-screen w-64 bg-inverse-surface text-inverse-on-surface z-[60] flex flex-col justify-between shadow-2xl -translate-x-full transition-transform duration-300 ease-in-out">
+    <div class="flex flex-col">
+      <!-- Logo, Nombre del Club y Botón Cerrar -->
+      <div class="h-20 flex items-center justify-between px-space-lg bg-inverse-surface border-b border-surface-variant/10">
+        <div class="flex items-center gap-3">
+          <div class="w-10 h-10 rounded-xl bg-secondary flex items-center justify-center text-on-secondary shadow-md">
+            <span class="material-symbols-outlined text-[24px]">fitness_center</span>
+          </div>
+          <div class="flex flex-col">
+            <span class="font-headline-sm text-headline-sm text-inverse-on-surface tracking-wide uppercase">Oeste Fitness</span>
+            <span class="font-label-sm text-label-sm text-secondary-fixed-dim uppercase tracking-wider">San Justo · OS</span>
+          </div>
+        </div>
+        <button id="sidebar-close-btn" type="button" class="w-8 h-8 rounded-lg text-outline-variant hover:text-inverse-on-surface hover:bg-surface-variant/20 flex items-center justify-center transition-colors cursor-pointer" title="Cerrar menú" aria-label="Cerrar menú lateral">
+          <span class="material-symbols-outlined text-[20px]">close</span>
+        </button>
+      </div>
+
+      <!-- Navegación Operativa -->
+      <div class="px-space-md py-space-sm">
+        <nav class="flex flex-col gap-space-xs">
+          <!-- 1. Inicio -->
+          <a href="{% url 'recepcionista:inicio' %}"
+             data-path="inicio"
+             class="flex items-center gap-space-md px-space-md py-3 rounded-xl transition-all duration-150 {% if current_url == 'inicio' %}bg-primary-container text-on-primary-container font-headline-sm shadow-[0_4px_12px_rgba(16,185,129,0.35)]{% else %}text-outline-variant hover:bg-surface-variant/20 hover:text-inverse-on-surface{% endif %}">
+            <span class="material-symbols-outlined text-[20px]">home</span>
+            <span class="font-label-lg text-label-lg">Inicio</span>
+          </a>
+
+          <!-- 2. Clientes -->
+          <a href="{% url 'recepcionista:clientes' %}"
+             data-path="clientes"
+             class="flex items-center gap-space-md px-space-md py-3 rounded-xl transition-all duration-150 {% if current_url == 'clientes' %}bg-primary-container text-on-primary-container font-headline-sm shadow-[0_4px_12px_rgba(16,185,129,0.35)]{% else %}text-outline-variant hover:bg-surface-variant/20 hover:text-inverse-on-surface{% endif %}">
+            <span class="material-symbols-outlined text-[20px]">group</span>
+            <span class="font-label-lg text-label-lg">Clientes</span>
+          </a>
+
+          <!-- 3. Pagos -->
+          <a href="{% url 'recepcionista:pagos' %}"
+             data-path="pagos"
+             class="flex items-center gap-space-md px-space-md py-3 rounded-xl transition-all duration-150 {% if current_url == 'pagos' %}bg-primary-container text-on-primary-container font-headline-sm shadow-[0_4px_12px_rgba(16,185,129,0.35)]{% else %}text-outline-variant hover:bg-surface-variant/20 hover:text-inverse-on-surface{% endif %}">
+            <span class="material-symbols-outlined text-[20px]">credit_card</span>
+            <span class="font-label-lg text-label-lg">Pagos</span>
+          </a>
+
+          <!-- 4. Clases / Reservas -->
+          <a href="{% url 'recepcionista:clases_reservas' %}"
+             data-path="clases-reservas"
+             class="flex items-center gap-space-md px-space-md py-3 rounded-xl transition-all duration-150 {% if current_url == 'clases_reservas' or current_url == 'clases-reservas' %}bg-primary-container text-on-primary-container font-headline-sm shadow-[0_4px_12px_rgba(16,185,129,0.35)]{% else %}text-outline-variant hover:bg-surface-variant/20 hover:text-inverse-on-surface{% endif %}">
+            <span class="material-symbols-outlined text-[20px]">calendar_today</span>
+            <span class="font-label-lg text-label-lg">Clases / Reservas</span>
+          </a>
+
+          <!-- 5. Kiosco -->
+          <a href="{% url 'recepcionista:kiosco' %}"
+             data-path="kiosco"
+             class="flex items-center gap-space-md px-space-md py-3 rounded-xl transition-all duration-150 {% if current_url == 'kiosco' %}bg-primary-container text-on-primary-container font-headline-sm shadow-[0_4px_12px_rgba(16,185,129,0.35)]{% else %}text-outline-variant hover:bg-surface-variant/20 hover:text-inverse-on-surface{% endif %}">
+            <span class="material-symbols-outlined text-[20px]">storefront</span>
+            <span class="font-label-lg text-label-lg">Kiosco</span>
+          </a>
+
+          <!-- 6. Caja -->
+          <a href="{% url 'recepcionista:caja' %}"
+             data-path="caja"
+             class="flex items-center gap-space-md px-space-md py-3 rounded-xl transition-all duration-150 {% if current_url == 'caja' %}bg-primary-container text-on-primary-container font-headline-sm shadow-[0_4px_12px_rgba(16,185,129,0.35)]{% else %}text-outline-variant hover:bg-surface-variant/20 hover:text-inverse-on-surface{% endif %}">
+            <span class="material-symbols-outlined text-[20px]">point_of_sale</span>
+            <span class="font-label-lg text-label-lg">Caja</span>
+          </a>
+        </nav>
+      </div>
+    </div>
+
+    <!-- Ficha de Usuario / Recepcionista al pie -->
+    <div class="p-space-md bg-inverse-surface/80 border-t border-surface-variant/10">
+      <a href="{% url 'recepcionista:perfil' %}"
+         data-path="perfil"
+         class="block bg-inverse-surface p-space-md rounded-xl shadow-inner hover:bg-surface-variant/10 transition-colors group cursor-pointer {% if current_url == 'perfil' %}ring-2 ring-primary-container/40{% endif %}">
+        <div class="flex items-center gap-space-md">
+          <div class="relative flex-shrink-0">
+            <div class="w-10 h-10 rounded-full bg-primary flex items-center justify-center shadow-sm">
+              <span class="material-symbols-outlined text-on-primary text-[20px]">person</span>
+            </div>
+            <span class="absolute bottom-0 right-0 w-3 h-3 bg-primary-container rounded-full ring-2 ring-inverse-surface animate-pulse"></span>
+          </div>
+          <div class="flex flex-col min-w-0 flex-1">
+            <span class="font-headline-sm text-body-md text-inverse-on-surface truncate group-hover:text-primary-fixed">
+              {{ request.user.get_full_name|default:"María González" }}
+            </span>
+            <span class="font-label-sm text-label-sm text-secondary-fixed-dim">Recepción</span>
+            <div class="flex items-center gap-1.5 mt-1">
+              <span class="w-1.5 h-1.5 rounded-full bg-primary-container"></span>
+              <span class="font-label-sm text-label-sm text-outline-variant truncate">T. Tarde · 14:00 - 22:00</span>
+            </div>
+          </div>
+          <span class="material-symbols-outlined text-outline-variant text-[18px] group-hover:text-inverse-on-surface transition-colors">chevron_right</span>
+        </div>
+      </a>
+    </div>
+  </aside>
+
+  <!-- =====================================================================
+       CONTENEDOR CENTRAL: HEADER SUPERIOR + MAIN VIEW (ANCHO COMPLETO)
+       ===================================================================== -->
+  <div class="flex flex-col min-h-screen w-full">
+    <!-- Header Fijo Superior -->
+    <header class="fixed top-0 left-0 right-0 h-20 bg-surface-container-lowest/95 backdrop-blur-xl shadow-[0_1px_8px_rgba(0,0,0,0.04)] z-40 px-space-xl flex items-center justify-between border-b border-surface-container-low">
+      <!-- Indicador de Sede -->
+      <div class="flex items-center gap-space-md">
+        <div class="flex items-center gap-space-sm bg-surface-container px-space-md py-space-xs rounded-lg text-on-surface-variant">
+          <span class="material-symbols-outlined text-[18px] text-secondary">location_on</span>
+          <span class="font-label-md text-label-md font-semibold text-on-surface">Sede San Justo</span>
+        </div>
+      </div>
+
+      <!-- Reloj, Turno y Perfil Rápido -->
+      <div class="flex items-center gap-space-md">
+        <!-- Reloj en tiempo real -->
+        <div class="flex items-center gap-space-sm bg-surface-container-low px-space-md py-space-xs rounded-xl">
+          <span class="material-symbols-outlined text-secondary text-[20px]">schedule</span>
+          <span id="reloj-recepcion" class="font-label-md text-label-md text-on-surface font-medium capitalize">
+            {% now "l d \d\e F · H:i" %}
+          </span>
+        </div>
+
+        <!-- Indicador de Turno Operativo -->
+        <div class="flex items-center gap-space-xs bg-surface-container-low px-space-md py-space-xs rounded-xl">
+          <span class="w-2 h-2 rounded-full bg-primary-container animate-pulse"></span>
+          <span class="font-label-md text-label-md font-semibold text-on-primary-container">Turno Tarde · 14:00 - 22:00</span>
+        </div>
+
+        <!-- Avatar & Nombre -->
+        <a href="{% url 'recepcionista:perfil' %}" class="flex items-center gap-space-sm pl-space-sm hover:opacity-85 transition-opacity cursor-pointer group">
+          <div class="w-8 h-8 rounded-full bg-primary flex items-center justify-center shadow-xs">
+            <span class="material-symbols-outlined text-on-primary text-[18px]">person</span>
+          </div>
+          <div class="hidden xl:flex flex-col text-left">
+            <span class="font-label-md text-label-md text-on-surface font-semibold leading-tight group-hover:text-primary transition-colors">
+              {{ request.user.get_full_name|default:"María González" }}
+            </span>
+            <span class="font-label-sm text-label-sm text-on-surface-variant leading-tight">Recepcionista</span>
+          </div>
+        </a>
+      </div>
+    </header>
+
+    <!-- Contenido Principal Dinámico -->
+    <main class="w-full pt-20 px-space-xl pb-space-xl bg-surface flex-1">
+      {% block content %}
+      {% endblock content %}
+    </main>
+  </div>
+
+  {% endwith %}
+
+  <!-- Contenedor para Modales o Drawers de cada página -->
+  {% block modals %}
+  {% endblock modals %}
+
+  <!-- Script global para mantener el reloj operativo y el menú lateral desplegable -->
+  <script>
+    document.addEventListener('DOMContentLoaded', () => {
+      const relojEl = document.getElementById('reloj-recepcion');
+      if (relojEl) {
+        const actualizarHora = () => {
+          const ahora = new Date();
+          const dias = ['Domingo', 'Lunes', 'Martes', 'Miércoles', 'Jueves', 'Viernes', 'Sábado'];
+          const meses = [
+            'Enero', 'Febrero', 'Marzo', 'Abril', 'Mayo', 'Junio',
+            'Julio', 'Agosto', 'Septiembre', 'Octubre', 'Noviembre', 'Diciembre'
+          ];
+          const diaSemana = dias[ahora.getDay()];
+          const dia = ahora.getDate();
+          const mes = meses[ahora.getMonth()];
+          const horas = String(ahora.getHours()).padStart(2, '0');
+          const minutos = String(ahora.getMinutes()).padStart(2, '0');
+
+          relojEl.textContent = `${diaSemana} ${dia} de ${mes} · ${horas}:${minutos}`;
+        };
+        actualizarHora();
+        setInterval(actualizarHora, 10000);
+      }
+
+      // Control global del menú lateral colapsable
+      const sidebar = document.getElementById('main-sidebar');
+      const overlay = document.getElementById('sidebar-overlay');
+      const hamburgerBtn = document.getElementById('hamburger-btn');
+      const closeBtn = document.getElementById('sidebar-close-btn');
+
+      function abrirMenuLateral() {
+        if (!sidebar || !overlay) return;
+        overlay.classList.remove('hidden');
+        requestAnimationFrame(() => {
+          overlay.classList.remove('opacity-0');
+          sidebar.classList.remove('-translate-x-full');
+        });
+      }
+
+      function cerrarMenuLateral() {
+        if (!sidebar || !overlay) return;
+        overlay.classList.add('opacity-0');
+        sidebar.classList.add('-translate-x-full');
+        setTimeout(() => overlay.classList.add('hidden'), 300);
+      }
+
+      if (hamburgerBtn) hamburgerBtn.addEventListener('click', abrirMenuLateral);
+      if (closeBtn) closeBtn.addEventListener('click', cerrarMenuLateral);
+      if (overlay) overlay.addEventListener('click', cerrarMenuLateral);
+
+      document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape') cerrarMenuLateral();
+      });
+    });
+  </script>
+
+  <!-- Scripts específicos de cada pantalla -->
+  {% block extra_js %}
+  {% endblock extra_js %}
+</body>
+
+</html>

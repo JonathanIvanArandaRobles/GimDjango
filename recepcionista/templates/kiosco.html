@@ -1,0 +1,1293 @@
+{% extends "base_recepcion.html" %}
+{% load static %}
+
+{% block title %}Kiosco POS · Recepción Oeste Fitness{% endblock title %}
+
+{% block extra_css %}
+<style>
+  .modal-scroll-visible {
+    scrollbar-width: thin;
+    scrollbar-color: #94a3b8 #f1f5f9;
+  }
+  .modal-scroll-visible::-webkit-scrollbar {
+    width: 9px;
+  }
+  .modal-scroll-visible::-webkit-scrollbar-track {
+    background: #f1f5f9;
+    border-radius: 9999px;
+  }
+  .modal-scroll-visible::-webkit-scrollbar-thumb {
+    background-color: #94a3b8;
+    border-radius: 9999px;
+    border: 2px solid #f1f5f9;
+  }
+  .modal-scroll-visible::-webkit-scrollbar-thumb:hover {
+    background-color: #64748b;
+  }
+</style>
+{% endblock extra_css %}
+
+{% block content %}
+<main class="max-w-[1600px] mx-auto flex flex-col w-full" aria-label="Punto de Venta y Kiosco de Recepción">
+
+  <!-- 1. CABECERA PRINCIPAL SEMÁNTICA CON CONTORNO MARCADO -->
+  <header class="bg-white border border-slate-300 rounded-3xl p-6 shadow-[0_4px_20px_rgba(15,23,42,0.08)] flex flex-col md:flex-row md:items-center justify-between gap-space-md mb-space-md">
+    <div class="flex items-center gap-space-md">
+      <div class="w-14 h-14 rounded-2xl bg-emerald-50 border border-emerald-200/80 text-emerald-600 flex items-center justify-center shrink-0 shadow-2xs" aria-hidden="true">
+        <span class="material-symbols-outlined text-[28px]">storefront</span>
+      </div>
+      <div class="flex flex-col">
+        <div class="flex items-center gap-space-sm flex-wrap">
+          <h1 id="header-pos-title" class="font-headline-xl text-headline-lg sm:text-headline-xl text-slate-900 m-0">Kiosco &amp; POS</h1>
+          <span class="bg-emerald-50 border border-emerald-200 text-emerald-800 px-3 py-0.5 rounded-full font-label-sm text-label-sm uppercase tracking-wide font-bold">
+            Mostrador Recepción
+          </span>
+        </div>
+        <p id="header-pos-subtitle" class="font-body-md text-body-md text-slate-500 mt-0.5 m-0">
+          Ventas rápidas, disponibilidad de productos y recepción de mercadería en tiempo real.
+        </p>
+      </div>
+    </div>
+
+    <div class="flex items-center gap-space-sm flex-wrap justify-end" role="group" aria-label="Acciones principales de mostrador">
+      <!-- Indicador pasivo de Lector Láser Activo -->
+      <div class="hidden xl:flex items-center gap-1.5 px-3.5 py-2.5 rounded-2xl bg-slate-50 text-slate-700 font-label-sm text-label-sm border border-slate-200 shadow-2xs" title="Podés pasar el lector de código de barras en cualquier momento sin abrir ventanas" role="status">
+        <span class="material-symbols-outlined text-[18px] text-emerald-600" aria-hidden="true">barcode_scanner</span>
+        <span class="font-bold">Lector láser activo</span>
+      </div>
+
+      <button
+        id="btn-header-recepcion"
+        onclick="abrirModalRecepcion()"
+        class="hidden items-center gap-space-xs bg-inverse-surface hover:opacity-90 text-inverse-on-surface px-space-md py-2.5 rounded-2xl font-label-lg text-label-lg transition-all shadow-sm cursor-pointer"
+        type="button"
+      >
+        <span class="material-symbols-outlined text-[20px]" aria-hidden="true">local_shipping</span>
+        <span>Recibir mercadería</span>
+      </button>
+
+      <button
+        id="btn-header-realizar-venta"
+        onclick="abrirModalRealizarVenta()"
+        class="relative flex items-center gap-space-xs bg-primary-container text-on-primary-container px-space-md py-2.5 rounded-2xl font-label-lg text-label-lg hover:brightness-105 active:scale-95 transition-all shadow-md shadow-primary-container/20 cursor-pointer"
+        type="button"
+      >
+        <span class="material-symbols-outlined text-[20px]" aria-hidden="true">shopping_cart</span>
+        <span id="label-btn-realizar-venta">Realizar venta</span>
+        <span
+          id="badge-carrito-header"
+          class="hidden -top-2 -left-2 absolute min-w-[22px] h-[22px] px-1.5 rounded-full bg-rose-600 text-white text-xs font-black items-center justify-center shadow-md ring-2 ring-white transition-transform duration-200"
+          aria-label="Productos en el carrito"
+        >
+          0
+        </span>
+      </button>
+
+      <button
+        id="hamburger-btn"
+        type="button"
+        class="flex items-center justify-center w-11 h-11 rounded-2xl border border-slate-200 bg-slate-50 hover:bg-slate-100 text-slate-700 hover:text-emerald-700 transition-colors shadow-2xs active:scale-95 cursor-pointer shrink-0"
+        title="Abrir menú de navegación"
+        aria-label="Abrir menú lateral"
+      >
+        <span class="material-symbols-outlined text-[22px]" aria-hidden="true">menu</span>
+      </button>
+    </div>
+  </header>
+
+  <!-- 2. SECCIÓN DE CONTROLES: FILTROS + BUSCADOR Y NAVEGACIÓN DE VISTAS -->
+  <section aria-label="Controles de filtrado, búsqueda y navegación" class="flex flex-col gap-4 mb-space-lg">
+
+    <!-- FILA 1A: Barra de Filtros de Productos -->
+    <fieldset id="filters-products-bar" class="bg-white border border-slate-300 rounded-3xl p-4 shadow-[0_4px_20px_rgba(15,23,42,0.08)] flex flex-col xl:flex-row xl:items-center justify-between gap-4 m-0 min-w-0">
+      <legend class="sr-only">Filtros de catálogo de productos</legend>
+      <div class="w-full xl:w-72">
+        <select id="select-filtro-categoria" aria-label="Filtrar por categoría" onchange="renderizarCatalogoPOS()" class="w-full bg-slate-50 border border-slate-200 focus:bg-white focus:border-emerald-500 text-slate-700 font-bold text-xs sm:text-sm rounded-full pl-4 pr-10 py-2 outline-none cursor-pointer shadow-2xs">
+          <option value="TODOS">Categoría: Todas</option>
+          <option value="suplementos">💊 Suplementos &amp; Proteínas</option>
+          <option value="snacks">🍫 Snacks &amp; Barras</option>
+          <option value="bebidas">🥤 Bebidas &amp; Hidratación</option>
+          <option value="lacteos">🥛 Lácteos &amp; Yogures</option>
+          <option value="accesorios">🧤 Accesorios Deportivos</option>
+        </select>
+      </div>
+
+      <div class="flex flex-wrap items-center gap-2.5">
+        <select id="filter-estado" aria-label="Filtrar por estado de stock" onchange="renderizarCatalogoPOS()" class="bg-slate-50 border border-slate-200 focus:bg-white focus:border-emerald-500 text-slate-700 font-bold text-xs sm:text-sm rounded-full pl-4 pr-10 py-2 outline-none cursor-pointer shadow-2xs">
+          <option value="TODOS">Estado: Todos</option>
+          <option value="OK">🟢 Stock Normal (≥ mín.)</option>
+          <option value="CRITICO">🔴 Stock Bajo (&lt; mín.)</option>
+          <option value="AGOTADO">⚫ Agotados (0 un.)</option>
+        </select>
+
+        <select id="filter-proveedor" aria-label="Filtrar por proveedor" onchange="renderizarCatalogoPOS()" class="bg-slate-50 border border-slate-200 focus:bg-white focus:border-emerald-500 text-slate-700 font-bold text-xs sm:text-sm rounded-full pl-4 pr-10 py-2 outline-none cursor-pointer shadow-2xs min-w-[210px]">
+          <option value="TODOS">Proveedor: Todos</option>
+          <option value="NutriSport Argentina S.A.">NutriSport Argentina S.A.</option>
+          <option value="Granix Mayorista">Granix Mayorista</option>
+          <option value="Distribuidora Matanza Bebidas">Distribuidora Matanza Bebidas</option>
+          <option value="Textil Merchandising OFC">Textil Merchandising OFC</option>
+          <option value="Gatorade / Pepsico Bebidas">Gatorade / Pepsico Bebidas</option>
+          <option value="FitEquipment & Accesorios">FitEquipment &amp; Accesorios</option>
+        </select>
+
+        <select id="sort-by" aria-label="Ordenar productos" onchange="renderizarCatalogoPOS()" class="bg-slate-50 border border-slate-200 focus:bg-white focus:border-emerald-500 text-slate-700 font-bold text-xs sm:text-sm rounded-full pl-4 pr-10 py-2 outline-none cursor-pointer shadow-2xs">
+          <option value="mas_vendidos">Orden: Alta Rotación</option>
+          <option value="stock_asc">Menor Stock Primero</option>
+          <option value="precio_desc">Mayor Precio Venta</option>
+          <option value="precio_asc">Menor Precio Venta</option>
+          <option value="nombre_asc">Nombre (A - Z)</option>
+        </select>
+
+        <button
+          type="button"
+          onclick="resetearFiltrosPOS()"
+          class="px-4 py-2 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-xs sm:text-sm transition-colors flex items-center gap-1.5 cursor-pointer border border-slate-200/80"
+          title="Restablecer filtros"
+        >
+          <span class="material-symbols-outlined text-[16px]" aria-hidden="true">restart_alt</span>
+          <span>Limpiar</span>
+        </button>
+      </div>
+    </fieldset>
+
+    <!-- FILA 1B: Barra de Filtros de Notificaciones -->
+    <fieldset id="filters-notifications-bar" class="hidden bg-white border border-slate-300 rounded-3xl p-4 shadow-[0_4px_20px_rgba(15,23,42,0.08)] flex-col xl:flex-row xl:items-center justify-between gap-4 m-0 min-w-0">
+      <legend class="sr-only">Filtros de notificaciones</legend>
+      <div class="w-full xl:w-72">
+        <select id="notif-filtro-categoria" aria-label="Categoría de notificación" onchange="renderizarNotificacionesPOS()" class="w-full bg-slate-50 border border-slate-200 focus:bg-white focus:border-emerald-500 text-slate-700 font-bold text-xs sm:text-sm rounded-full pl-4 pr-10 py-2 outline-none cursor-pointer shadow-2xs">
+          <option value="TODOS">Categoría: Todas</option>
+          <option value="Solicitud de reposición">📦 Solicitud de reposición</option>
+          <option value="Novedad con proveedor">🚚 Novedad con proveedor</option>
+          <option value="Mantenimiento / Heladeras">❄️ Mantenimiento / Equipos</option>
+          <option value="Merma o producto dañado">⚠️ Merma / Dañado</option>
+          <option value="Nota general de turno">📝 Nota general</option>
+        </select>
+      </div>
+      <div class="flex flex-wrap items-center gap-2.5">
+        <select id="notif-filtro-prioridad" aria-label="Prioridad de notificación" onchange="renderizarNotificacionesPOS()" class="bg-slate-50 border border-slate-200 focus:bg-white focus:border-emerald-500 text-slate-700 font-bold text-xs sm:text-sm rounded-full pl-4 pr-10 py-2 outline-none cursor-pointer shadow-2xs">
+          <option value="TODOS">Prioridad: Todas</option>
+          <option value="Normal">🟢 Normal</option>
+          <option value="Alta">🟠 Alta</option>
+          <option value="Urgente">🔴 Urgente</option>
+        </select>
+        <select id="notif-filtro-tiempo" aria-label="Período de notificación" onchange="renderizarNotificacionesPOS()" class="bg-slate-50 border border-slate-200 focus:bg-white focus:border-emerald-500 text-slate-700 font-bold text-xs sm:text-sm rounded-full pl-4 pr-10 py-2 outline-none cursor-pointer shadow-2xs">
+          <option value="todas">Período: Todas ellas</option>
+          <option value="semana">Esta semana</option>
+          <option value="mes">Este mes</option>
+          <option value="anio">Este año</option>
+        </select>
+        <select id="notif-filtro-estado" aria-label="Estado de notificación" onchange="renderizarNotificacionesPOS()" class="bg-slate-50 border border-slate-200 focus:bg-white focus:border-emerald-500 text-slate-700 font-bold text-xs sm:text-sm rounded-full pl-4 pr-10 py-2 outline-none cursor-pointer shadow-2xs">
+          <option value="TODOS">Estado: Todos</option>
+          <option value="Enviada al dueño">⏳ Pendientes</option>
+          <option value="Leída">✅ Leídas por el dueño</option>
+        </select>
+        <button
+          type="button"
+          onclick="resetearFiltrosNotificaciones()"
+          class="px-4 py-2 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-xs sm:text-sm transition-colors flex items-center gap-1.5 cursor-pointer border border-slate-200/80"
+          title="Restablecer filtros"
+        >
+          <span class="material-symbols-outlined text-[16px]" aria-hidden="true">restart_alt</span>
+          <span>Limpiar</span>
+        </button>
+      </div>
+    </fieldset>
+
+    <!-- FILA 1C: Barra de Filtros de Historial de Ventas -->
+    <fieldset id="filters-sales-bar" class="hidden bg-white border border-slate-300 rounded-3xl p-4 shadow-[0_4px_20px_rgba(15,23,42,0.08)] flex-col xl:flex-row xl:items-center justify-between gap-4 m-0 min-w-0">
+      <legend class="sr-only">Filtros de historial de ventas</legend>
+      <div class="w-full xl:w-72">
+        <select id="sale-filtro-medio" aria-label="Filtrar por medio de pago" onchange="renderizarVentasTurno()" class="w-full bg-slate-50 border border-slate-200 focus:bg-white focus:border-emerald-500 text-slate-700 font-bold text-xs sm:text-sm rounded-full pl-4 pr-10 py-2 outline-none cursor-pointer shadow-2xs">
+          <option value="TODOS">Medio de pago: Todos</option>
+          <option value="Efectivo">💵 Efectivo</option>
+          <option value="Tarjeta POS">💳 Tarjeta POS</option>
+          <option value="QR MODO">📱 QR MODO</option>
+        </select>
+      </div>
+      <div class="flex flex-wrap items-center gap-2.5">
+        <select id="sale-filtro-monto" aria-label="Filtrar por importe" onchange="renderizarVentasTurno()" class="bg-slate-50 border border-slate-200 focus:bg-white focus:border-emerald-500 text-slate-700 font-bold text-xs sm:text-sm rounded-full pl-4 pr-10 py-2 outline-none cursor-pointer shadow-2xs">
+          <option value="TODOS">Importe: Todos</option>
+          <option value="bajo">Hasta $3.000</option>
+          <option value="medio">$3.000 a $6.000</option>
+          <option value="alto">Más de $6.000</option>
+        </select>
+        <select id="sale-filtro-fecha" aria-label="Filtrar ventas por fecha" onchange="renderizarVentasTurno()" class="bg-slate-50 border border-slate-200 focus:bg-white focus:border-emerald-500 text-slate-700 font-bold text-xs sm:text-sm rounded-full pl-4 pr-10 py-2 outline-none cursor-pointer shadow-2xs">
+          <option value="todas">Fecha: Todas</option>
+          <option value="hoy">Hoy (Turno actual)</option>
+          <option value="semana">Esta semana</option>
+          <option value="mes">Este mes</option>
+        </select>
+        <select id="sale-filtro-estado" aria-label="Filtrar ventas por estado" onchange="renderizarVentasTurno()" class="bg-slate-50 border border-slate-200 focus:bg-white focus:border-emerald-500 text-slate-700 font-bold text-xs sm:text-sm rounded-full pl-4 pr-10 py-2 outline-none cursor-pointer shadow-2xs">
+          <option value="TODOS">Estado: Todas</option>
+          <option value="vigentes">🟢 Cobradas vigentes</option>
+          <option value="canceladas">🔴 Ventas canceladas</option>
+        </select>
+        <button
+          type="button"
+          onclick="resetearFiltrosVentasPOS()"
+          class="px-4 py-2 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-xs sm:text-sm transition-colors flex items-center gap-1.5 cursor-pointer border border-slate-200/80"
+          title="Restablecer filtros"
+        >
+          <span class="material-symbols-outlined text-[16px]" aria-hidden="true">restart_alt</span>
+          <span>Limpiar</span>
+        </button>
+      </div>
+    </fieldset>
+
+    <!-- FILA 1D: Barra de Filtros de Movimientos (Recepciones y Ajustes de Stock) -->
+    <fieldset id="filters-movements-bar" class="hidden bg-white border border-slate-300 rounded-3xl p-4 shadow-[0_4px_20px_rgba(15,23,42,0.08)] flex-col xl:flex-row xl:items-center justify-between gap-4 m-0 min-w-0">
+      <legend class="sr-only">Filtros de movimientos de stock</legend>
+      <div class="w-full xl:w-80">
+        <select id="mov-filtro-tipo" aria-label="Filtrar por tipo de movimiento" onchange="renderizarMovimientosTurno()" class="w-full bg-slate-50 border border-slate-200 focus:bg-white focus:border-emerald-500 text-slate-700 font-bold text-xs sm:text-sm rounded-full pl-4 pr-10 py-2 outline-none cursor-pointer shadow-2xs">
+          <option value="">Tipo: Recepciones y ajustes de stock</option>
+          <option value="compra_recibida">📦 Recepciones de mercadería</option>
+          <option value="devolucion">↩️ Devoluciones de clientes</option>
+          <option value="sobrante">📈 Sobrantes de stock</option>
+          <option value="merma">🗑️ Mermas / Averiados</option>
+          <option value="faltante">📉 Faltantes de stock</option>
+        </select>
+      </div>
+      <div class="flex flex-wrap items-center gap-2.5">
+        <select id="mov-filtro-fecha" aria-label="Filtrar movimientos por fecha" onchange="renderizarMovimientosTurno()" class="bg-slate-50 border border-slate-200 focus:bg-white focus:border-emerald-500 text-slate-700 font-bold text-xs sm:text-sm rounded-full pl-4 pr-10 py-2 outline-none cursor-pointer shadow-2xs">
+          <option value="todas">Fecha: Todas</option>
+          <option value="hoy">Hoy (Turno actual)</option>
+          <option value="semana">Esta semana</option>
+          <option value="mes">Este mes</option>
+        </select>
+        <select id="mov-filtro-estado" aria-label="Filtrar movimientos por estado" onchange="renderizarMovimientosTurno()" class="bg-slate-50 border border-slate-200 focus:bg-white focus:border-emerald-500 text-slate-700 font-bold text-xs sm:text-sm rounded-full pl-4 pr-10 py-2 outline-none cursor-pointer shadow-2xs">
+          <option value="TODOS">Estado: Todos</option>
+          <option value="vigentes">🟢 Confirmados vigentes</option>
+          <option value="canceladas">🔴 Recepciones canceladas</option>
+        </select>
+        <button
+          type="button"
+          onclick="resetearFiltrosMovimientosPOS()"
+          class="px-4 py-2 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-xs sm:text-sm transition-colors flex items-center gap-1.5 cursor-pointer border border-slate-200/80"
+          title="Restablecer filtros"
+        >
+          <span class="material-symbols-outlined text-[16px]" aria-hidden="true">restart_alt</span>
+          <span>Limpiar</span>
+        </button>
+      </div>
+    </fieldset>
+
+    <!-- FILA 2: Buscador Unificado + Conmutador de 4 Secciones + Conmutador (Tarjetas / Tablas) -->
+    <div class="bg-white border border-slate-300 rounded-3xl p-4 shadow-[0_4px_20px_rgba(15,23,42,0.08)] flex flex-col lg:flex-row items-stretch lg:items-center justify-between gap-3">
+      <div role="search" class="relative flex-1">
+        <label for="input-buscar-producto" class="sr-only">Buscar producto, SKU, código EAN o proveedor</label>
+        <span class="material-symbols-outlined absolute left-4 top-1/2 -translate-y-1/2 text-slate-400 text-[18px]" aria-hidden="true">search</span>
+        <input
+          id="input-buscar-producto"
+          oninput="manejarBusquedaPOS(this.value)"
+          onkeydown="manejarEnterBuscadorPOS(event)"
+          class="w-full bg-white border border-slate-300 focus:border-emerald-500 text-slate-900 font-semibold text-xs sm:text-sm pl-10 pr-24 py-2.5 rounded-2xl shadow-sm outline-none transition-all placeholder:text-slate-400"
+          placeholder="Buscar producto, SKU, código EAN o proveedor (F3)..."
+          type="text"
+        >
+        <button
+          id="btn-clear-search"
+          type="button"
+          onclick="limpiarBusquedaPOS()"
+          class="hidden absolute right-12 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-700 cursor-pointer"
+          aria-label="Limpiar búsqueda"
+        >
+          <span class="material-symbols-outlined text-[18px]" aria-hidden="true">cancel</span>
+        </button>
+        <kbd class="absolute right-3 top-1/2 -translate-y-1/2 flex items-center gap-1 bg-slate-100 border border-slate-200 px-2 py-0.5 rounded text-slate-500 font-label-sm text-label-sm pointer-events-none font-bold">
+          F3
+        </kbd>
+      </div>
+
+      <div class="flex flex-wrap items-center justify-between sm:justify-end gap-3 shrink-0">
+        <!-- CONMUTADOR 1: Navegación de Secciones -->
+        <nav aria-label="Secciones del Kiosco" class="inline-flex flex-wrap items-center p-1 rounded-2xl bg-slate-100/90 border border-slate-200/80 shadow-2xs">
+          <button
+            type="button"
+            id="subTabProductos"
+            onclick="switchPosTab('products')"
+            class="px-3.5 py-2 rounded-xl bg-primary-container text-on-primary-container font-label-md text-label-md transition-all flex items-center gap-1.5 shadow-xs cursor-pointer"
+          >
+            <span class="material-symbols-outlined text-[18px]" aria-hidden="true">inventory_2</span>
+            <span id="tabProductCounter">Productos (8)</span>
+          </button>
+          <button
+            type="button"
+            id="subTabVentas"
+            onclick="switchPosTab('sales')"
+            class="px-3.5 py-2 rounded-xl text-on-surface-variant hover:text-on-surface font-label-md text-label-md transition-all flex items-center gap-1.5 cursor-pointer"
+          >
+            <span class="material-symbols-outlined text-[18px]" aria-hidden="true">receipt_long</span>
+            <span id="tabSalesCounter">Ventas</span>
+          </button>
+          <button
+            type="button"
+            id="subTabMovimientos"
+            onclick="switchPosTab('movements')"
+            class="px-3.5 py-2 rounded-xl text-on-surface-variant hover:text-on-surface font-label-md text-label-md transition-all flex items-center gap-1.5 cursor-pointer"
+          >
+            <span class="material-symbols-outlined text-[18px]" aria-hidden="true">local_shipping</span>
+            <span id="tabMovementsCounter">Movimientos</span>
+          </button>
+          <button
+            type="button"
+            id="subTabNotificaciones"
+            onclick="switchPosTab('notifications')"
+            class="px-3.5 py-2 rounded-xl text-on-surface-variant hover:text-on-surface font-label-md text-label-md transition-all flex items-center gap-1.5 cursor-pointer"
+          >
+            <span class="material-symbols-outlined text-[18px]" aria-hidden="true">notifications_active</span>
+            <span id="tabNotificationsCounter">Notificaciones</span>
+          </button>
+        </nav>
+
+        <!-- CONMUTADOR 2: Modo de visualización (Tarjetas / Tablas) -->
+        <nav aria-label="Modo de visualización" class="inline-flex items-center p-1 rounded-2xl bg-slate-100/90 border border-slate-200/80 shadow-2xs">
+          <button
+            type="button"
+            id="btn-vista-grid"
+            onclick="cambiarVistaPOS('grid')"
+            class="px-3.5 py-2 rounded-xl bg-primary-container text-on-primary-container font-label-md text-label-md transition-all flex items-center gap-1.5 shadow-xs cursor-pointer"
+          >
+            <span class="material-symbols-outlined text-[18px]" aria-hidden="true">grid_view</span>
+            <span>Tarjetas</span>
+          </button>
+          <button
+            type="button"
+            id="btn-vista-table"
+            onclick="cambiarVistaPOS('table')"
+            class="px-3.5 py-2 rounded-xl text-on-surface-variant hover:text-on-surface font-label-md text-label-md transition-all flex items-center gap-1.5 cursor-pointer"
+          >
+            <span class="material-symbols-outlined text-[18px]" aria-hidden="true">table_rows</span>
+            <span>Tablas</span>
+          </button>
+        </nav>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================================================================= -->
+  <!-- VISTA 1: CATÁLOGO DE PRODUCTOS (TARJETAS Y TABLA)                 -->
+  <!-- ================================================================= -->
+  <section id="viewProductsPOS" aria-label="Catálogo de productos disponibles" class="grid grid-cols-1 xl:grid-cols-12 gap-space-lg items-start">
+    <div id="catalogo-columna-izquierda" class="xl:col-span-12 flex flex-col gap-space-md transition-all duration-300">
+      <!-- Vista A: Cuadrícula de Tarjetas -->
+      <div id="pos-grid-container" class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 xl:grid-cols-4 gap-space-md"></div>
+
+      <!-- Vista B: Tabla Operativa de Productos -->
+      <div id="pos-table-container" class="hidden bg-white border border-slate-300 rounded-3xl shadow-sm overflow-hidden">
+        <div class="overflow-x-auto">
+          <table class="w-full text-left border-collapse">
+            <thead>
+              <tr class="bg-surface-container-low text-outline font-label-sm text-label-sm uppercase">
+                <th scope="col" class="py-3.5 px-4">Producto / SKU / EAN</th>
+                <th scope="col" class="py-3.5 px-4">Categoría</th>
+                <th scope="col" class="py-3.5 px-4">Proveedor</th>
+                <th scope="col" class="py-3.5 px-4 text-right">Precio Venta</th>
+                <th scope="col" class="py-3.5 px-4 text-center">Stock Mostrador</th>
+                <th scope="col" class="py-3.5 px-4 text-right">Acciones</th>
+              </tr>
+            </thead>
+            <tbody id="pos-table-body" class="divide-y divide-surface-container-low font-body-md text-body-md"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- Estado Vacío de Búsqueda -->
+      <div id="pos-empty-state" class="hidden bg-white border border-slate-300 rounded-3xl p-10 text-center shadow-sm flex-col items-center gap-3">
+        <span class="material-symbols-outlined text-[40px] text-outline" aria-hidden="true">search_off</span>
+        <h2 class="font-headline-sm text-headline-sm text-on-surface m-0">No se encontraron productos con ese filtro</h2>
+        <button type="button" onclick="resetearFiltrosPOS()" class="px-4 py-2 rounded-xl bg-surface-container hover:bg-surface-variant text-on-surface font-label-md text-label-md cursor-pointer">
+          Restablecer filtros
+        </button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================================================================= -->
+  <!-- VISTA 2A: HISTORIAL DE VENTAS DEL TURNO                           -->
+  <!-- ================================================================= -->
+  <section id="viewSalesPOS" aria-labelledby="heading-sales-pos" class="hidden flex-col gap-space-md w-full">
+    <article class="bg-white border border-slate-300 rounded-3xl p-space-lg shadow-[0_4px_20px_rgba(15,23,42,0.08)] flex flex-col gap-space-md">
+      <header class="flex flex-col sm:flex-row sm:items-center justify-between gap-space-sm pb-2 border-b border-surface-container">
+        <div class="flex items-center gap-2.5">
+          <div class="w-10 h-10 rounded-xl bg-primary-container/20 text-on-primary-container flex items-center justify-center" aria-hidden="true">
+            <span class="material-symbols-outlined text-[24px]">receipt_long</span>
+          </div>
+          <div>
+            <h2 id="heading-sales-pos" class="font-headline-sm text-headline-sm text-on-surface m-0">Historial de Ventas del Turno</h2>
+            <p class="font-body-sm text-body-sm text-on-surface-variant m-0">
+              Operadora: {{ request.user.get_full_name|default:"María González" }} · Registro de tickets cobrados y anulaciones en mostrador
+            </p>
+          </div>
+        </div>
+        <div class="flex items-center gap-3">
+          <output id="badge-total-turno" class="bg-primary-container/20 text-on-primary-container font-headline-sm text-headline-sm px-4 py-2 rounded-xl font-bold whitespace-nowrap shadow-2xs">
+            Total Turno: $0 ARS
+          </output>
+        </div>
+      </header>
+
+      <div class="overflow-x-auto">
+        <table class="w-full text-left border-collapse">
+          <thead>
+            <tr class="bg-surface-container-low text-outline font-label-sm text-label-sm uppercase">
+              <th scope="col" class="py-3 px-4 rounded-l-lg">N° Ticket</th>
+              <th scope="col" class="py-3 px-4">Fecha</th>
+              <th scope="col" class="py-3 px-4">Hora</th>
+              <th scope="col" class="py-3 px-4">Producto</th>
+              <th scope="col" class="py-3 px-4 text-right">Cant.</th>
+              <th scope="col" class="py-3 px-4 text-right">Stock Result.</th>
+              <th scope="col" class="py-3 px-4">Medio de Pago</th>
+              <th scope="col" class="py-3 px-4 text-right">Total Cobrado</th>
+              <th scope="col" class="py-3 px-4">Detalle / Motivo Cancelación</th>
+              <th scope="col" class="py-3 px-4 text-center rounded-r-lg">Acción</th>
+            </tr>
+          </thead>
+          <tbody id="tbody-ventas-turno" class="font-body-md text-body-md divide-y divide-surface-container-low"></tbody>
+        </table>
+      </div>
+    </article>
+  </section>
+
+  <!-- ================================================================= -->
+  <!-- VISTA 2B: MOVIMIENTOS DE MERCADERÍA (RECEPCIONES Y AJUSTES)       -->
+  <!-- ================================================================= -->
+  <section id="viewMovementsPOS" aria-labelledby="heading-movements-pos" class="hidden flex-col gap-space-md w-full">
+    <article class="bg-white border border-slate-300 rounded-3xl p-space-lg shadow-[0_4px_20px_rgba(15,23,42,0.08)] flex flex-col gap-space-md">
+      <header class="flex flex-col sm:flex-row sm:items-center justify-between gap-space-sm pb-2 border-b border-surface-container">
+        <div class="flex items-center gap-2.5">
+          <div class="w-10 h-10 rounded-xl bg-secondary/10 text-secondary flex items-center justify-center" aria-hidden="true">
+            <span class="material-symbols-outlined text-[24px]">local_shipping</span>
+          </div>
+          <div>
+            <h2 id="heading-movements-pos" class="font-headline-sm text-headline-sm text-on-surface m-0">Recepciones de Mercadería y Ajustes de Stock</h2>
+            <p class="font-body-sm text-body-sm text-on-surface-variant m-0">
+              Operadora: {{ request.user.get_full_name|default:"María González" }} · Control de entregas de proveedores, mermas, sobrantes y devoluciones
+            </p>
+          </div>
+        </div>
+        <span id="badge-count-movimientos" class="bg-surface-container text-on-surface font-label-sm text-label-sm px-3 py-1.5 rounded-lg font-semibold">
+          0 registros
+        </span>
+      </header>
+
+      <div class="overflow-x-auto">
+        <table class="w-full text-left border-collapse">
+          <thead>
+            <tr class="bg-surface-container-low text-outline font-label-sm text-label-sm uppercase">
+              <th scope="col" class="py-3 px-4 rounded-l-lg">Fecha</th>
+              <th scope="col" class="py-3 px-4">Hora</th>
+              <th scope="col" class="py-3 px-4">Producto</th>
+              <th scope="col" class="py-3 px-4">Tipo de Movimiento</th>
+              <th scope="col" class="py-3 px-4 text-right">Cantidad</th>
+              <th scope="col" class="py-3 px-4 text-right">Stock Result.</th>
+              <th scope="col" class="py-3 px-4">Proveedor / Detalle</th>
+              <th scope="col" class="py-3 px-4 text-center rounded-r-lg">Acción</th>
+            </tr>
+          </thead>
+          <tbody id="tbody-movimientos-turno" class="font-body-md text-body-md divide-y divide-surface-container-low"></tbody>
+        </table>
+      </div>
+    </article>
+  </section>
+
+  <!-- ================================================================= -->
+  <!-- VISTA 3: NOTIFICACIONES AL DUEÑO (TABLA A ANCHO COMPLETO)         -->
+  <!-- ================================================================= -->
+  <section id="viewNotificationsPOS" aria-labelledby="heading-notifications-pos" class="hidden flex-col gap-space-md w-full">
+    <article class="bg-white border border-slate-300 rounded-3xl p-space-lg shadow-[0_4px_20px_rgba(15,23,42,0.08)] flex flex-col gap-space-md">
+      <header class="flex items-center justify-between pb-2 border-b border-surface-container">
+        <div class="flex items-center gap-2">
+          <span class="material-symbols-outlined text-primary text-[24px]" aria-hidden="true">mark_chat_read</span>
+          <h2 id="heading-notifications-pos" class="font-headline-sm text-headline-sm text-on-surface m-0">Historial de Notificaciones Enviadas</h2>
+        </div>
+        <span id="notif-count-badge" class="bg-surface-container text-on-surface font-label-sm text-label-sm px-2.5 py-1 rounded-lg font-semibold">2 enviadas</span>
+      </header>
+      <div class="overflow-x-auto">
+        <table class="w-full text-left border-collapse">
+          <thead>
+            <tr class="bg-surface-container-low text-outline font-label-sm text-label-sm uppercase">
+              <th scope="col" class="py-3 px-4 rounded-l-lg">Fecha y Hora</th>
+              <th scope="col" class="py-3 px-4">Motivo / Producto</th>
+              <th scope="col" class="py-3 px-4">Consulta</th>
+              <th scope="col" class="py-3 px-4">Respuesta del Dueño</th>
+              <th scope="col" class="py-3 px-4 text-center">Prioridad</th>
+              <th scope="col" class="py-3 px-4 text-right rounded-r-lg">Estado</th>
+            </tr>
+          </thead>
+          <tbody id="tbody-notificaciones-pos" class="font-body-md text-body-md divide-y divide-surface-container-low"></tbody>
+        </table>
+      </div>
+    </article>
+  </section>
+
+</main>
+{% endblock content %}
+
+{% block modals %}
+<!-- ========================================================================= -->
+<!-- MODAL 1: "REALIZAR VENTA" EN 2 PASOS (CABECERA Y PIE FIJOS + SCROLL)      -->
+<!-- ========================================================================= -->
+<div
+  id="modal-realizar-venta"
+  role="dialog"
+  aria-modal="true"
+  class="hidden fixed inset-0 z-50 bg-inverse-surface/60 backdrop-blur-sm items-center justify-center p-2 sm:p-3"
+>
+  <div class="bg-surface-container-lowest rounded-3xl max-w-5xl w-full h-[94vh] max-h-[94vh] p-5 sm:p-6 shadow-2xl flex flex-col overflow-hidden">
+
+    <!-- CABECERA FIJA -->
+    <div class="flex items-center justify-between gap-4 pb-3 border-b border-surface-container shrink-0">
+      <div class="flex items-center gap-3.5 min-w-0">
+        <div class="w-11 h-11 rounded-2xl bg-primary-container/20 text-on-primary-container flex items-center justify-center shrink-0">
+          <span class="material-symbols-outlined text-[26px]">shopping_cart_checkout</span>
+        </div>
+        <div class="min-w-0">
+          <h2 class="text-xl sm:text-2xl font-extrabold text-on-surface m-0 leading-tight">
+            Nueva Venta · Ticket <span id="modal-ticket-number" class="text-primary">#1828</span>
+          </h2>
+          <span id="modal-subtitle-venta" class="text-sm text-on-surface-variant font-medium block truncate">
+            Seleccioná los productos que lleva el cliente
+          </span>
+        </div>
+      </div>
+
+      <button type="button" onclick="cerrarModalRealizarVenta()" class="w-10 h-10 rounded-xl text-outline hover:text-on-surface hover:bg-surface-container-low flex items-center justify-center cursor-pointer shrink-0" title="Cerrar">
+        <span class="material-symbols-outlined text-[24px]">close</span>
+      </button>
+    </div>
+
+    <!-- =================================================================== -->
+    <!-- PANTALLA 1: BUSCADOR ARRIBA + ZONA CENTRAL CON SCROLL + PIE FIJO     -->
+    <!-- =================================================================== -->
+    <div id="modal-venta-paso-1" class="flex-1 min-h-0 flex flex-col justify-between pt-3">
+      <!-- Área central scrolleable con barra visible -->
+      <div class="flex-1 min-h-0 overflow-y-auto modal-scroll-visible pr-1.5 flex flex-col gap-3.5">
+        <!-- Buscador -->
+        <div class="flex flex-col gap-2.5 bg-surface-container-low/60 p-3 rounded-2xl border border-surface-container shrink-0">
+          <div class="relative">
+            <span class="material-symbols-outlined absolute left-4 top-1/2 -translate-y-1/2 text-secondary text-[22px] pointer-events-none">search</span>
+            <input
+              id="input-buscador-modal-venta"
+              type="text"
+              oninput="filtrarBuscadorInternoVenta(this.value)"
+              placeholder="Buscar producto por nombre, código o lector láser..."
+              class="w-full bg-surface-container-lowest text-on-surface text-base sm:text-lg font-medium pl-12 pr-4 py-2.5 rounded-xl border border-surface-container outline-none focus:ring-2 focus:ring-primary"
+            >
+          </div>
+
+          <span id="aviso-exigir-producto" class="text-error text-sm font-bold hidden px-1">
+            ⚠️ Elegí al menos 1 producto para continuar
+          </span>
+
+          <!-- Resultados de búsqueda -->
+          <div id="resultados-buscador-modal-venta" class="hidden grid-cols-1 sm:grid-cols-2 gap-2.5"></div>
+        </div>
+
+        <!-- Lista de productos agregados -->
+        <div class="flex flex-col gap-2">
+          <div class="flex items-center justify-between px-1">
+            <span class="text-xs sm:text-sm uppercase tracking-wider text-on-surface font-extrabold">
+              Productos agregados al ticket
+            </span>
+            <button id="btn-vaciar-modal-venta" type="button" onclick="vaciarCarrito()" class="hidden text-error hover:underline text-sm font-bold cursor-pointer">
+              Vaciar todo
+            </button>
+          </div>
+          <div id="modal-cart-items" class="flex flex-col gap-2"></div>
+        </div>
+      </div>
+
+      <!-- Pie de Pantalla 1 SIEMPRE VISIBLE -->
+      <div class="flex flex-wrap sm:flex-nowrap items-center justify-between gap-3 pt-3 mt-2 border-t border-surface-container shrink-0 bg-surface-container-lowest">
+        <div class="flex items-baseline gap-2 px-1 whitespace-nowrap">
+          <span class="text-base text-on-surface-variant font-semibold">Subtotal actual:</span>
+          <strong id="modal-paso1-subtotal" class="text-2xl font-black text-primary">$0 ARS</strong>
+        </div>
+
+        <div class="flex items-center justify-end gap-2.5 shrink-0">
+          <button type="button" onclick="cerrarModalRealizarVenta()" class="px-5 py-2.5 rounded-xl bg-surface-container hover:bg-surface-variant text-on-surface text-base font-semibold whitespace-nowrap cursor-pointer">
+            Cancelar
+          </button>
+          <button
+            id="btn-ir-paso-2"
+            type="button"
+            onclick="irAPasoModalVenta(2)"
+            class="px-5 py-2.5 rounded-xl bg-primary-container text-on-primary-container text-base font-extrabold flex items-center justify-center shadow-md whitespace-nowrap transition-all cursor-pointer"
+          >
+            <span id="label-btn-ir-paso-2">Elegir método de pago</span>
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- =================================================================== -->
+    <!-- PANTALLA 2: MEDIO DE PAGO COMPACTO + PIE SIEMPRE VISIBLE            -->
+    <!-- =================================================================== -->
+    <div id="modal-venta-paso-2" class="hidden flex-1 min-h-0 flex-col justify-between pt-3">
+      <!-- Área central scrolleable con barra visible -->
+      <div class="flex-1 min-h-0 overflow-y-auto modal-scroll-visible pr-1.5 flex flex-col gap-3.5">
+        <!-- Resumen del total a cobrar -->
+        <div class="bg-primary-container/15 border border-primary-container/30 px-5 py-3 rounded-2xl flex items-center justify-between gap-4 shrink-0">
+          <div class="min-w-0">
+            <span class="text-xs uppercase tracking-wider text-primary font-extrabold block">Total a cobrar al cliente</span>
+            <p id="modal-paso2-resumen-items" class="text-sm text-on-surface-variant font-medium m-0 mt-0.5 truncate">
+              0 unidades seleccionadas
+            </p>
+          </div>
+          <span id="modal-cart-total" class="text-2xl sm:text-3xl font-black text-primary tracking-tight whitespace-nowrap shrink-0">$0 ARS</span>
+        </div>
+
+        <!-- Selector de Medio de Pago -->
+        <div class="flex flex-col gap-2 shrink-0">
+          <span class="text-xs sm:text-sm uppercase tracking-wider text-on-surface font-extrabold px-1">
+            ¿Cómo abona el cliente?
+          </span>
+          <div class="grid grid-cols-3 gap-3">
+            <button
+              id="modal-pay-Efectivo"
+              onclick="seleccionarMedioPago('Efectivo')"
+              class="flex items-center justify-center gap-2 py-3 px-4 rounded-2xl bg-inverse-surface text-inverse-on-surface text-base font-extrabold shadow-md whitespace-nowrap cursor-pointer transition-all"
+              type="button"
+            >
+              <span class="material-symbols-outlined text-[22px]">payments</span>
+              <span>Efectivo</span>
+            </button>
+            <button
+              id="modal-pay-Tarjeta POS"
+              onclick="seleccionarMedioPago('Tarjeta POS')"
+              class="flex items-center justify-center gap-2 py-3 px-4 rounded-2xl bg-surface-container-low text-on-surface-variant hover:bg-surface-container text-base font-extrabold whitespace-nowrap cursor-pointer transition-all"
+              type="button"
+            >
+              <span class="material-symbols-outlined text-[22px]">credit_card</span>
+              <span>Tarjeta POS</span>
+            </button>
+            <button
+              id="modal-pay-QR MODO"
+              onclick="seleccionarMedioPago('QR MODO')"
+              class="flex items-center justify-center gap-2 py-3 px-4 rounded-2xl bg-surface-container-low text-on-surface-variant hover:bg-surface-container text-base font-extrabold whitespace-nowrap cursor-pointer transition-all"
+              type="button"
+            >
+              <span class="material-symbols-outlined text-[22px]">qr_code_scanner</span>
+              <span>QR / MODO</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Calculadora de Vuelto acumulativa en 2 filas con botones - / + -->
+        <div id="modal-cash-box" class="p-4 rounded-2xl bg-surface-container-low border border-surface-container flex flex-col gap-3 shrink-0">
+          <div class="flex flex-wrap sm:flex-nowrap items-center justify-between gap-3">
+            <div class="flex items-center gap-2.5 whitespace-nowrap">
+              <label for="modal-monto-recibido" class="text-base sm:text-lg text-on-surface font-bold">
+                ¿Con cuánto paga?: $
+              </label>
+              <input
+                id="modal-monto-recibido"
+                oninput="manejarInputManualEfectivo(this.value)"
+                type="number"
+                min="0"
+                placeholder="0"
+                class="w-36 bg-surface-container-lowest text-right text-xl sm:text-2xl text-on-surface font-black px-3.5 py-1.5 rounded-xl border border-surface-container outline-none focus:ring-2 focus:ring-primary"
+              >
+            </div>
+            <div id="modal-vuelto-box" class="flex items-center gap-2.5 bg-surface-container-lowest px-4 py-2 rounded-xl border border-surface-container whitespace-nowrap">
+              <span id="modal-vuelto-label" class="text-sm sm:text-base text-on-surface-variant font-bold">Vuelto a dar:</span>
+              <span id="modal-vuelto-output" class="text-xl sm:text-2xl text-primary font-black">$0 ARS</span>
+            </div>
+          </div>
+
+          <div class="flex flex-col gap-2">
+            <span class="text-xs text-outline font-bold uppercase tracking-wider">
+              Sumar o quitar billetes entregados por el cliente:
+            </span>
+
+            <!-- FILA 1: Justo + $100, $200, $500, $1.000 -->
+            <div class="grid grid-cols-2 sm:grid-cols-5 gap-2">
+              <button
+                type="button"
+                onclick="aplicarMontoRapido('exacto')"
+                class="py-2.5 px-3 rounded-xl bg-primary-container/25 hover:bg-primary-container text-on-primary-container text-sm sm:text-base font-extrabold whitespace-nowrap transition-colors cursor-pointer"
+              >
+                Justo
+              </button>
+
+              <div id="bill-card-100" class="flex items-center justify-between bg-surface-container-lowest border border-surface-container rounded-xl p-1 shadow-2xs transition-all">
+                <button type="button" onclick="ajustarBillete(100, -1)" class="w-8 h-8 rounded-lg bg-surface-container-low hover:bg-rose-100 hover:text-rose-700 text-on-surface font-black text-base flex items-center justify-center transition-colors cursor-pointer" title="Quitar $100">-</button>
+                <div class="flex flex-col items-center leading-tight px-1">
+                  <span class="text-sm font-extrabold text-on-surface whitespace-nowrap">$100</span>
+                  <span id="bill-count-100" class="hidden text-[11px] font-black text-primary">×0</span>
+                </div>
+                <button type="button" onclick="ajustarBillete(100, 1)" class="w-8 h-8 rounded-lg bg-primary-container/25 hover:bg-primary-container text-on-primary-container font-black text-base flex items-center justify-center transition-colors cursor-pointer" title="Sumar $100">+</button>
+              </div>
+
+              <div id="bill-card-200" class="flex items-center justify-between bg-surface-container-lowest border border-surface-container rounded-xl p-1 shadow-2xs transition-all">
+                <button type="button" onclick="ajustarBillete(200, -1)" class="w-8 h-8 rounded-lg bg-surface-container-low hover:bg-rose-100 hover:text-rose-700 text-on-surface font-black text-base flex items-center justify-center transition-colors cursor-pointer" title="Quitar $200">-</button>
+                <div class="flex flex-col items-center leading-tight px-1">
+                  <span class="text-sm font-extrabold text-on-surface whitespace-nowrap">$200</span>
+                  <span id="bill-count-200" class="hidden text-[11px] font-black text-primary">×0</span>
+                </div>
+                <button type="button" onclick="ajustarBillete(200, 1)" class="w-8 h-8 rounded-lg bg-primary-container/25 hover:bg-primary-container text-on-primary-container font-black text-base flex items-center justify-center transition-colors cursor-pointer" title="Sumar $200">+</button>
+              </div>
+
+              <div id="bill-card-500" class="flex items-center justify-between bg-surface-container-lowest border border-surface-container rounded-xl p-1 shadow-2xs transition-all">
+                <button type="button" onclick="ajustarBillete(500, -1)" class="w-8 h-8 rounded-lg bg-surface-container-low hover:bg-rose-100 hover:text-rose-700 text-on-surface font-black text-base flex items-center justify-center transition-colors cursor-pointer" title="Quitar $500">-</button>
+                <div class="flex flex-col items-center leading-tight px-1">
+                  <span class="text-sm font-extrabold text-on-surface whitespace-nowrap">$500</span>
+                  <span id="bill-count-500" class="hidden text-[11px] font-black text-primary">×0</span>
+                </div>
+                <button type="button" onclick="ajustarBillete(500, 1)" class="w-8 h-8 rounded-lg bg-primary-container/25 hover:bg-primary-container text-on-primary-container font-black text-base flex items-center justify-center transition-colors cursor-pointer" title="Sumar $500">+</button>
+              </div>
+
+              <div id="bill-card-1000" class="flex items-center justify-between bg-surface-container-lowest border border-surface-container rounded-xl p-1 shadow-2xs transition-all">
+                <button type="button" onclick="ajustarBillete(1000, -1)" class="w-8 h-8 rounded-lg bg-surface-container-low hover:bg-rose-100 hover:text-rose-700 text-on-surface font-black text-base flex items-center justify-center transition-colors cursor-pointer" title="Quitar $1.000">-</button>
+                <div class="flex flex-col items-center leading-tight px-1">
+                  <span class="text-sm font-extrabold text-on-surface whitespace-nowrap">$1.000</span>
+                  <span id="bill-count-1000" class="hidden text-[11px] font-black text-primary">×0</span>
+                </div>
+                <button type="button" onclick="ajustarBillete(1000, 1)" class="w-8 h-8 rounded-lg bg-primary-container/25 hover:bg-primary-container text-on-primary-container font-black text-base flex items-center justify-center transition-colors cursor-pointer" title="Sumar $1.000">+</button>
+              </div>
+            </div>
+
+            <!-- FILA 2: $2.000, $10.000, $20.000 + Limpiar todo -->
+            <div class="grid grid-cols-2 sm:grid-cols-4 gap-2">
+              <div id="bill-card-2000" class="flex items-center justify-between bg-surface-container-lowest border border-surface-container rounded-xl p-1 shadow-2xs transition-all">
+                <button type="button" onclick="ajustarBillete(2000, -1)" class="w-8 h-8 rounded-lg bg-surface-container-low hover:bg-rose-100 hover:text-rose-700 text-on-surface font-black text-base flex items-center justify-center transition-colors cursor-pointer" title="Quitar $2.000">-</button>
+                <div class="flex flex-col items-center leading-tight px-1">
+                  <span class="text-sm font-extrabold text-on-surface whitespace-nowrap">$2.000</span>
+                  <span id="bill-count-2000" class="hidden text-[11px] font-black text-primary">×0</span>
+                </div>
+                <button type="button" onclick="ajustarBillete(2000, 1)" class="w-8 h-8 rounded-lg bg-primary-container/25 hover:bg-primary-container text-on-primary-container font-black text-base flex items-center justify-center transition-colors cursor-pointer" title="Sumar $2.000">+</button>
+              </div>
+
+              <div id="bill-card-10000" class="flex items-center justify-between bg-surface-container-lowest border border-surface-container rounded-xl p-1 shadow-2xs transition-all">
+                <button type="button" onclick="ajustarBillete(10000, -1)" class="w-8 h-8 rounded-lg bg-surface-container-low hover:bg-rose-100 hover:text-rose-700 text-on-surface font-black text-base flex items-center justify-center transition-colors cursor-pointer" title="Quitar $10.000">-</button>
+                <div class="flex flex-col items-center leading-tight px-1">
+                  <span class="text-sm font-extrabold text-on-surface whitespace-nowrap">$10.000</span>
+                  <span id="bill-count-10000" class="hidden text-[11px] font-black text-primary">×0</span>
+                </div>
+                <button type="button" onclick="ajustarBillete(10000, 1)" class="w-8 h-8 rounded-lg bg-primary-container/25 hover:bg-primary-container text-on-primary-container font-black text-base flex items-center justify-center transition-colors cursor-pointer" title="Sumar $10.000">+</button>
+              </div>
+
+              <div id="bill-card-20000" class="flex items-center justify-between bg-surface-container-lowest border border-surface-container rounded-xl p-1 shadow-2xs transition-all">
+                <button type="button" onclick="ajustarBillete(20000, -1)" class="w-8 h-8 rounded-lg bg-surface-container-low hover:bg-rose-100 hover:text-rose-700 text-on-surface font-black text-base flex items-center justify-center transition-colors cursor-pointer" title="Quitar $20.000">-</button>
+                <div class="flex flex-col items-center leading-tight px-1">
+                  <span class="text-sm font-extrabold text-on-surface whitespace-nowrap">$20.000</span>
+                  <span id="bill-count-20000" class="hidden text-[11px] font-black text-primary">×0</span>
+                </div>
+                <button type="button" onclick="ajustarBillete(20000, 1)" class="w-8 h-8 rounded-lg bg-primary-container/25 hover:bg-primary-container text-on-primary-container font-black text-base flex items-center justify-center transition-colors cursor-pointer" title="Sumar $20.000">+</button>
+              </div>
+
+              <button
+                type="button"
+                onclick="aplicarMontoRapido('limpiar')"
+                class="py-2.5 px-3 rounded-xl bg-error-container/40 hover:bg-error hover:text-on-error text-on-error-container text-sm sm:text-base font-bold whitespace-nowrap transition-colors cursor-pointer"
+              >
+                Limpiar todo
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Aviso limpio cuando elige Tarjeta POS o QR -->
+        <div id="modal-digital-box" class="hidden p-4 rounded-2xl bg-surface-container-low border border-surface-container items-center gap-3.5 shrink-0">
+          <span class="material-symbols-outlined text-[28px] text-secondary shrink-0">contactless</span>
+          <p class="text-base text-on-surface font-medium m-0">
+            Procesá el cobro en la terminal <strong>POS / QR de mostrador</strong> y luego presioná <strong>Cobrar y Finalizar</strong> para descontar el stock.
+          </p>
+        </div>
+      </div>
+
+      <!-- Pie de Pantalla 2 SIEMPRE VISIBLE -->
+      <div class="flex items-center justify-between gap-3 pt-3 mt-2 border-t border-surface-container shrink-0 bg-surface-container-lowest">
+        <button
+          type="button"
+          onclick="irAPasoModalVenta(1)"
+          class="px-5 py-2.5 rounded-xl bg-surface-container hover:bg-surface-variant text-on-surface text-base font-bold flex items-center gap-2 whitespace-nowrap cursor-pointer transition-colors"
+        >
+          <span class="material-symbols-outlined text-[20px]">arrow_back</span>
+          <span>Volver a productos</span>
+        </button>
+
+        <button
+          id="modal-btn-cobrar"
+          type="button"
+          onclick="confirmarVentaActual()"
+          class="px-6 py-2.5 rounded-xl bg-primary-container hover:brightness-105 text-on-primary-container text-base font-extrabold flex items-center justify-center shadow-lg whitespace-nowrap cursor-pointer transition-all"
+        >
+          <span id="modal-btn-cobrar-label">Realizar pago</span>
+        </button>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+
+
+
+
+
+
+<!-- ========================================================================= -->
+<!-- MODAL 2: RECEPCIÓN CIEGA DE MERCADERÍA (2 COLUMNAS + SCROLL VISIBLE)      -->
+<!-- ========================================================================= -->
+<div
+  id="modal-recepcion"
+  role="dialog"
+  aria-modal="true"
+  class="hidden fixed inset-0 z-50 bg-inverse-surface/60 backdrop-blur-sm items-center justify-center p-2 sm:p-3"
+>
+  <form onsubmit="guardarRecepcionMostrador(event)" class="bg-surface-container-lowest rounded-3xl max-w-5xl w-full h-[94vh] max-h-[94vh] p-5 sm:p-6 shadow-2xl flex flex-col justify-between overflow-hidden">
+
+    <!-- CABECERA FIJA -->
+    <div class="flex items-center justify-between gap-4 pb-3 border-b border-surface-container shrink-0">
+      <div class="flex items-center gap-3.5 text-secondary min-w-0">
+        <div class="w-11 h-11 rounded-2xl bg-secondary/10 text-secondary flex items-center justify-center shrink-0">
+          <span class="material-symbols-outlined text-[26px]">local_shipping</span>
+        </div>
+        <div class="min-w-0">
+          <h2 class="text-xl sm:text-2xl font-extrabold text-on-surface m-0 leading-tight">
+            Ingreso de Mercadería de Proveedor
+          </h2>
+          <p class="text-sm text-on-surface-variant font-medium m-0 truncate mt-0.5">
+            Contá las unidades físicas que entregó el repartidor. El stock se sumará al mostrador y se cruzará con el pedido del dueño.
+          </p>
+        </div>
+      </div>
+      <button type="button" onclick="cerrarModalRecepcion()" class="w-10 h-10 rounded-xl text-outline hover:text-on-surface hover:bg-surface-container-low flex items-center justify-center cursor-pointer shrink-0" title="Cerrar">
+        <span class="material-symbols-outlined text-[24px]">close</span>
+      </button>
+    </div>
+
+    <!-- ZONA CENTRAL SCROLLEABLE CON BARRA VISIBLE -->
+    <div class="flex-1 min-h-0 overflow-y-auto modal-scroll-visible pr-1.5 pt-3 flex flex-col gap-4">
+      <!-- PASO 1: Proveedor y Remito -->
+      <div class="bg-surface-container-low/70 p-3.5 sm:p-4 rounded-2xl border border-surface-container flex flex-col gap-2.5 shrink-0">
+        <span class="text-xs uppercase tracking-wider text-secondary font-extrabold">
+          Paso 1 · ¿Qué proveedor trajo el pedido?
+        </span>
+        <div class="grid grid-cols-1 sm:grid-cols-12 gap-3.5">
+          <div class="sm:col-span-7 flex flex-col gap-1">
+            <label for="recepcion-proveedor" class="text-sm text-on-surface font-bold">Proveedor *</label>
+            <select
+              id="recepcion-proveedor"
+              required
+              onchange="renderLineasRecepcionMostrador()"
+              class="bg-surface-container-lowest text-on-surface text-base font-medium rounded-xl px-3.5 py-2.5 border border-surface-container outline-none focus:ring-2 focus:ring-secondary cursor-pointer"
+            >
+              <option value="">Seleccioná el proveedor...</option>
+              {% for prov in proveedores %}
+                <option value="{{ prov.razon_social }}">{{ prov.razon_social }}</option>
+              {% endfor %}
+            </select>
+          </div>
+          <div class="sm:col-span-5 flex flex-col gap-1">
+            <label for="recepcion-remito" class="text-sm text-on-surface font-bold">N° de Remito / Boleta (opcional)</label>
+            <input
+              id="recepcion-remito"
+              type="text"
+              placeholder="Ej: 0001-00004521"
+              class="bg-surface-container-lowest text-on-surface text-base font-medium rounded-xl px-3.5 py-2.5 border border-surface-container outline-none focus:ring-2 focus:ring-secondary"
+            >
+          </div>
+          <div class="sm:col-span-full flex flex-col gap-1 mt-1">
+            <label for="recepcion-observacion" class="text-sm text-on-surface font-bold">Observación / Detalle (opcional)</label>
+            <input
+              id="recepcion-observacion"
+              type="text"
+              placeholder="Ej: Bulto con una caja semiabierta, revisar contenido..."
+              class="bg-surface-container-lowest text-on-surface text-base font-medium rounded-xl px-3.5 py-2.5 border border-surface-container outline-none focus:ring-2 focus:ring-secondary"
+            >
+          </div>
+        </div>
+      </div>
+
+      <!-- PASO 2: Conteo físico de unidades en 2 columnas -->
+      <div class="flex flex-col gap-2.5">
+        <div class="flex items-center justify-between px-1">
+          <span class="text-xs sm:text-sm uppercase tracking-wider text-on-surface font-extrabold">
+            Paso 2 · Anotá cuántas unidades llegaron de cada producto
+          </span>
+          <span id="recepcion-resumen-badge" class="px-3 py-1 rounded-full bg-surface-container text-outline text-xs sm:text-sm font-extrabold">
+            0 un. a ingresar
+          </span>
+        </div>
+
+        <!-- Grilla de 2 columnas para aprovechar todo el ancho -->
+        <div id="recepcion-lineas" class="grid grid-cols-1 md:grid-cols-2 gap-3"></div>
+      </div>
+    </div>
+
+    <!-- PIE DE BOTONES SIEMPRE VISIBLE -->
+    <div class="flex items-center justify-between gap-4 pt-3 mt-2 border-t border-surface-container shrink-0 bg-surface-container-lowest">
+      <button type="button" onclick="cerrarModalRecepcion()" class="px-5 py-2.5 rounded-xl bg-surface-container hover:bg-surface-variant text-on-surface text-base font-semibold cursor-pointer">
+        Cancelar
+      </button>
+      <button
+        id="btn-confirmar-recepcion"
+        type="submit"
+        disabled
+        class="px-6 py-2.5 rounded-xl bg-primary-container text-on-primary-container text-base font-extrabold shadow-md opacity-50 cursor-not-allowed transition-all flex items-center gap-2"
+      >
+        <span class="material-symbols-outlined text-[20px]">inventory</span>
+        <span id="label-confirmar-recepcion">Ingresá cantidades para confirmar</span>
+      </button>
+    </div>
+
+  </form>
+</div>
+
+
+
+
+
+<!-- ========================================================================= -->
+<!-- MODAL 3: AJUSTAR STOCK CON AUDITORÍA                                      -->
+<!-- ========================================================================= -->
+<div
+  id="modal-ajuste"
+  role="dialog"
+  aria-modal="true"
+  class="hidden fixed inset-0 z-50 bg-inverse-surface/60 backdrop-blur-sm items-center justify-center p-4"
+>
+  <form onsubmit="guardarAjusteMostrador(event)" class="bg-surface-container-lowest rounded-2xl max-w-md w-full p-space-lg shadow-2xl flex flex-col gap-space-md">
+    <input type="hidden" id="ajuste-prod-id">
+    <div class="flex items-start justify-between">
+      <div>
+        <h3 class="font-headline-sm text-headline-sm text-on-surface m-0">Ajustar Stock en Mostrador</h3>
+        <p id="ajuste-prod-nombre" class="font-body-sm text-body-sm text-on-surface-variant m-0"></p>
+      </div>
+      <button type="button" onclick="cerrarModalAjuste()" class="text-outline hover:text-on-surface cursor-pointer">
+        <span class="material-symbols-outlined text-[20px]">close</span>
+      </button>
+    </div>
+    <div class="p-3 rounded-xl bg-surface-container-low flex justify-between items-center">
+      <span class="font-label-md text-label-md text-on-surface-variant">Stock físico actual:</span>
+      <strong id="ajuste-stock-actual" class="font-headline-sm text-headline-sm text-on-surface">0 un.</strong>
+    </div>
+    <div class="flex flex-col gap-1">
+      <label class="font-label-md text-label-md text-on-surface">Tipo de ajuste *</label>
+      <select id="ajuste-tipo" onchange="actualizarPreviewAjustePOS()" class="bg-surface-container-low text-on-surface font-headline-sm text-body-md rounded-xl px-3.5 py-2.5 outline-none focus:ring-2 focus:ring-primary cursor-pointer">
+        <option value="devolucion">↩️ Devolución (Cambio o devolución de cliente)</option>
+        <option value="sobrante">📈 Sobrante (Conteo físico mayor al sistema)</option>
+        <option value="merma">🗑️ Merma (Vencido, roto, averiado)</option>
+        <option value="faltante">📉 Faltante (Conteo físico menor al sistema)</option>
+      </select>
+    </div>
+    <div class="grid grid-cols-2 gap-space-sm">
+      <div class="flex flex-col gap-1">
+        <label class="font-label-md text-label-md text-on-surface">Cantidad *</label>
+        <input
+          id="ajuste-cantidad"
+          type="number"
+          min="1"
+          required
+          oninput="actualizarPreviewAjustePOS()"
+          placeholder="Ej: 2"
+          class="bg-surface-container-low text-on-surface font-headline-sm text-headline-sm rounded-xl px-3.5 py-2 outline-none"
+        >
+      </div>
+      <div class="flex flex-col gap-1">
+        <span class="font-label-md text-label-md text-on-surface">Stock resultante</span>
+        <div class="bg-surface-container-low rounded-xl px-3.5 py-2 flex items-center h-full">
+          <span id="ajuste-stock-resultante" class="font-headline-sm text-headline-sm font-bold text-on-surface">0 un.</span>
+        </div>
+      </div>
+    </div>
+    <div class="flex flex-col gap-1">
+      <label class="font-label-md text-label-md text-on-surface">Motivo obligatorio *</label>
+      <input
+        id="ajuste-motivo"
+        type="text"
+        required
+        placeholder="Ej: Conteo de turno, envase roto..."
+        class="bg-surface-container-low text-on-surface font-body-md text-body-md rounded-xl px-3.5 py-2.5 outline-none"
+      >
+    </div>
+    <div class="flex items-center justify-end gap-2 pt-2 border-t border-surface-container">
+      <button type="button" onclick="cerrarModalAjuste()" class="px-4 py-2 rounded-xl bg-surface-container text-on-surface font-label-md text-label-md cursor-pointer">Cancelar</button>
+      <button type="submit" class="px-5 py-2 rounded-xl bg-primary-container text-on-primary-container font-label-md text-label-md font-bold shadow-md cursor-pointer">Confirmar ajuste</button>
+    </div>
+  </form>
+</div>
+
+
+<!-- ========================================================================= -->
+<!-- MODAL 5: ENVIAR NOTIFICACIÓN AL DUEÑO                                     -->
+<!-- ========================================================================= -->
+<div
+  id="modal-notificacion"
+  role="dialog"
+  aria-modal="true"
+  class="hidden fixed inset-0 z-50 bg-inverse-surface/60 backdrop-blur-sm items-center justify-center p-4 overflow-y-auto"
+>
+  <form onsubmit="enviarNotificacionAlDueno(event)" class="bg-surface-container-lowest rounded-2xl max-w-lg w-full p-space-lg shadow-2xl flex flex-col gap-space-md my-8">
+    <div class="flex items-center justify-between pb-2 border-b border-surface-container">
+      <div class="flex items-center gap-2.5 text-secondary">
+        <span class="material-symbols-outlined text-[24px]">campaign</span>
+        <div>
+          <h2 class="font-headline-sm text-headline-sm text-on-surface m-0">Enviar Notificación al Dueño</h2>
+          <p class="font-body-sm text-body-sm text-on-surface-variant m-0">El aviso quedará registrado para supervisión en administración.</p>
+        </div>
+      </div>
+      <button type="button" onclick="cerrarModalNuevaNotificacion()" class="text-outline hover:text-on-surface cursor-pointer">
+        <span class="material-symbols-outlined text-[20px]">close</span>
+      </button>
+    </div>
+    <div class="flex flex-col gap-1.5">
+      <label class="font-label-md text-label-md text-on-surface font-semibold">Motivo / Categoría del aviso *</label>
+      <select id="notif-tipo" required class="bg-surface-container-low text-on-surface font-body-md text-body-md rounded-xl px-3.5 py-2.5 outline-none focus:ring-2 focus:ring-secondary cursor-pointer">
+        <option value="Solicitud de reposición">📦 Solicitud de reposición / Stock bajo</option>
+        <option value="Novedad con proveedor">🚚 Novedad en entrega de proveedor</option>
+        <option value="Mantenimiento / Heladeras">❄️ Mantenimiento / Heladeras o equipos</option>
+        <option value="Merma o producto dañado">⚠️ Merma o producto dañado en mostrador</option>
+        <option value="Nota general de turno">📝 Nota general de turno</option>
+      </select>
+    </div>
+    <div class="grid grid-cols-1 sm:grid-cols-2 gap-space-sm">
+      <div class="flex flex-col gap-1.5">
+        <label class="font-label-md text-label-md text-on-surface font-semibold">Producto relacionado</label>
+        <select id="notif-producto" class="bg-surface-container-low text-on-surface font-body-md text-body-md rounded-xl px-3.5 py-2.5 outline-none focus:ring-2 focus:ring-secondary cursor-pointer">
+          <option value="General (Sin producto)">General (Sin producto)</option>
+        </select>
+      </div>
+      <div class="flex flex-col gap-1.5">
+        <label class="font-label-md text-label-md text-on-surface font-semibold">Prioridad</label>
+        <select id="notif-prioridad" class="bg-surface-container-low text-on-surface font-body-md text-body-md rounded-xl px-3.5 py-2.5 outline-none focus:ring-2 focus:ring-secondary cursor-pointer">
+          <option value="Normal">🟢 Normal</option>
+          <option value="Alta">🟠 Alta (Para hoy)</option>
+          <option value="Urgente">🔴 Urgente (Faltante crítico)</option>
+        </select>
+      </div>
+    </div>
+    <div class="flex flex-col gap-1.5">
+      <label class="font-label-md text-label-md text-on-surface font-semibold">Mensaje para el dueño *</label>
+      <textarea
+        id="notif-mensaje"
+        rows="3"
+        required
+        placeholder="Ej: Quedan pocas unidades de Bebida Isotónica Blue en la heladera de recepción..."
+        class="bg-surface-container-low text-on-surface font-body-md text-body-md rounded-xl p-3.5 outline-none focus:ring-2 focus:ring-secondary resize-none"
+      ></textarea>
+    </div>
+    <div class="flex items-center justify-end gap-2 pt-2 border-t border-surface-container">
+      <button type="button" onclick="cerrarModalNuevaNotificacion()" class="px-4 py-2.5 rounded-xl bg-surface-container text-on-surface font-label-md text-label-md cursor-pointer">
+        Cancelar
+      </button>
+      <button type="submit" class="px-5 py-2.5 bg-primary-container hover:brightness-105 text-on-primary-container font-headline-sm text-headline-sm rounded-xl flex items-center gap-1.5 shadow-md cursor-pointer">
+        <span class="material-symbols-outlined text-[20px]">send</span>
+        <span>Enviar aviso</span>
+      </button>
+    </div>
+  </form>
+</div>
+
+<!-- ========================================================================= -->
+<!-- MODAL 6: CANCELAR VENTA CON MOTIVO AUDITADO                               -->
+<!-- ========================================================================= -->
+<div
+  id="modal-anular-venta"
+  role="dialog"
+  aria-modal="true"
+  class="hidden fixed inset-0 z-50 bg-inverse-surface/60 backdrop-blur-sm items-center justify-center p-4"
+>
+  <form onsubmit="confirmarAnulacionVentaModal(event)" class="bg-surface-container-lowest rounded-2xl max-w-2xl w-full p-space-xl shadow-2xl flex flex-col gap-space-lg">
+    <div class="flex items-start justify-between gap-4 pb-3 border-b border-surface-container">
+      <div class="flex items-center gap-3 text-error">
+        <span class="material-symbols-outlined text-[28px] shrink-0">cancel</span>
+        <div>
+          <h2 class="font-headline-md text-headline-md text-on-surface m-0">
+            Cancelar Venta · Ticket <span id="anular-ticket-label" class="text-error">#1827</span>
+          </h2>
+          <p class="font-body-md text-body-md text-on-surface-variant m-0 mt-0.5 sm:whitespace-nowrap">
+            El stock volverá al mostrador y se descontará del total del turno.
+          </p>
+        </div>
+      </div>
+      <button type="button" onclick="cerrarModalAnularVenta()" class="p-1.5 rounded-lg text-outline hover:text-on-surface hover:bg-surface-container-low transition-colors cursor-pointer shrink-0">
+        <span class="material-symbols-outlined text-[22px]">close</span>
+      </button>
+    </div>
+
+    <div id="anular-ticket-resumen" class="p-4 rounded-xl bg-error-container/20 border border-error-container/60 text-body-md text-on-surface"></div>
+
+    <div class="flex flex-col gap-2">
+      <label for="select-motivo-anular" class="font-label-lg text-label-lg text-on-surface font-semibold">Motivo de cancelación *</label>
+      <select id="select-motivo-anular" onchange="toggleDetalleMotivoAnular()" class="bg-surface-container-low text-on-surface font-body-md text-body-md rounded-xl px-4 py-3 outline-none focus:ring-2 focus:ring-primary cursor-pointer">
+        <option value="Error de cobro / cambio de medio de pago">Error de cobro / cambio de medio de pago</option>
+        <option value="Devolución o cambio de producto en mostrador">Devolución o cambio de producto en mostrador</option>
+        <option value="Ticket duplicado por error operativo">Ticket duplicado por error operativo</option>
+        <option value="OTRO">Otro motivo (especificar abajo)</option>
+      </select>
+    </div>
+
+    <div class="flex flex-col gap-2">
+      <label for="input-detalle-anular" class="font-label-lg text-label-lg text-on-surface font-semibold">
+        Observación / Detalle <span id="badge-detalle-obligatorio" class="hidden text-error font-label-md">(Obligatorio)</span>
+      </label>
+      <input
+        id="input-detalle-anular"
+        type="text"
+        maxlength="120"
+        placeholder="Ej: El socio pagó con QR en lugar de efectivo..."
+        class="bg-surface-container-low text-on-surface font-body-md text-body-md rounded-xl px-4 py-3 outline-none focus:ring-2 focus:ring-primary"
+      >
+    </div>
+
+    <div class="flex items-center justify-between gap-3 pt-4 border-t border-surface-container">
+      <button type="button" onclick="cerrarModalAnularVenta()" class="px-5 py-3 rounded-xl bg-surface-container hover:bg-surface-variant text-on-surface font-label-lg text-label-lg transition-colors cursor-pointer">
+        Volver atrás
+      </button>
+      <button type="submit" class="px-6 py-3 rounded-xl bg-primary-container hover:brightness-105 active:scale-95 text-on-primary-container font-headline-sm text-headline-sm transition-all shadow-md shadow-primary-container/20 cursor-pointer">
+        Confirmar cancelación
+      </button>
+    </div>
+  </form>
+</div>
+
+<!-- ========================================================================= -->
+<!-- MODAL 6B: CANCELAR RECEPCIÓN DE MERCADERÍA CON MOTIVO AUDITADO            -->
+<!-- ========================================================================= -->
+<div
+  id="modal-anular-recepcion"
+  role="dialog"
+  aria-modal="true"
+  class="hidden fixed inset-0 z-50 bg-inverse-surface/60 backdrop-blur-sm items-center justify-center p-4"
+>
+  <form onsubmit="confirmarAnulacionRecepcionModal(event)" class="bg-surface-container-lowest rounded-2xl max-w-2xl w-full p-space-xl shadow-2xl flex flex-col gap-space-lg">
+    <div class="flex items-start justify-between gap-4 pb-3 border-b border-surface-container">
+      <div class="flex items-center gap-3 text-error">
+        <span class="material-symbols-outlined text-[28px] shrink-0">remove_shopping_cart</span>
+        <div>
+          <h2 class="font-headline-md text-headline-md text-on-surface m-0">
+            Cancelar Recepción de Mercadería
+          </h2>
+          <p class="font-body-md text-body-md text-on-surface-variant m-0 mt-0.5">
+            Se descontarán las unidades ingresadas del mostrador y quedará el registro auditado.
+          </p>
+        </div>
+      </div>
+      <button type="button" onclick="cerrarModalAnularRecepcion()" class="p-1.5 rounded-lg text-outline hover:text-on-surface hover:bg-surface-container-low transition-colors cursor-pointer shrink-0">
+        <span class="material-symbols-outlined text-[22px]">close</span>
+      </button>
+    </div>
+
+    <div id="anular-recepcion-resumen" class="p-4 rounded-xl bg-error-container/20 border border-error-container/60 text-body-md text-on-surface"></div>
+
+    <div class="flex flex-col gap-2">
+      <label for="select-motivo-anular-recepcion" class="font-label-lg text-label-lg text-on-surface font-semibold">Motivo de cancelación *</label>
+      <select id="select-motivo-anular-recepcion" onchange="toggleDetalleMotivoAnularRecepcion()" class="bg-surface-container-low text-on-surface font-body-md text-body-md rounded-xl px-4 py-3 outline-none focus:ring-2 focus:ring-primary cursor-pointer">
+        <option value="Error en la cantidad contada">Error en la cantidad contada (volveré a cargarla)</option>
+        <option value="Producto seleccionado por error">Producto seleccionado por error</option>
+        <option value="Proveedor o remito equivocado">Proveedor o remito equivocado</option>
+        <option value="Recepción duplicada por error operativo">Recepción duplicada por error operativo</option>
+        <option value="OTRO">Otro motivo (especificar abajo)</option>
+      </select>
+    </div>
+
+    <div class="flex flex-col gap-2">
+      <label for="input-detalle-anular-recepcion" class="font-label-lg text-label-lg text-on-surface font-semibold">
+        Observación / Detalle <span id="badge-detalle-recepcion-obligatorio" class="hidden text-error font-label-md">(Obligatorio)</span>
+      </label>
+      <input
+        id="input-detalle-anular-recepcion"
+        type="text"
+        maxlength="120"
+        placeholder="Ej: Llegaron 12 unidades en lugar de 18..."
+        class="bg-surface-container-low text-on-surface font-body-md text-body-md rounded-xl px-4 py-3 outline-none focus:ring-2 focus:ring-primary"
+      >
+    </div>
+
+    <div class="flex items-center justify-between gap-3 pt-4 border-t border-surface-container">
+      <button type="button" onclick="cerrarModalAnularRecepcion()" class="px-5 py-3 rounded-xl bg-surface-container hover:bg-surface-variant text-on-surface font-label-lg text-label-lg transition-colors cursor-pointer">
+        Volver atrás
+      </button>
+      <button type="submit" class="px-6 py-3 rounded-xl bg-primary-container hover:brightness-105 active:scale-95 text-on-primary-container font-headline-sm text-headline-sm transition-all shadow-md shadow-primary-container/20 cursor-pointer">
+        Confirmar cancelación
+      </button>
+    </div>
+  </form>
+</div>
+
+<!-- ========================================================================= -->
+<!-- PUENTES DE DATOS DJANGO -> RECEPCIONISTA (CONVIVEN CON DATOS DEMO)        -->
+<!-- ========================================================================= -->
+<script id="django-products-source" type="application/json">
+  [
+    {% for prod in productos %}
+      {
+        "id": "{{ prod.id_producto }}",
+        "sku": "KIO-{{ prod.id_producto|stringformat:'03d' }}",
+        "codigoBarras": "{{ prod.codigo_barras|default:''|escapejs }}",
+        "nombre": "{{ prod.nombre_producto|escapejs }}",
+        "categoria": "{{ prod.categoria|default:'bebidas'|escapejs }}",
+        "proveedor": "{{ prod.proveedor.razon_social|default:'General'|escapejs }}",
+        "venta": {{ prod.precio_venta|stringformat:'f' }},
+        "stock": {{ prod.stock|default:0 }},
+        "minStock": {{ prod.stock_minimo|default:10 }},
+        "ventasMes": {{ prod.ventas_mes_calc|default:0 }},
+        "imagen": "{% if prod.imagen %}{{ prod.imagen.url }}{% endif %}"
+      }{% if not forloop.last %},{% endif %}
+    {% endfor %}
+  ]
+</script>
+
+<script id="django-movements-source" type="application/json">
+  [
+    {% for m in movimientos_turno %}
+      {
+        "id": "db-{{ m.id_movimiento }}",
+        "fechaISO": "{{ m.fecha_hora|date:'c' }}",
+        "hora": "{{ m.fecha_hora|date:'H:i' }}",
+        "ticket": {% if m.ticket %}"{{ m.ticket|escapejs }}"{% else %}null{% endif %},
+        "productoId": "{{ m.producto.id_producto }}",
+        "productoNombre": "{{ m.producto.nombre_producto|escapejs }}",
+        "sku": "KIO-{{ m.producto.id_producto|stringformat:'03d' }}",
+        "tipo": "{{ m.tipo_movimiento|escapejs }}",
+        "cantidad": {{ m.cantidad }},
+        "stockDespues": {{ m.stock_resultante }},
+        "cobro": {{ m.monto_total|default:0|stringformat:'f' }},
+        "medio": {% if m.medio_pago %}"{{ m.medio_pago|escapejs }}"{% else %}null{% endif %},
+        "motivo": "{{ m.motivo|escapejs }}",
+        "anulada": {{ m.anulada|yesno:"true,false" }}
+      }{% if not forloop.last %},{% endif %}
+    {% endfor %}
+  ]
+</script>
+
+<script id="django-notifications-source" type="application/json">
+  [
+    {% for n in notificaciones_enviadas %}
+      {
+        "id": "{{ n.id }}",
+        "fechaISO": "{{ n.fecha_creacion|date:'c' }}",
+        "hora": "{{ n.fecha_creacion|date:'H:i' }}",
+        "tipo": "{{ n.titulo|escapejs }}",
+        "producto": "{{ n.producto_relacionado|escapejs }}",
+        "mensaje": "{{ n.mensaje|escapejs }}",
+        "respuesta": "{{ n.respuesta_dueno|default:''|escapejs }}",
+        "prioridad": "{{ n.prioridad|default:'Normal'|escapejs }}",
+        "estado": "{% if n.leida %}Leída{% else %}Enviada al dueño{% endif %}"
+      }{% if not forloop.last %},{% endif %}
+    {% endfor %}
+  ]
+</script>
+
+
+
+<!-- TOAST INFORMATIVO SEMÁNTICO -->
+<aside id="toast-pos" role="status" aria-live="polite" class="fixed bottom-6 right-6 z-50 hidden items-center gap-3 px-5 py-3.5 bg-inverse-surface text-inverse-on-surface rounded-xl shadow-xl">
+  <span class="material-symbols-outlined text-primary-fixed text-[20px]" aria-hidden="true">check_circle</span>
+  <span id="toast-pos-msg" class="font-label-md text-label-md">Operación realizada</span>
+</aside>
+{% endblock modals %}
+
+{% block extra_js %}
+<script>
+  window.POS_CONFIG = {
+    operadoraActual: '{{ request.user.get_full_name|default:"María González"|escapejs }}',
+    urlSync: "{% url 'recepcionista:api_kiosco_sync' %}",
+    csrfToken: "{{ csrf_token }}"
+  };
+</script>
+<script src="{% static 'js/kiosco.js' %}"></script>
+{% endblock extra_js %}

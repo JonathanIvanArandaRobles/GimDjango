@@ -1,0 +1,528 @@
+{% extends 'base_socio.html' %}
+{% load static %}
+
+{% block title %}Pagos y Facturación — Panel del Socio | Oeste Fitness Club{% endblock %}
+
+{% block content %}
+<div class="flex flex-col w-full" id="dashboard-pagos" data-csrf="{{ csrf_token }}">
+
+  <!-- ENCABEZADO DE PÁGINA -->
+  <header class="flex flex-col md:flex-row md:items-end justify-between gap-space-md pb-space-xl">
+    <div class="flex flex-col gap-space-2xs">
+      <div class="flex items-center gap-space-xs">
+        <span class="w-2 h-2 rounded-full bg-primary-container" aria-hidden="true"></span>
+        <span class="font-label-sm text-label-sm uppercase tracking-wider text-primary font-bold">Portal Financiero de Socios</span>
+      </div>
+      <h1 class="font-display-lg text-display-lg text-on-surface tracking-tight leading-none">Pagos y Facturación</h1>
+      <p class="font-body-lg text-body-lg text-secondary max-w-2xl m-0 mt-1">
+        Gestioná la renovación de tu plan mensual, medios de pago adheridos y consultá el historial de comprobantes oficiales emitidos.
+      </p>
+    </div>
+    <div class="flex items-center gap-space-sm flex-shrink-0">
+      <a class="inline-flex items-center gap-space-xs px-space-md py-space-sm rounded-xl bg-surface-container-lowest text-on-surface hover:bg-surface-container-high font-label-lg text-label-lg shadow-sm transition-all duration-150" href="https://wa.me/5491112345678" rel="noopener noreferrer" target="_blank">
+        <span class="material-symbols-outlined text-[18px] text-primary" aria-hidden="true">chat</span>
+        <span>Dudas sobre pagos / WhatsApp</span>
+      </a>
+    </div>
+  </header>
+
+  <!-- LAYOUT PRINCIPAL (8 COLUMNAS + 4 COLUMNAS) -->
+  <div class="grid grid-cols-1 lg:grid-cols-12 gap-space-xl items-start">
+    
+    <!-- COLUMNA PRINCIPAL (8 Cols) -->
+    <div class="lg:col-span-8 flex flex-col gap-space-xl">
+      
+      <!-- SECCIÓN: ESTADO DE CUENTA -->
+      <section aria-labelledby="heading-estado-cuenta" class="bg-surface-container-lowest rounded-xl p-space-xl shadow-sm relative overflow-hidden flex flex-col gap-space-lg">
+        <div class="absolute -right-16 -top-16 w-56 h-56 rounded-full bg-primary-container/10 pointer-events-none blur-2xl" aria-hidden="true"></div>
+        
+        <header class="flex flex-col sm:flex-row sm:items-center justify-between gap-space-sm z-10">
+          <div class="flex items-center gap-space-xs">
+            <span class="inline-flex items-center justify-center w-7 h-7 rounded-full bg-primary/15 text-primary" aria-hidden="true">
+              <span class="material-symbols-outlined text-[16px]" style="font-variation-settings: 'FILL' 1;">check_circle</span>
+            </span>
+            <div class="flex flex-col">
+              <h2 id="heading-estado-cuenta" class="font-label-md text-label-md text-primary font-bold m-0">{{ membresia.estado_financiero|default:"Membresía al día" }}</h2>
+              <span class="font-body-sm text-body-sm text-secondary">Período vigente hasta el <time datetime="2026-10-15">{{ membresia.fecha_vencimiento|default:"15/10/2026" }}</time></span>
+            </div>
+          </div>
+          <span class="px-space-sm py-space-2xs rounded-full bg-surface-container-low text-secondary font-label-sm text-label-sm">
+            CUOTA {{ membresia.cuota_actual|default:"10/12" }} • AÑO {% now "Y" %}
+          </span>
+        </header>
+
+        <aside class="bg-surface-container-low rounded-xl p-space-md flex items-start gap-space-sm z-10">
+          <span class="material-symbols-outlined text-[20px] text-tertiary flex-shrink-0 mt-0.5" aria-hidden="true">info</span>
+          <div class="flex flex-col gap-space-2xs">
+            <span class="font-headline-sm text-headline-sm text-on-surface font-bold">Política OESTE FITNESS de cuota mensual unificada</span>
+            <p class="font-body-sm text-body-sm text-secondary leading-relaxed m-0">
+              En OESTE FITNESS la membresía se abona en forma mensual con pago único y completo. No se aplican cuotas pendientes ni esquemas de cobro fraccionado para garantizar acceso irrestricto sin bloqueos de molinete.
+            </p>
+          </div>
+        </aside>
+
+        <!-- Grilla de Resumen -->
+        <dl class="grid grid-cols-1 sm:grid-cols-3 gap-space-md pt-space-xs m-0 z-10">
+          <div class="flex flex-col p-space-md bg-surface rounded-xl">
+            <dt class="font-label-sm text-label-sm uppercase text-secondary">Plan contratado</dt>
+            <dd class="font-headline-md text-headline-md text-on-surface font-extrabold mt-space-2xs m-0">{{ membresia.nombre_plan|default:"Musculación + Clases" }}</dd>
+            <dd class="font-body-sm text-body-sm text-secondary mt-1 m-0">Acceso libre sedes San Justo y Morón</dd>
+          </div>
+          <div class="flex flex-col p-space-md bg-surface rounded-xl">
+            <dt class="font-label-sm text-label-sm uppercase text-secondary">Próximo vencimiento</dt>
+            <dd class="font-headline-md text-headline-md text-on-surface font-extrabold mt-space-2xs m-0">{{ membresia.fecha_vencimiento_larga|default:"15 de Octubre 2026" }}</dd>
+            <dd class="font-body-sm text-body-sm text-primary font-bold mt-1 m-0">Quedan {{ membresia.dias_restantes|default:"12" }} días de cobertura</dd>
+          </div>
+          <div class="flex flex-col p-space-md bg-surface rounded-xl">
+            <dt class="font-label-sm text-label-sm uppercase text-secondary">Valor del período</dt>
+            <dd class="flex items-baseline gap-1 mt-space-2xs m-0">
+              <span class="font-display-lg text-display-lg text-on-surface font-black">${{ membresia.precio_actual|default:"42.000" }}</span>
+              <span class="font-body-sm text-body-sm text-secondary">/ mes</span>
+            </dd>
+            <dd class="font-body-sm text-body-sm text-secondary mt-1 m-0">Valores actualizados al ciclo vigente</dd>
+          </div>
+        </dl>
+
+        <!-- Toggle Débito Automático y CTA -->
+        <footer class="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-space-md pt-space-sm border-t border-surface-container/50 z-10">
+          <div class="flex items-center gap-space-sm p-space-sm bg-surface-container rounded-xl flex-1">
+            
+            <!-- Switch nativo accesible -->
+            <button id="btn-toggle-debito" class="w-11 h-6 rounded-full bg-primary-container relative p-0.5 transition-colors focus-visible:ring-2 focus-visible:ring-primary flex-shrink-0" type="button" role="switch" aria-checked="true" aria-label="Activar débito automático">
+              <span class="block w-5 h-5 rounded-full bg-white translate-x-5 shadow transition-transform" aria-hidden="true"></span>
+            </button>
+            
+            <div class="flex flex-col min-w-0">
+              <div class="flex items-center gap-space-xs">
+                <span class="font-label-md text-label-md text-on-surface font-bold" id="label-debito-estado">Débito automático activado</span>
+                <span id="badge-debito-fecha" class="px-space-xs py-0.5 rounded-full bg-primary-container text-on-primary-container font-label-sm text-[9px] uppercase font-bold">Cobro el 14/10</span>
+              </div>
+              <span class="font-body-sm text-body-sm text-secondary truncate">{{ socio.metodo_pago_principal|default:"Tarjeta Visa débito terminada en 4821" }}</span>
+            </div>
+          </div>
+          
+          <button class="inline-flex items-center justify-center gap-space-xs px-space-xl py-space-md rounded-xl bg-primary-container text-on-primary-container font-label-lg text-label-lg font-bold hover:brightness-105 active:scale-[0.99] transition-all duration-150 shadow-sm flex-shrink-0" type="button">
+            <span class="material-symbols-outlined text-[20px]" aria-hidden="true">bolt</span>
+            <span>Renovar período (${{ membresia.precio_actual|default:"42.000" }})</span>
+          </button>
+        </footer>
+      </section>
+
+      <!-- SECCIÓN: MÉTODOS DE PAGO HABILITADOS -->
+      <section aria-labelledby="heading-metodos" class="flex flex-col gap-space-md">
+        <header class="flex items-center justify-between">
+          <div class="flex items-center gap-space-xs">
+            <span class="material-symbols-outlined text-[20px] text-tertiary" aria-hidden="true">account_balance_wallet</span>
+            <h2 id="heading-metodos" class="font-headline-md text-headline-md text-on-surface m-0">Métodos de Pago Habilitados</h2>
+          </div>
+          <span class="font-body-sm text-body-sm text-secondary">Club certificado PCI-DSS</span>
+        </header>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-space-md">
+          <!-- Tarjeta 1 -->
+          <article class="bg-surface-container-lowest rounded-xl p-space-md shadow-sm flex flex-col justify-between gap-space-md border border-primary/20">
+            <div class="flex items-start justify-between">
+              <div class="flex items-center gap-space-sm">
+                <div class="w-12 h-8 rounded-lg bg-inverse-surface flex items-center justify-center text-inverse-on-surface font-label-sm text-label-sm font-black tracking-wider" aria-hidden="true">VISA</div>
+                <div class="flex flex-col">
+                  <h3 class="font-headline-sm text-headline-sm text-on-surface m-0">Visa Débito **** 4821</h3>
+                  <span class="font-body-sm text-body-sm text-secondary">Vence 08/2028 • {{ request.user.first_name|default:"Juan" }}</span>
+                </div>
+              </div>
+              <span class="px-space-xs py-space-2xs rounded-full bg-primary/10 text-primary font-label-sm text-label-sm font-bold">Predeterminada</span>
+            </div>
+            <div class="flex items-center justify-between pt-space-xs">
+              <span class="font-body-sm text-body-sm text-secondary flex items-center gap-1">
+                <span class="w-1.5 h-1.5 rounded-full bg-primary-container" aria-hidden="true"></span> Vinculada al débito
+              </span>
+              <button class="font-label-md text-label-md text-tertiary hover:underline" type="button">Administrar</button>
+            </div>
+          </article>
+
+          <!-- Mercado Pago -->
+          <article class="bg-surface-container-lowest rounded-xl p-space-md shadow-sm flex flex-col justify-between gap-space-md">
+            <div class="flex items-start justify-between">
+              <div class="flex items-center gap-space-sm">
+                <div class="w-12 h-8 rounded-lg bg-tertiary-container/30 text-tertiary flex items-center justify-center font-label-sm text-label-sm font-black" aria-hidden="true">MP</div>
+                <div class="flex flex-col">
+                  <h3 class="font-headline-sm text-headline-sm text-on-surface m-0">Mercado Pago / Billeteras</h3>
+                  <span class="font-body-sm text-body-sm text-secondary">QR Interoperable</span>
+                </div>
+              </div>
+              <span class="material-symbols-outlined text-[20px] text-tertiary" aria-hidden="true">qr_code_scanner</span>
+            </div>
+            <div class="flex items-center justify-between pt-space-xs">
+              <span class="font-body-sm text-body-sm text-secondary">Acreditación instantánea</span>
+              <button class="font-label-md text-label-md text-tertiary hover:underline" type="button">Ver QR Digital</button>
+            </div>
+          </article>
+
+          <!-- Transferencia -->
+          <article class="bg-surface-container-lowest rounded-xl p-space-md shadow-sm flex flex-col justify-between gap-space-md">
+            <div class="flex items-start justify-between">
+              <div class="flex items-center gap-space-sm">
+                <div class="w-12 h-8 rounded-lg bg-surface-container-high text-on-surface flex items-center justify-center" aria-hidden="true">
+                  <span class="material-symbols-outlined text-[20px]">account_balance</span>
+                </div>
+                <div class="flex flex-col">
+                  <h3 class="font-headline-sm text-headline-sm text-on-surface m-0">Transferencia Bancaria</h3>
+                  <span class="font-body-sm text-body-sm text-secondary">Alias: <strong class="text-on-surface font-semibold">OESTE.CLUB.FIT</strong></span>
+                </div>
+              </div>
+              <span class="px-space-xs py-space-2xs rounded-full bg-surface-container text-secondary font-label-sm text-label-sm">Santander</span>
+            </div>
+            <div class="flex items-center justify-between pt-space-xs">
+              <span class="font-body-sm text-body-sm text-secondary">CUIT 30-71829384-9</span>
+              <a class="font-label-md text-label-md text-primary font-bold hover:underline flex items-center gap-1" href="https://wa.me/5491112345678" target="_blank">
+                <span class="material-symbols-outlined text-[16px]" aria-hidden="true">send</span> Enviar comp.
+              </a>
+            </div>
+          </article>
+
+          <!-- Efectivo -->
+          <article class="bg-surface-container-lowest rounded-xl p-space-md shadow-sm flex flex-col justify-between gap-space-md">
+            <div class="flex items-start justify-between">
+              <div class="flex items-center gap-space-sm">
+                <div class="w-12 h-8 rounded-lg bg-surface-container-high text-on-surface flex items-center justify-center" aria-hidden="true">
+                  <span class="material-symbols-outlined text-[20px]">point_of_sale</span>
+                </div>
+                <div class="flex flex-col">
+                  <h3 class="font-headline-sm text-headline-sm text-on-surface m-0">Efectivo en Recepción</h3>
+                  <span class="font-body-sm text-body-sm text-secondary">Caja Sede San Justo</span>
+                </div>
+              </div>
+              <span class="px-space-xs py-space-2xs rounded-full bg-surface-container-low text-on-surface-variant font-label-sm text-label-sm">Presencial</span>
+            </div>
+            <div class="flex items-center justify-between pt-space-xs">
+              <span class="font-body-sm text-body-sm text-secondary">Lun a Vie de 07 a 22 hs</span>
+              <span class="font-label-md text-label-md text-secondary">Recibo al instante</span>
+            </div>
+          </article>
+        </div>
+      </section>
+
+      <!-- SECCIÓN: HISTORIAL Y FACTURAS -->
+      <section aria-labelledby="heading-historial" class="bg-surface-container-lowest rounded-xl p-space-xl shadow-sm flex flex-col gap-space-lg">
+        <header class="flex flex-col sm:flex-row sm:items-center justify-between gap-space-sm">
+          <div class="flex items-center gap-space-xs">
+            <span class="material-symbols-outlined text-[22px] text-primary" aria-hidden="true">receipt_long</span>
+            <div class="flex flex-col">
+              <h2 id="heading-historial" class="font-headline-md text-headline-md text-on-surface m-0">Historial de Pagos y Comprobantes</h2>
+              <span class="font-body-sm text-body-sm text-secondary">Descargá tus facturas electrónicas oficiales AFIP</span>
+            </div>
+          </div>
+          <button class="inline-flex items-center gap-1 font-label-md text-label-md text-tertiary hover:underline self-start sm:self-auto" type="button">
+            <span class="material-symbols-outlined text-[18px]" aria-hidden="true">filter_list</span> Filtrar por año ({% now "Y" %})
+          </button>
+        </header>
+
+        <div class="overflow-x-auto -mx-space-xl px-space-xl">
+          <table class="w-full text-left min-w-[640px] border-collapse">
+            <caption class="sr-only">Listado de facturas abonadas</caption>
+            <thead>
+              <tr class="bg-surface-container-low text-secondary font-label-sm text-label-sm uppercase">
+                <th scope="col" class="py-space-sm px-space-md rounded-l-xl font-semibold">Fecha de Pago</th>
+                <th scope="col" class="py-space-sm px-space-md font-semibold">Concepto</th>
+                <th scope="col" class="py-space-sm px-space-md font-semibold">Medio de Pago</th>
+                <th scope="col" class="py-space-sm px-space-md font-semibold">Importe</th>
+                <th scope="col" class="py-space-sm px-space-md font-semibold">Estado</th>
+                <th scope="col" class="py-space-sm px-space-md text-right rounded-r-xl font-semibold">Comprobante</th>
+              </tr>
+            </thead>
+            <tbody class="font-body-md text-body-md text-on-surface divide-y-0">
+              
+              <!-- Bucle For de Django para Facturas (Mezcla de código template con Dummy Data visual) -->
+              {% for comprobante in historial_pagos|default:"123"|make_list %}
+              <tr class="hover:bg-surface-container-low/50 transition-colors">
+                <td class="py-space-md px-space-md font-semibold whitespace-nowrap">
+                  {% if forloop.counter == 1 %}15/09/2026{% elif forloop.counter == 2 %}15/08/2026{% else %}15/07/2026{% endif %}
+                  <span class="block font-body-sm text-body-sm text-secondary font-normal">
+                    {% if forloop.counter == 1 %}14:22 hs{% elif forloop.counter == 2 %}10:04 hs{% else %}18:50 hs{% endif %}
+                  </span>
+                </td>
+                <td class="py-space-md px-space-md">
+                  <span class="font-headline-sm text-headline-sm block">Membresía Mensual</span>
+                  <span class="block font-body-sm text-body-sm text-secondary">Plan Musculación + Clases</span>
+                </td>
+                <td class="py-space-md px-space-md whitespace-nowrap">
+                  <span class="inline-flex items-center gap-1 font-body-sm text-body-sm">
+                    {% if forloop.counter == 2 %}
+                      <span class="w-2 h-2 rounded-full bg-tertiary" aria-hidden="true"></span> Mercado Pago QR
+                    {% else %}
+                      <span class="w-2 h-2 rounded-full bg-secondary" aria-hidden="true"></span> Visa Débito **** 4821
+                    {% endif %}
+                  </span>
+                </td>
+                <td class="py-space-md px-space-md font-headline-sm text-headline-sm font-bold whitespace-nowrap">
+                  {% if forloop.counter == 1 %}$42.000{% elif forloop.counter == 2 %}$38.500{% else %}$32.000{% endif %}
+                </td>
+                <td class="py-space-md px-space-md whitespace-nowrap">
+                  <span class="inline-flex items-center gap-1 px-space-xs py-space-2xs rounded-full bg-primary/10 text-primary font-label-sm text-label-sm font-bold">
+                    <span class="w-1.5 h-1.5 rounded-full bg-primary-container" aria-hidden="true"></span>
+                    Pago Confirmado
+                  </span>
+                </td>
+                <td class="py-space-md px-space-md text-right whitespace-nowrap">
+                  <a href="#" class="inline-flex items-center gap-1 px-space-sm py-space-xs rounded-xl bg-surface-container hover:bg-surface-container-high text-on-surface font-label-sm text-label-sm transition-all duration-150" aria-label="Descargar Factura B">
+                    <span class="material-symbols-outlined text-[16px] text-tertiary" aria-hidden="true">download</span>
+                    <span>Factura B</span>
+                  </a>
+                </td>
+              </tr>
+              {% endfor %}
+
+            </tbody>
+          </table>
+        </div>
+        <footer class="flex items-center gap-space-xs pt-space-xs text-secondary font-body-sm text-body-sm">
+          <span class="material-symbols-outlined text-[18px] text-primary" aria-hidden="true">verified_user</span>
+          <span>Todos los pagos emiten factura legal electrónica AFIP automática enviada a tu correo <strong>{{ request.user.email|default:"juan.perez@email.com" }}</strong></span>
+        </footer>
+      </section>
+
+    </div>
+
+    <!-- COLUMNA LATERAL (4 Cols) -->
+    <aside class="lg:col-span-4 flex flex-col gap-space-xl">
+      
+      <!-- SIMULADOR DE PAGO -->
+      <section aria-labelledby="heading-simulador" class="bg-surface-container-lowest rounded-xl p-space-xl shadow-sm flex flex-col gap-space-lg sticky top-24">
+        <header class="flex items-center justify-between pb-space-xs">
+          <div class="flex items-center gap-space-xs">
+            <span class="material-symbols-outlined text-[22px] text-primary-container" aria-hidden="true">payments</span>
+            <h2 id="heading-simulador" class="font-headline-md text-headline-md text-on-surface m-0">Simulador de Pago</h2>
+          </div>
+          <span class="px-space-xs py-0.5 rounded-full bg-primary/15 text-primary font-label-sm text-label-sm font-bold">Inmediato</span>
+        </header>
+
+        <!-- Pestañas de Selección (Tabs) -->
+        <div class="flex flex-col gap-space-xs">
+          <span class="font-label-sm text-label-sm uppercase text-secondary font-bold" id="label-tabs">Seleccionar Medio de Pago</span>
+          <div class="grid grid-cols-3 gap-space-xs" role="tablist" aria-labelledby="label-tabs">
+            
+            <button id="tab-card" class="btn-payment-tab active p-space-sm rounded-xl bg-primary-container text-on-primary-container flex flex-col items-center justify-center gap-1 transition-all" role="tab" aria-selected="true" aria-controls="panel-metodo" data-method="card" type="button">
+              <span class="material-symbols-outlined text-[20px]" aria-hidden="true">credit_card</span>
+              <span class="font-label-sm text-label-sm leading-tight text-center">Tarjeta</span>
+            </button>
+            
+            <button id="tab-mp" class="btn-payment-tab p-space-sm rounded-xl bg-surface-container text-on-surface hover:bg-surface-container-high flex flex-col items-center justify-center gap-1 transition-all" role="tab" aria-selected="false" aria-controls="panel-metodo" data-method="mp" type="button">
+              <span class="material-symbols-outlined text-[20px]" aria-hidden="true">qr_code</span>
+              <span class="font-label-sm text-label-sm leading-tight text-center">MercadoPago</span>
+            </button>
+            
+            <button id="tab-transfer" class="btn-payment-tab p-space-sm rounded-xl bg-surface-container text-on-surface hover:bg-surface-container-high flex flex-col items-center justify-center gap-1 transition-all" role="tab" aria-selected="false" aria-controls="panel-metodo" data-method="transfer" type="button">
+              <span class="material-symbols-outlined text-[20px]" aria-hidden="true">sync_alt</span>
+              <span class="font-label-sm text-label-sm leading-tight text-center">Transferencia</span>
+            </button>
+
+          </div>
+        </div>
+
+        <!-- Panel de Detalle de Método -->
+        <div id="panel-metodo" role="tabpanel" class="bg-surface-container-low rounded-xl p-space-md flex flex-col gap-space-2xs text-secondary font-body-sm text-body-sm min-h-[4.5rem]">
+          <!-- Contenido inyectado vía JS -->
+          <div class="flex items-center justify-between text-on-surface font-label-md text-label-md">
+            <span>Tarjeta seleccionada:</span>
+            <span class="font-bold">{{ socio.metodo_pago_principal|default:"Visa Débito **** 4821" }}</span>
+          </div>
+          <span>Se debitará en 1 pago único sin recargo financiero.</span>
+        </div>
+
+        <!-- Liquidación -->
+        <div class="bg-surface rounded-xl p-space-md flex flex-col gap-space-xs border border-surface-container">
+          <span class="font-label-sm text-label-sm uppercase text-secondary font-bold">Resumen de Liquidación</span>
+          
+          <dl class="m-0 flex flex-col gap-2 mt-1">
+            <div class="flex justify-between items-center font-body-md text-body-md text-secondary">
+              <dt>Subtotal Período {% now "F Y" %}</dt>
+              <dd class="text-on-surface font-semibold m-0">${{ membresia.precio_base|default:"42.000" }}</dd>
+            </div>
+            <div class="flex justify-between items-center font-body-md text-body-md text-secondary">
+              <dt class="flex items-center gap-1">
+                Desc. socio al día <span class="material-symbols-outlined text-[14px] text-primary" aria-hidden="true">verified</span>
+              </dt>
+              <dd class="text-primary font-bold m-0">-$0,00</dd>
+            </div>
+            <div class="flex justify-between items-center font-body-md text-body-md text-secondary">
+              <dt>Cargos administrativos</dt>
+              <dd class="text-primary font-bold m-0">Bonificado</dd>
+            </div>
+            
+            <div class="pt-space-xs mt-1 border-t border-surface-container flex justify-between items-baseline">
+              <dt class="font-headline-sm text-headline-sm text-on-surface font-black">Total a pagar</dt>
+              <dd class="flex flex-col items-end m-0">
+                <span class="font-display-lg text-display-lg text-primary font-black leading-none">${{ membresia.precio_actual|default:"42.000" }}</span>
+                <span class="font-label-sm text-label-sm text-secondary mt-1">AR$ • IVA Incluido</span>
+              </dd>
+            </div>
+          </dl>
+        </div>
+
+        <button id="btn-procesar-pago-lateral" class="w-full py-space-md px-space-lg rounded-xl bg-primary-container text-on-primary-container font-headline-sm text-headline-sm font-bold flex items-center justify-center gap-space-xs hover:brightness-105 active:scale-[0.99] transition-all duration-150 shadow-sm" type="button">
+          <span class="material-symbols-outlined text-[20px]" aria-hidden="true">lock</span>
+          <span>Pagar período ahora</span>
+        </button>
+
+        <!-- Trust Badges -->
+        <footer class="flex flex-col gap-space-xs items-center justify-center text-center">
+          <div class="flex items-center gap-space-md text-secondary font-label-sm text-label-sm">
+            <span class="flex items-center gap-1">
+              <span class="material-symbols-outlined text-[16px] text-primary" aria-hidden="true">lock</span> Cifrado TLS
+            </span>
+            <span class="flex items-center gap-1">
+              <span class="material-symbols-outlined text-[16px] text-tertiary" aria-hidden="true">security</span> 3D Secure
+            </span>
+          </div>
+          <span class="font-body-sm text-body-sm text-secondary">
+            Procesamiento bancario respaldado por Prisma Medios de Pago.
+          </span>
+        </footer>
+      </section>
+
+      <!-- Banners de Soporte -->
+      <article class="bg-surface-container-lowest rounded-xl p-space-lg shadow-sm flex items-center gap-space-md overflow-hidden relative border border-surface-variant/20">
+        <div class="w-16 h-16 rounded-xl overflow-hidden flex-shrink-0" aria-hidden="true">
+          <img class="w-full h-full object-cover"
+            alt="Recepción de Oeste Fitness Club"
+            src="https://lh3.googleusercontent.com/aida-public/AB6AXuDj_pXl8UM9BWLUnIrPbK4_CSV4F9jJgseFBx17eFXTXesKvCgWirnNV6H6AElJHYl0fQ-XVpadFWpVkErh1FDJ-HDSj3bpTInmbKn00bOayJvbCMojCCqHVpLRBS7oVcWpZuUI6-dmZmt1iG6yL5bZTqrdVNsPr7ybyNgoNNN6WKcbD1y394yb3D9uLliABtjkD8AJ4nnJKvXRaE0fNtytCrWA9gFkbrg_8sLZUQuUgjYRuc7S7DZy" />
+        </div>
+        <div class="flex flex-col min-w-0">
+          <span class="font-label-sm text-label-sm uppercase font-bold text-tertiary block mb-1">Atención Personalizada</span>
+          <h3 class="font-headline-sm text-headline-sm text-on-surface truncate m-0">Mesa de Ayuda de Caja</h3>
+          <p class="font-body-sm text-body-sm text-secondary mt-0.5 mb-0">¿Necesitás cambiar titularidad o emitir Factura A con CUIT?</p>
+          <a class="font-label-md text-label-md text-primary font-bold hover:underline mt-1 inline-flex items-center gap-1" href="https://wa.me/5491112345678" target="_blank">
+            Contactar Administración <span class="material-symbols-outlined text-[14px]" aria-hidden="true">arrow_forward</span>
+          </a>
+        </div>
+      </article>
+
+    </aside>
+
+  </div>
+</div>
+{% endblock content %}
+
+{% block extra_js %}
+<script>
+document.addEventListener('DOMContentLoaded', () => {
+  /* =========================================================================
+     JAVASCRIPT: INTERACCIONES DE PAGOS Y SIMULADOR
+     ========================================================================= */
+
+  // 1. Manejo del Switch de Débito Automático (Optimistic UI)
+  const btnToggleDebito = document.getElementById('btn-toggle-debito');
+  const labelDebitoEstado = document.getElementById('label-debito-estado');
+  const badgeDebitoFecha = document.getElementById('badge-debito-fecha');
+
+  if (btnToggleDebito) {
+    btnToggleDebito.addEventListener('click', function() {
+      const knob = this.querySelector('span');
+      const isChecked = this.getAttribute('aria-checked') === 'true';
+      
+      // Bloquear temporalmente
+      this.disabled = true;
+
+      if (isChecked) {
+        // Apagar
+        this.setAttribute('aria-checked', 'false');
+        this.classList.replace('bg-primary-container', 'bg-surface-container');
+        knob.classList.remove('translate-x-5');
+        
+        labelDebitoEstado.innerText = "Débito automático pausado";
+        badgeDebitoFecha.classList.add('hidden');
+        
+        // Simular fetch a Django
+        console.log("POST /api/pagos/debito/ desactivar");
+
+      } else {
+        // Encender
+        this.setAttribute('aria-checked', 'true');
+        this.classList.replace('bg-surface-container', 'bg-primary-container');
+        knob.classList.add('translate-x-5');
+        
+        labelDebitoEstado.innerText = "Débito automático activado";
+        badgeDebitoFecha.classList.remove('hidden');
+
+        // Simular fetch a Django
+        console.log("POST /api/pagos/debito/ activar");
+      }
+
+      // Desbloquear (Simulando respuesta de red rápida)
+      setTimeout(() => { this.disabled = false; }, 300);
+    });
+  }
+
+  // 2. Navegación en el Simulador de Pagos (Pestañas/Tabs accesibles)
+  const paymentTabs = document.querySelectorAll('.btn-payment-tab');
+  const methodDetailBox = document.getElementById('panel-metodo');
+
+  // Textos dinámicos según el método elegido (Podrías pasar datos de Django acá también)
+  const methodDetails = {
+    card: `
+      <div class="flex items-center justify-between text-on-surface font-label-md text-label-md">
+        <span>Tarjeta vinculada:</span>
+        <span class="font-bold">{{ socio.metodo_pago_principal|default:"Visa Débito **** 4821" }}</span>
+      </div>
+      <span>Se debitará en 1 pago único sin recargo financiero.</span>
+    `,
+    mp: `
+      <div class="flex items-center justify-between text-on-surface font-label-md text-label-md">
+        <span>Mercado Pago:</span>
+        <span class="font-bold text-tertiary">QR o saldo en cuenta</span>
+      </div>
+      <span>Al continuar serás redirigido para escanear el QR o abrir la app.</span>
+    `,
+    transfer: `
+      <div class="flex items-center justify-between text-on-surface font-label-md text-label-md">
+        <span>Datos Bancarios:</span>
+        <span class="font-bold">OESTE.CLUB.FIT</span>
+      </div>
+      <span>Se generará un ticket. Deberás enviar el comprobante por WhatsApp.</span>
+    `
+  };
+
+  paymentTabs.forEach(tab => {
+    tab.addEventListener('click', () => {
+      // Reset de todas las pestañas
+      paymentTabs.forEach(t => {
+        t.setAttribute('aria-selected', 'false');
+        t.className = "btn-payment-tab p-space-sm rounded-xl bg-surface-container text-on-surface hover:bg-surface-container-high flex flex-col items-center justify-center gap-1 transition-all";
+      });
+
+      // Activar la pestaña clickeada
+      tab.setAttribute('aria-selected', 'true');
+      tab.className = "btn-payment-tab active p-space-sm rounded-xl bg-primary-container text-on-primary-container flex flex-col items-center justify-center gap-1 transition-all shadow-sm";
+      
+      // Cambiar el contenido del panel inferior
+      const method = tab.getAttribute('data-method');
+      if (methodDetailBox && methodDetails[method]) {
+        // Animación suave de cambio de contenido
+        methodDetailBox.style.opacity = 0;
+        setTimeout(() => {
+          methodDetailBox.innerHTML = methodDetails[method];
+          methodDetailBox.style.opacity = 1;
+        }, 150);
+      }
+    });
+  });
+
+  // 3. Botón de Procesar Pago en el Lateral
+  const btnPagarLateral = document.getElementById('btn-procesar-pago-lateral');
+  if (btnPagarLateral) {
+    btnPagarLateral.addEventListener('click', () => {
+      const originalContent = btnPagarLateral.innerHTML;
+      btnPagarLateral.innerHTML = `<span class="material-symbols-outlined text-[20px] animate-spin">progress_activity</span> Iniciando pago...`;
+      btnPagarLateral.disabled = true;
+
+      // Simulamos la latencia de crear la preferencia de pago (Ej: MercadoPago SDK)
+      setTimeout(() => {
+        alert("Integración con API de pasarela de pago (MercadoPago/Stripe) a ejecutar aquí.");
+        btnPagarLateral.innerHTML = originalContent;
+        btnPagarLateral.disabled = false;
+      }, 1000);
+    });
+  }
+
+});
+</script>
+{% endblock %}

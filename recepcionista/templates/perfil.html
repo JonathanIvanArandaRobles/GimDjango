@@ -1,0 +1,840 @@
+{% extends "base_recepcion.html" %}
+{% load static %}
+
+{% block title %}Mi Perfil · Recepción Oeste Fitness{% endblock title %}
+
+{% block content %}
+<div class="flex flex-col w-full">
+  <div class="flex flex-col gap-space-lg w-full max-w-[1400px] mx-auto">
+
+    <!-- 1. ENCABEZADO SUPERIOR DE PERFIL DE RECEPCIÓN -->
+    <header class="flex flex-col md:flex-row md:items-end justify-between gap-space-md pb-space-sm">
+      <div class="flex flex-col gap-1">
+        <div class="flex items-center gap-space-sm text-secondary font-label-md">
+          <span class="material-symbols-outlined text-[18px]" aria-hidden="true">badge</span>
+          <span class="uppercase tracking-wider font-label-sm font-bold text-secondary">
+            Terminal Operativa · Sistema Integral
+          </span>
+        </div>
+        <h1 class="font-headline-xl text-headline-xl text-on-surface tracking-tight m-0">Mi Perfil de Recepción</h1>
+        <p class="font-body-md text-body-md text-on-surface-variant m-0">
+          Datos de usuario, credenciales de acceso y bitácora de actividad individual de turno.
+        </p>
+      </div>
+
+      <div class="flex items-center gap-space-sm self-end md:self-auto">
+        <span
+          role="status"
+          class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-surface-container-high text-on-surface font-label-md">
+          <span class="w-2 h-2 rounded-full bg-primary-container animate-pulse" aria-hidden="true"></span>
+          Terminal Activa #01
+        </span>
+        <div class="text-right hidden sm:block px-2">
+          <span class="block font-label-sm text-outline uppercase tracking-wider">ID Empleado</span>
+          <span class="font-headline-sm text-headline-sm text-on-surface font-mono">OF-REC-2024-08</span>
+        </div>
+        <button
+          id="hamburger-btn"
+          type="button"
+          class="flex items-center justify-center w-11 h-11 rounded-xl bg-surface-container-lowest hover:bg-surface-container text-on-surface hover:text-primary transition-colors shadow-sm active:scale-95 cursor-pointer shrink-0"
+          title="Abrir menú de navegación"
+          aria-label="Abrir menú lateral">
+          <span class="material-symbols-outlined text-[22px]">menu</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- 2. GRILLA PRINCIPAL DE PERFIL OPERATIVO (7 COLS IZQUIERDA | 5 COLS DERECHA) -->
+    <div class="grid grid-cols-1 xl:grid-cols-12 gap-space-lg items-start">
+
+      <!-- COLUMNA IZQUIERDA (7 Cols): Datos Personales & Seguridad/Credenciales -->
+      <div class="xl:col-span-7 flex flex-col gap-space-lg">
+
+        <!-- Tarjeta 1: Cabecera y Datos Personales (<section> + <article>) -->
+        <section
+          aria-labelledby="heading-datos-personales"
+          class="bg-surface-container-lowest rounded-xl shadow-sm p-space-lg flex flex-col gap-space-lg relative overflow-hidden">
+          <div class="absolute top-0 right-0 w-64 h-64 bg-gradient-to-bl from-primary/5 via-secondary/5 to-transparent rounded-bl-full pointer-events-none" aria-hidden="true"></div>
+
+          <header class="flex flex-col sm:flex-row sm:items-center justify-between gap-space-md relative z-10">
+            <div class="flex items-center gap-space-md">
+              <figure class="relative flex-shrink-0 m-0">
+                <img
+                  class="w-20 h-20 rounded-2xl object-cover shadow-sm bg-surface-container-low"
+                  alt="Foto de perfil de recepcionista {{ request.user.get_full_name|default:'María González' }}"
+                  src="https://lh3.googleusercontent.com/aida-public/AB6AXuDJXaCdMqsaskoMHSx8CzZK5ksjWJyHGJkG1was-eo-8KGmKNIAZ1vN-UjQ52KAr1gJJyDzpF3rPZQru2t7pEiqdqKsQ6Mn54WHzvL3oE403znji6b6aBckrz2Li0GUWHUlwnKwFmQcQvyZe3PoFuxsS8h0SX55kMKkMc1RqpaNlrWcy1j_4F2Hkqbs3GBQ_Kj_5knaoRABXEEV4lytp6IEJ_F9ynaUruUqAC6hdvCi2nkkDittdFXiOw" />
+                <span class="absolute -bottom-1 -right-1 w-5 h-5 bg-primary-container rounded-full flex items-center justify-center shadow-md" aria-hidden="true">
+                  <span class="material-symbols-outlined text-on-primary-container text-[14px] font-bold">check</span>
+                </span>
+              </figure>
+              <div class="flex flex-col">
+                <div class="flex items-center gap-space-xs flex-wrap">
+                  <h2 id="heading-datos-personales" class="font-headline-lg text-headline-lg text-on-surface font-bold m-0">
+                    {{ request.user.get_full_name|default:"María González" }}
+                  </h2>
+                  <span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-primary-container/20 text-on-primary-container font-label-sm font-bold tracking-wide">
+                    <span class="w-1.5 h-1.5 rounded-full bg-primary" aria-hidden="true"></span>
+                    Conectada · Turno Tarde Activo
+                  </span>
+                </div>
+                <p class="font-body-md text-body-md text-on-surface-variant font-medium m-0">
+                  Recepción y Atención al Socio
+                </p>
+                <span class="font-label-sm text-label-sm text-outline mt-0.5">
+                  Sede San Justo · Terminal Principal Mostrador
+                </span>
+              </div>
+            </div>
+
+            <button
+              class="self-start sm:self-auto inline-flex items-center gap-2 px-space-md py-2.5 rounded-lg bg-surface-container text-on-surface hover:bg-surface-container-high transition-colors font-label-lg text-label-lg shadow-sm cursor-pointer"
+              id="btn-toggle-edit"
+              type="button">
+              <span class="material-symbols-outlined text-[18px] text-secondary" aria-hidden="true">edit</span>
+              <span>Editar datos personales</span>
+            </button>
+          </header>
+
+          <!-- Formulario de Datos Personales -->
+          <form class="flex flex-col gap-space-md relative z-10" id="form-personal-data" onsubmit="guardarDatosPersonales(event)">
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-space-md">
+              <!-- Nombre Completo -->
+              <div class="flex flex-col gap-1.5">
+                <label for="input-nombre" class="font-label-md text-label-md text-on-surface-variant font-semibold">
+                  Nombre completo
+                </label>
+                <div class="relative flex items-center">
+                  <span class="material-symbols-outlined absolute left-3 text-outline text-[20px]" aria-hidden="true">person</span>
+                  <input
+                    id="input-nombre"
+                    class="w-full pl-10 pr-3 py-2.5 rounded-lg bg-surface-container-low text-on-surface font-body-md text-body-md cursor-not-allowed focus:outline-none"
+                    readonly
+                    type="text"
+                    value="{{ request.user.get_full_name|default:'María González' }}" />
+                </div>
+              </div>
+
+              <!-- Celular -->
+              <div class="flex flex-col gap-1.5">
+                <label for="input-celular" class="font-label-md text-label-md text-on-surface font-semibold flex items-center justify-between">
+                  <span>Celular</span>
+                  <span class="text-secondary font-label-sm font-bold uppercase tracking-wider">Editable</span>
+                </label>
+                <div class="relative flex items-center">
+                  <span class="material-symbols-outlined absolute left-3 text-secondary text-[20px]" aria-hidden="true">phone_iphone</span>
+                  <input
+                    class="w-full pl-10 pr-3 py-2.5 rounded-lg bg-surface-container text-on-surface font-body-md text-body-md focus:bg-surface-container-lowest focus:ring-2 focus:ring-secondary focus:outline-none transition-all"
+                    id="input-celular"
+                    required
+                    type="tel"
+                    value="+54 9 11 2345-6789" />
+                </div>
+              </div>
+
+              <!-- Email Institucional -->
+              <div class="flex flex-col gap-1.5 md:col-span-2">
+                <label for="input-email" class="font-label-md text-label-md text-on-surface font-semibold flex items-center justify-between">
+                  <span>Email institucional</span>
+                  <span class="text-secondary font-label-sm font-bold uppercase tracking-wider">Contacto Oficial</span>
+                </label>
+                <div class="relative flex items-center">
+                  <span class="material-symbols-outlined absolute left-3 text-secondary text-[20px]" aria-hidden="true">alternate_email</span>
+                  <input
+                    class="w-full pl-10 pr-3 py-2.5 rounded-lg bg-surface-container text-on-surface font-body-md text-body-md focus:bg-surface-container-lowest focus:ring-2 focus:ring-secondary focus:outline-none transition-all"
+                    id="input-email"
+                    required
+                    type="email"
+                    value="{{ request.user.email|default:'maria.gonzalez@oestefitness.com.ar' }}" />
+                </div>
+              </div>
+
+              <!-- Sede Habitual -->
+              <div class="flex flex-col gap-1.5">
+                <label for="input-sede" class="font-label-md text-label-md text-on-surface-variant font-semibold">
+                  Sede habitual
+                </label>
+                <div class="relative flex items-center">
+                  <span class="material-symbols-outlined absolute left-3 text-outline text-[20px]" aria-hidden="true">store</span>
+                  <input
+                    id="input-sede"
+                    class="w-full pl-10 pr-3 py-2.5 rounded-lg bg-surface-container-low text-on-surface font-body-md text-body-md cursor-not-allowed focus:outline-none"
+                    readonly
+                    type="text"
+                    value="San Justo (Av. de Mayo 840)" />
+                </div>
+              </div>
+
+              <!-- Fecha de Alta -->
+              <div class="flex flex-col gap-1.5">
+                <label for="input-fecha-alta" class="font-label-md text-label-md text-on-surface-variant font-semibold">
+                  Fecha de alta en el sistema
+                </label>
+                <div class="relative flex items-center">
+                  <span class="material-symbols-outlined absolute left-3 text-outline text-[20px]" aria-hidden="true">event_available</span>
+                  <input
+                    id="input-fecha-alta"
+                    class="w-full pl-10 pr-3 py-2.5 rounded-lg bg-surface-container-low text-on-surface font-body-md text-body-md font-mono cursor-not-allowed focus:outline-none"
+                    readonly
+                    type="text"
+                    value="12/03/2024" />
+                </div>
+              </div>
+            </div>
+
+            <!-- Botón secundario para guardar cambios -->
+            <footer class="pt-space-xs flex items-center justify-between flex-wrap gap-space-sm">
+              <output
+                id="save-feedback"
+                role="status"
+                aria-live="polite"
+                class="font-label-sm text-label-sm text-primary font-bold opacity-0 transition-opacity">
+                ✓ Cambios guardados correctamente
+              </output>
+              <button
+                class="inline-flex items-center gap-2 px-space-lg py-2.5 rounded-lg bg-primary-container text-on-primary-container hover:brightness-105 active:brightness-95 transition-all font-label-lg text-label-lg font-bold shadow-[0_2px_8px_rgba(16,185,129,0.25)] cursor-pointer"
+                id="btn-save-personal"
+                type="submit">
+                <span class="material-symbols-outlined text-[18px]" aria-hidden="true">save</span>
+                <span>Guardar cambios de celular o email</span>
+              </button>
+            </footer>
+          </form>
+        </section>
+
+        <!-- Tarjeta 2: Seguridad y Credenciales (<section>) -->
+        <section
+          aria-labelledby="heading-seguridad-credenciales"
+          class="bg-surface-container-lowest rounded-xl shadow-sm p-space-lg flex flex-col gap-space-lg">
+          <header class="flex items-center justify-between">
+            <div class="flex items-center gap-space-sm">
+              <div class="w-9 h-9 rounded-lg bg-secondary-fixed flex items-center justify-center text-on-secondary-fixed-variant" aria-hidden="true">
+                <span class="material-symbols-outlined text-[20px]">shield</span>
+              </div>
+              <div class="flex flex-col">
+                <h2 id="heading-seguridad-credenciales" class="font-headline-sm text-headline-sm text-on-surface m-0">
+                  Seguridad y Credenciales
+                </h2>
+                <span class="font-label-sm text-label-sm text-outline">
+                  Gestión de clave de acceso al software de mostrador
+                </span>
+              </div>
+            </div>
+            <span class="font-label-sm text-label-sm px-2.5 py-1 rounded-md bg-surface-container-low text-on-surface-variant font-mono">
+              2FA No Requerido (Intranet)
+            </span>
+          </header>
+
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-space-lg">
+            <!-- Formulario Cambiar Contraseña -->
+            <form id="form-password-change" onsubmit="actualizarPassword(event)" class="flex flex-col gap-space-md">
+              <div class="flex flex-col gap-1">
+                <h3 class="font-label-lg text-label-lg text-on-surface font-bold m-0">Actualizar Contraseña</h3>
+                <p class="font-body-sm text-body-sm text-on-surface-variant m-0">
+                  La clave debe contener un mínimo de 8 caracteres alfanuméricos.
+                </p>
+              </div>
+
+              <div class="flex flex-col gap-space-sm">
+                <div class="flex flex-col gap-1">
+                  <label for="pass-actual" class="font-label-sm text-label-sm text-on-surface-variant">Contraseña actual</label>
+                  <div class="relative flex items-center">
+                    <input
+                      id="pass-actual"
+                      required
+                      class="w-full pl-3 pr-9 py-2 rounded-lg bg-surface-container text-on-surface font-body-md text-body-md focus:bg-surface-container-lowest focus:ring-2 focus:ring-secondary focus:outline-none"
+                      placeholder="Contraseña actual"
+                      type="password"
+                      value="Oeste2025" />
+                    <button type="button" onclick="toggleVisibilidadPass('pass-actual', this)" class="absolute right-2.5 text-outline hover:text-on-surface cursor-pointer" aria-label="Mostrar u ocultar contraseña actual">
+                      <span class="material-symbols-outlined text-[18px]" aria-hidden="true">visibility</span>
+                    </button>
+                  </div>
+                </div>
+
+                <div class="flex flex-col gap-1">
+                  <label for="pass-nueva" class="font-label-sm text-label-sm text-on-surface-variant">Nueva contraseña</label>
+                  <div class="relative flex items-center">
+                    <input
+                      id="pass-nueva"
+                      required
+                      oninput="validarFortalezaPassword()"
+                      class="w-full pl-3 pr-9 py-2 rounded-lg bg-surface-container text-on-surface font-body-md text-body-md focus:bg-surface-container-lowest focus:ring-2 focus:ring-secondary focus:outline-none"
+                      placeholder="Ingresá la nueva clave"
+                      type="password" />
+                    <button type="button" onclick="toggleVisibilidadPass('pass-nueva', this)" class="absolute right-2.5 text-outline hover:text-on-surface cursor-pointer" aria-label="Mostrar u ocultar nueva contraseña">
+                      <span class="material-symbols-outlined text-[18px]" aria-hidden="true">visibility</span>
+                    </button>
+                  </div>
+                </div>
+
+                <div class="flex flex-col gap-1">
+                  <label for="pass-confirmar" class="font-label-sm text-label-sm text-on-surface-variant">Confirmar nueva contraseña</label>
+                  <div class="relative flex items-center">
+                    <input
+                      id="pass-confirmar"
+                      required
+                      oninput="validarFortalezaPassword()"
+                      class="w-full pl-3 pr-9 py-2 rounded-lg bg-surface-container text-on-surface font-body-md text-body-md focus:bg-surface-container-lowest focus:ring-2 focus:ring-secondary focus:outline-none"
+                      placeholder="Repetí la nueva clave"
+                      type="password" />
+                    <button type="button" onclick="toggleVisibilidadPass('pass-confirmar', this)" class="absolute right-2.5 text-outline hover:text-on-surface cursor-pointer" aria-label="Mostrar u ocultar confirmación de contraseña">
+                      <span class="material-symbols-outlined text-[18px]" aria-hidden="true">visibility</span>
+                    </button>
+                  </div>
+                </div>
+
+                <p id="pass-feedback-msg" class="hidden font-label-sm text-[11px] m-0"></p>
+
+                <button
+                  class="mt-space-xs inline-flex items-center justify-center gap-2 px-space-md py-2.5 rounded-lg bg-secondary text-on-secondary hover:bg-secondary/90 transition-colors font-label-md text-label-md font-semibold shadow-sm cursor-pointer"
+                  type="submit">
+                  <span class="material-symbols-outlined text-[18px]" aria-hidden="true">lock_reset</span>
+                  <span>Actualizar contraseña</span>
+                </button>
+              </div>
+            </form>
+
+            <!-- Bloque Sesión Activa y Cierre Seguro (<aside> + <dl>) -->
+            <aside aria-labelledby="heading-sesion-red" class="flex flex-col justify-between gap-space-md p-space-md bg-surface-container-low rounded-xl">
+              <div class="flex flex-col gap-space-md">
+                <header class="flex items-center gap-2 text-on-surface">
+                  <span class="material-symbols-outlined text-secondary text-[20px]" aria-hidden="true">dns</span>
+                  <h3 id="heading-sesion-red" class="font-label-lg text-label-lg font-bold m-0">Sesión Activa en Red</h3>
+                </header>
+
+                <dl class="flex flex-col gap-space-xs text-body-sm font-body-sm m-0">
+                  <div class="flex items-center justify-between py-1.5 border-b border-surface-container">
+                    <dt class="text-on-surface-variant">IP Local Terminal:</dt>
+                    <dd class="font-mono font-bold text-on-surface m-0">192.168.1.45</dd>
+                  </div>
+                  <div class="flex items-center justify-between py-1.5 border-b border-surface-container">
+                    <dt class="text-on-surface-variant">Red Conectada:</dt>
+                    <dd class="font-semibold text-on-surface m-0">OESTE-FIT-INTRA (LAN)</dd>
+                  </div>
+                  <div class="flex items-center justify-between py-1.5 border-b border-surface-container">
+                    <dt class="text-on-surface-variant">Inicio de sesión:</dt>
+                    <dd class="font-semibold text-primary m-0">
+                      <time datetime="14:00">Hoy 14:00 hs</time> (en curso)
+                    </dd>
+                  </div>
+                  <div class="flex items-center justify-between py-1.5">
+                    <dt class="text-on-surface-variant">Caja vinculada:</dt>
+                    <dd class="font-mono text-on-surface m-0">CAJA-SJ-01</dd>
+                  </div>
+                </dl>
+              </div>
+
+              <footer class="pt-space-md">
+                <button
+                  onclick="abrirModalLogout()"
+                  class="w-full inline-flex items-center justify-center gap-2 px-space-md py-2.5 rounded-lg bg-error-container text-on-error-container hover:bg-error hover:text-on-error transition-all font-label-md text-label-md font-bold shadow-sm group cursor-pointer"
+                  type="button">
+                  <span class="material-symbols-outlined text-[20px] transition-transform group-hover:-translate-x-0.5" aria-hidden="true">logout</span>
+                  <span>Cerrar Sesión Segura</span>
+                </button>
+                <p class="font-label-sm text-label-sm text-center text-outline mt-2 m-0">
+                  Finaliza la sesión actual y bloquea la terminal de San Justo.
+                </p>
+              </footer>
+            </aside>
+          </div>
+        </section>
+
+      </div>
+
+      <!-- COLUMNA DERECHA (5 Cols): Información Laboral Read-Only & KPIs -->
+      <aside aria-label="Información laboral y métricas de operadora" class="xl:col-span-5 flex flex-col gap-space-lg">
+
+        <!-- Tarjeta 3: Información Laboral y Permisos (<section> + <dl>) -->
+        <section
+          aria-labelledby="heading-info-laboral"
+          class="bg-surface-container-lowest rounded-xl shadow-sm p-space-lg flex flex-col gap-space-md">
+          <header class="flex items-center justify-between">
+            <div class="flex items-center gap-space-sm">
+              <div class="w-9 h-9 rounded-lg bg-surface-container-high flex items-center justify-center text-secondary" aria-hidden="true">
+                <span class="material-symbols-outlined text-[20px]">corporate_fare</span>
+              </div>
+              <h2 id="heading-info-laboral" class="font-headline-sm text-headline-sm text-on-surface m-0">
+                Información Laboral y Permisos
+              </h2>
+            </div>
+            <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded bg-surface-container text-on-surface-variant font-label-sm font-mono uppercase">
+              Read-Only
+            </span>
+          </header>
+
+          <!-- Alerta visual explicativa -->
+          <div class="flex items-start gap-space-sm p-space-md rounded-xl bg-surface-container text-on-surface-variant">
+            <span class="material-symbols-outlined text-secondary text-[20px] flex-shrink-0 mt-0.5" aria-hidden="true">info</span>
+            <p class="font-body-sm text-body-sm leading-relaxed m-0">
+              Los datos laborales, turnos y niveles de acceso son gestionados de forma centralizada por la Administración de <strong class="text-on-surface font-semibold">OESTE FITNESS</strong> y no pueden modificarse desde esta terminal.
+            </p>
+          </div>
+
+          <!-- Lista de definiciones con datos informativos (<dl>) -->
+          <dl class="grid grid-cols-1 sm:grid-cols-2 gap-space-sm pt-space-xs m-0">
+            <div class="p-3 rounded-lg bg-surface-container-low flex flex-col gap-0.5">
+              <dt class="font-label-sm text-label-sm text-outline uppercase tracking-wider">Rol en el sistema</dt>
+              <dd class="font-label-lg text-label-lg text-on-surface font-bold m-0">Recepción Mostrador</dd>
+            </div>
+            <div class="p-3 rounded-lg bg-surface-container-low flex flex-col gap-0.5">
+              <dt class="font-label-sm text-label-sm text-outline uppercase tracking-wider">Turno Asignado</dt>
+              <dd class="font-label-lg text-label-lg text-primary font-bold m-0">Turno Tarde</dd>
+            </div>
+            <div class="p-3 rounded-lg bg-surface-container-low flex flex-col gap-0.5">
+              <dt class="font-label-sm text-label-sm text-outline uppercase tracking-wider">Horario laboral</dt>
+              <dd class="font-label-lg text-label-lg text-on-surface font-bold font-mono m-0">
+                <time datetime="14:00">14:00</time> — <time datetime="22:00">22:00 hs</time>
+              </dd>
+            </div>
+            <div class="p-3 rounded-lg bg-surface-container-low flex flex-col gap-0.5">
+              <dt class="font-label-sm text-label-sm text-outline uppercase tracking-wider">Días laborales</dt>
+              <dd class="font-label-lg text-label-lg text-on-surface font-bold m-0">Lunes a Viernes</dd>
+            </div>
+            <div class="p-3 rounded-lg bg-surface-container-low flex flex-col gap-0.5">
+              <dt class="font-label-sm text-label-sm text-outline uppercase tracking-wider">Estado del puesto</dt>
+              <dd class="flex items-center gap-1.5 mt-0.5 m-0">
+                <span class="w-2 h-2 rounded-full bg-primary-container" aria-hidden="true"></span>
+                <span class="font-label-md text-label-md text-primary font-bold">Activo / Operando</span>
+              </dd>
+            </div>
+            <div class="p-3 rounded-lg bg-surface-container-low flex flex-col gap-0.5">
+              <dt class="font-label-sm text-label-sm text-outline uppercase tracking-wider">Terminal Asignada</dt>
+              <dd class="font-label-lg text-label-lg text-on-surface font-bold m-0">Mostrador Central - PC 01</dd>
+            </div>
+            <div class="p-3 rounded-lg bg-surface-container-low sm:col-span-2 flex flex-col gap-1">
+              <dt class="font-label-sm text-label-sm text-outline uppercase tracking-wider">
+                Molinetes autorizados para monitoreo
+              </dt>
+              <dd class="flex items-center gap-space-sm flex-wrap mt-0.5 m-0">
+                <span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-md bg-surface-container text-on-surface font-label-md text-label-md font-semibold">
+                  <span class="material-symbols-outlined text-[16px] text-secondary" aria-hidden="true">door_sliding</span>
+                  Molinete 1 (San Justo - Entrada)
+                </span>
+                <span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-md bg-surface-container text-on-surface font-label-md text-label-md font-semibold">
+                  <span class="material-symbols-outlined text-[16px] text-secondary" aria-hidden="true">door_sliding</span>
+                  Molinete 2 (San Justo - Salida)
+                </span>
+              </dd>
+            </div>
+          </dl>
+        </section>
+
+        <!-- Tarjetas KPI de Rendimiento en el Turno (<ul> + <article>) -->
+        <ul class="grid grid-cols-2 gap-space-md list-none p-0 m-0">
+          <li>
+            <article class="bg-surface-container-lowest p-space-md rounded-xl shadow-sm flex flex-col justify-between h-full">
+              <header class="flex items-center justify-between text-outline">
+                <h3 class="font-label-sm text-label-sm uppercase font-bold tracking-wider m-0">Operaciones Hoy</h3>
+                <span class="material-symbols-outlined text-[20px] text-secondary" aria-hidden="true">receipt_long</span>
+              </header>
+              <div class="mt-2">
+                <span class="font-headline-xl text-headline-xl text-on-surface font-bold font-mono">27</span>
+                <span class="block font-label-sm text-label-sm text-primary font-semibold mt-0.5">100% registros propios</span>
+              </div>
+            </article>
+          </li>
+          <li>
+            <article class="bg-surface-container-lowest p-space-md rounded-xl shadow-sm flex flex-col justify-between h-full">
+              <header class="flex items-center justify-between text-outline">
+                <h3 class="font-label-sm text-label-sm uppercase font-bold tracking-wider m-0">Monto Procesado</h3>
+                <span class="material-symbols-outlined text-[20px] text-primary" aria-hidden="true">point_of_sale</span>
+              </header>
+              <div class="mt-2">
+                <span class="font-headline-xl text-headline-xl text-on-surface font-bold font-mono">$193.5K</span>
+                <span class="block font-label-sm text-label-sm text-secondary font-semibold mt-0.5">Turno Tarde en curso</span>
+              </div>
+            </article>
+          </li>
+        </ul>
+
+      </aside>
+    </div>
+
+    <!-- 3. SECCIÓN INFERIOR ANCHA: MI ACTIVIDAD DEL TURNO (BITÁCORA INDIVIDUAL) -->
+    <section
+      aria-labelledby="heading-actividad-individual"
+      class="bg-surface-container-lowest rounded-xl shadow-sm p-space-lg flex flex-col gap-space-md mt-space-xs">
+      <header class="flex flex-col sm:flex-row sm:items-center justify-between gap-space-sm pb-space-sm border-b border-surface-container-low">
+        <div class="flex items-center gap-space-sm">
+          <div class="w-10 h-10 rounded-xl bg-primary-container/20 flex items-center justify-center text-primary" aria-hidden="true">
+            <span class="material-symbols-outlined text-[22px]">history</span>
+          </div>
+          <div class="flex flex-col">
+            <div class="flex items-center gap-space-xs">
+              <h2 id="heading-actividad-individual" class="font-headline-lg text-headline-lg text-on-surface font-bold m-0">
+                Mi Actividad del Turno
+              </h2>
+              <span class="px-2 py-0.5 rounded-full bg-secondary-fixed text-on-secondary-fixed font-label-sm font-bold">
+                Bitácora Individual
+              </span>
+            </div>
+            <p class="font-body-sm text-body-sm text-on-surface-variant m-0">
+              Acciones registradas exclusivamente por {{ request.user.get_full_name|default:"María González" }} durante el turno actual (<time datetime="14:00">14:00</time> - <time datetime="22:00">22:00 hs</time>).
+            </p>
+          </div>
+        </div>
+
+        <div class="flex items-center gap-2">
+          <span id="activity-total-counter" class="font-label-md text-label-md font-mono text-outline">Total: 7 registros</span>
+          <button
+            id="btn-toggle-activity-filter"
+            onclick="toggleBarraFiltroActividad()"
+            aria-expanded="false"
+            aria-controls="activity-filter-bar"
+            class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-surface-container hover:bg-surface-container-high text-on-surface font-label-md text-label-md transition-colors cursor-pointer"
+            type="button">
+            <span class="material-symbols-outlined text-[16px]" aria-hidden="true">filter_list</span>
+            <span>Filtrar</span>
+          </button>
+        </div>
+      </header>
+
+      <!-- Barra desplegable de filtros de bitácora (<nav>) -->
+      <nav
+        id="activity-filter-bar"
+        aria-label="Filtrar bitácora individual por categoría"
+        class="hidden items-center gap-1.5 bg-surface-container-low p-2 rounded-xl overflow-x-auto">
+        <button
+          type="button"
+          onclick="filtrarBitacoraPerfil('all', this)"
+          class="act-filter-pill px-3 py-1.5 rounded-lg font-label-sm bg-surface-container-lowest text-on-surface shadow-sm cursor-pointer">
+          Todas (7)
+        </button>
+        <button
+          type="button"
+          onclick="filtrarBitacoraPerfil('cobros', this)"
+          class="act-filter-pill px-3 py-1.5 rounded-lg font-label-sm text-on-surface-variant hover:text-on-surface cursor-pointer">
+          Cobros y Caja (3)
+        </button>
+        <button
+          type="button"
+          onclick="filtrarBitacoraPerfil('kiosco', this)"
+          class="act-filter-pill px-3 py-1.5 rounded-lg font-label-sm text-on-surface-variant hover:text-on-surface cursor-pointer">
+          Kiosco (1)
+        </button>
+        <button
+          type="button"
+          onclick="filtrarBitacoraPerfil('socios', this)"
+          class="act-filter-pill px-3 py-1.5 rounded-lg font-label-sm text-on-surface-variant hover:text-on-surface cursor-pointer">
+          Socios y Clases (3)
+        </button>
+      </nav>
+
+      <!-- Lista Cronológica de Actividad (<ol>) -->
+      <ol id="activity-timeline-list" class="flex flex-col divide-y divide-surface-container-low list-none p-0 m-0">
+        <!-- Item 1: Venta Kiosco -->
+        <li
+          data-category="kiosco"
+          onclick="verDetalleActividad('16:35', 'Venta de kiosco', 'Ticket #1827', '2 Bebidas deportivas + 1 Barra proteica', '$8.500')"
+          class="activity-row py-3.5 flex flex-col md:flex-row md:items-center justify-between gap-space-sm hover:bg-surface-container-low/40 px-2 rounded-lg transition-colors cursor-pointer">
+          <div class="flex items-center gap-space-md min-w-0">
+            <time datetime="16:35" class="font-label-md text-label-md font-mono font-bold text-on-surface-variant w-14 flex-shrink-0">16:35</time>
+            <div class="w-9 h-9 rounded-lg bg-surface-container-high flex items-center justify-center text-secondary flex-shrink-0" aria-hidden="true">
+              <span class="material-symbols-outlined text-[20px]">storefront</span>
+            </div>
+            <div class="flex flex-col min-w-0">
+              <div class="flex items-center gap-2">
+                <h3 class="font-headline-sm text-headline-sm text-on-surface font-semibold m-0">Venta de kiosco</h3>
+                <span class="font-label-sm text-label-sm px-2 py-0.5 rounded bg-surface-container text-on-surface-variant font-mono">Ticket #1827</span>
+              </div>
+              <p class="font-body-md text-body-md text-on-surface-variant truncate m-0">2 Bebidas deportivas + 1 Barra proteica</p>
+            </div>
+          </div>
+          <div class="flex items-center justify-between md:justify-end gap-space-md pl-14 md:pl-0">
+            <span class="font-headline-sm text-headline-sm text-on-surface font-mono font-bold">$8.500</span>
+            <span class="material-symbols-outlined text-outline text-[20px]" aria-hidden="true">chevron_right</span>
+          </div>
+        </li>
+
+        <!-- Item 2: QR Pago -->
+        <li
+          data-category="cobros"
+          onclick="verDetalleActividad('16:12', 'Generación de QR de pago', 'Socio: Juan Pérez', 'Membresía Pase Libre Mensual (Webhook Mercado Pago)', '$45.000')"
+          class="activity-row py-3.5 flex flex-col md:flex-row md:items-center justify-between gap-space-sm hover:bg-surface-container-low/40 px-2 rounded-lg transition-colors cursor-pointer">
+          <div class="flex items-center gap-space-md min-w-0">
+            <time datetime="16:12" class="font-label-md text-label-md font-mono font-bold text-on-surface-variant w-14 flex-shrink-0">16:12</time>
+            <div class="w-9 h-9 rounded-lg bg-secondary-fixed flex items-center justify-center text-on-secondary-fixed-variant flex-shrink-0" aria-hidden="true">
+              <span class="material-symbols-outlined text-[20px]">qr_code_2</span>
+            </div>
+            <div class="flex flex-col min-w-0">
+              <div class="flex items-center gap-2">
+                <h3 class="font-headline-sm text-headline-sm text-on-surface font-semibold m-0">Generación de QR de pago</h3>
+                <span class="font-label-sm text-label-sm px-2 py-0.5 rounded bg-surface-container text-on-surface-variant font-semibold">Juan Pérez</span>
+              </div>
+              <p class="font-body-md text-body-md text-on-surface-variant truncate m-0">Membresía Pase Libre Mensual</p>
+            </div>
+          </div>
+          <div class="flex items-center justify-between md:justify-end gap-space-md pl-14 md:pl-0">
+            <span class="font-headline-sm text-headline-sm text-on-surface font-mono font-bold">$45.000</span>
+            <span class="material-symbols-outlined text-outline text-[20px]" aria-hidden="true">chevron_right</span>
+          </div>
+        </li>
+
+        <!-- Item 3: Cobro Presencial Posnet -->
+        <li
+          data-category="cobros"
+          onclick="verDetalleActividad('15:48', 'Registro de cobro presencial', 'Socia: Carla Gómez', 'Pase Libre Trimestral · Posnet Débito', '$110.000')"
+          class="activity-row py-3.5 flex flex-col md:flex-row md:items-center justify-between gap-space-sm hover:bg-surface-container-low/40 px-2 rounded-lg transition-colors cursor-pointer">
+          <div class="flex items-center gap-space-md min-w-0">
+            <time datetime="15:48" class="font-label-md text-label-md font-mono font-bold text-on-surface-variant w-14 flex-shrink-0">15:48</time>
+            <div class="w-9 h-9 rounded-lg bg-primary-container/20 flex items-center justify-center text-primary flex-shrink-0" aria-hidden="true">
+              <span class="material-symbols-outlined text-[20px]">credit_card</span>
+            </div>
+            <div class="flex flex-col min-w-0">
+              <div class="flex items-center gap-2">
+                <h3 class="font-headline-sm text-headline-sm text-on-surface font-semibold m-0">Registro de cobro presencial</h3>
+                <span class="font-label-sm text-label-sm px-2 py-0.5 rounded bg-surface-container text-on-surface-variant font-semibold">Carla Gómez</span>
+              </div>
+              <p class="font-body-md text-body-md text-on-surface-variant truncate m-0">Pase Libre Trimestral · Posnet Débito</p>
+            </div>
+          </div>
+          <div class="flex items-center justify-between md:justify-end gap-space-md pl-14 md:pl-0">
+            <span class="font-headline-sm text-headline-sm text-primary font-mono font-bold">$110.000</span>
+            <span class="material-symbols-outlined text-outline text-[20px]" aria-hidden="true">chevron_right</span>
+          </div>
+        </li>
+
+        <!-- Item 4: Reserva Clase -->
+        <li
+          data-category="socios"
+          onclick="verDetalleActividad('15:32', 'Reserva de clase', 'Socia: Lucía Fernández', 'Spinning 18:00 hs · Cupo asignado #18', 'Confirmada')"
+          class="activity-row py-3.5 flex flex-col md:flex-row md:items-center justify-between gap-space-sm hover:bg-surface-container-low/40 px-2 rounded-lg transition-colors cursor-pointer">
+          <div class="flex items-center gap-space-md min-w-0">
+            <time datetime="15:32" class="font-label-md text-label-md font-mono font-bold text-on-surface-variant w-14 flex-shrink-0">15:32</time>
+            <div class="w-9 h-9 rounded-lg bg-surface-container-high flex items-center justify-center text-secondary flex-shrink-0" aria-hidden="true">
+              <span class="material-symbols-outlined text-[20px]">calendar_month</span>
+            </div>
+            <div class="flex flex-col min-w-0">
+              <div class="flex items-center gap-2">
+                <h3 class="font-headline-sm text-headline-sm text-on-surface font-semibold m-0">Reserva de clase</h3>
+                <span class="font-label-sm text-label-sm px-2 py-0.5 rounded bg-surface-container text-on-surface-variant font-semibold">Lucía Fernández</span>
+              </div>
+              <p class="font-body-md text-body-md text-on-surface-variant truncate m-0">Spinning 18:00 hs · Cupo asignado #18</p>
+            </div>
+          </div>
+          <div class="flex items-center justify-between md:justify-end gap-space-md pl-14 md:pl-0">
+            <span class="font-label-md text-label-md text-outline font-semibold">Confirmada</span>
+            <span class="material-symbols-outlined text-outline text-[20px]" aria-hidden="true">chevron_right</span>
+          </div>
+        </li>
+
+        <!-- Item 5: Asignación Plan -->
+        <li
+          data-category="socios"
+          onclick="verDetalleActividad('14:56', 'Asignación de plan a socio', 'Socio: Roberto Díaz', 'Plan Pase Libre · Apto médico verificado físicamente', 'Apto OK')"
+          class="activity-row py-3.5 flex flex-col md:flex-row md:items-center justify-between gap-space-sm hover:bg-surface-container-low/40 px-2 rounded-lg transition-colors cursor-pointer">
+          <div class="flex items-center gap-space-md min-w-0">
+            <time datetime="14:56" class="font-label-md text-label-md font-mono font-bold text-on-surface-variant w-14 flex-shrink-0">14:56</time>
+            <div class="w-9 h-9 rounded-lg bg-surface-container-high flex items-center justify-center text-on-surface-variant flex-shrink-0" aria-hidden="true">
+              <span class="material-symbols-outlined text-[20px]">badge</span>
+            </div>
+            <div class="flex flex-col min-w-0">
+              <div class="flex items-center gap-2">
+                <h3 class="font-headline-sm text-headline-sm text-on-surface font-semibold m-0">Asignación de plan a socio</h3>
+                <span class="font-label-sm text-label-sm px-2 py-0.5 rounded bg-surface-container text-on-surface-variant font-semibold">Roberto Díaz</span>
+              </div>
+              <p class="font-body-md text-body-md text-on-surface-variant truncate m-0">Plan Pase Libre · Apto médico verificado físicamente</p>
+            </div>
+          </div>
+          <div class="flex items-center justify-between md:justify-end gap-space-md pl-14 md:pl-0">
+            <span class="font-label-sm text-label-sm px-2.5 py-1 rounded bg-primary-container/20 text-on-primary-container font-semibold">Apto OK</span>
+            <span class="material-symbols-outlined text-outline text-[20px]" aria-hidden="true">chevron_right</span>
+          </div>
+        </li>
+
+        <!-- Item 6: Alta de nuevo cliente -->
+        <li
+          data-category="socios"
+          onclick="verDetalleActividad('14:35', 'Alta de nuevo cliente', 'Socio: Damián Benítez', 'DNI 38.124.908 · Huella digital y rostro enrolados para molinete', 'ID #3928')"
+          class="activity-row py-3.5 flex flex-col md:flex-row md:items-center justify-between gap-space-sm hover:bg-surface-container-low/40 px-2 rounded-lg transition-colors cursor-pointer">
+          <div class="flex items-center gap-space-md min-w-0">
+            <time datetime="14:35" class="font-label-md text-label-md font-mono font-bold text-on-surface-variant w-14 flex-shrink-0">14:35</time>
+            <div class="w-9 h-9 rounded-lg bg-secondary-fixed flex items-center justify-center text-on-secondary-fixed-variant flex-shrink-0" aria-hidden="true">
+              <span class="material-symbols-outlined text-[20px]">person_add</span>
+            </div>
+            <div class="flex flex-col min-w-0">
+              <div class="flex items-center gap-2">
+                <h3 class="font-headline-sm text-headline-sm text-on-surface font-semibold m-0">Alta de nuevo cliente</h3>
+                <span class="font-label-sm text-label-sm px-2 py-0.5 rounded bg-surface-container text-on-surface font-semibold">Damián Benítez</span>
+              </div>
+              <p class="font-body-md text-body-md text-on-surface-variant truncate m-0">DNI 38.124.908 · Huella digital y rostro enrolados para molinete</p>
+            </div>
+          </div>
+          <div class="flex items-center justify-between md:justify-end gap-space-md pl-14 md:pl-0">
+            <span class="font-label-sm text-label-sm px-2.5 py-1 rounded bg-surface-container-high text-secondary font-semibold font-mono">ID #3928</span>
+            <span class="material-symbols-outlined text-outline text-[20px]" aria-hidden="true">chevron_right</span>
+          </div>
+        </li>
+
+        <!-- Item 7: Apertura de Caja -->
+        <li
+          data-category="cobros"
+          onclick="verDetalleActividad('14:00', 'Apertura de turno en caja', 'Caja #1 San Justo', 'Fondo de cambio inicial en efectivo verificado', '$30.000')"
+          class="activity-row py-3.5 flex flex-col md:flex-row md:items-center justify-between gap-space-sm hover:bg-surface-container-low/40 px-2 rounded-lg transition-colors cursor-pointer">
+          <div class="flex items-center gap-space-md min-w-0">
+            <time datetime="14:00" class="font-label-md text-label-md font-mono font-bold text-on-surface-variant w-14 flex-shrink-0">14:00</time>
+            <div class="w-9 h-9 rounded-lg bg-primary-container text-on-primary-container flex items-center justify-center flex-shrink-0 shadow-sm" aria-hidden="true">
+              <span class="material-symbols-outlined text-[20px]">point_of_sale</span>
+            </div>
+            <div class="flex flex-col min-w-0">
+              <div class="flex items-center gap-2">
+                <h3 class="font-headline-sm text-headline-sm text-on-surface font-semibold m-0">Apertura de turno en caja</h3>
+                <span class="font-label-sm text-label-sm px-2 py-0.5 rounded bg-primary-container/20 text-on-primary-container font-mono font-bold">Caja #1 San Justo</span>
+              </div>
+              <p class="font-body-md text-body-md text-on-surface-variant truncate m-0">Fondo de cambio inicial en efectivo verificado</p>
+            </div>
+          </div>
+          <div class="flex items-center justify-between md:justify-end gap-space-md pl-14 md:pl-0">
+            <span class="font-headline-sm text-headline-sm text-primary font-mono font-bold">$30.000</span>
+            <span class="material-symbols-outlined text-outline text-[20px]" aria-hidden="true">chevron_right</span>
+          </div>
+        </li>
+      </ol>
+
+      <!-- Footer Button -->
+      <footer class="pt-space-sm flex items-center justify-center">
+        <button
+          onclick="filtrarBitacoraPerfil('all')"
+          class="inline-flex items-center gap-2 px-space-xl py-3 rounded-lg bg-surface-container hover:bg-surface-container-high text-on-surface font-label-lg text-label-lg font-semibold transition-all cursor-pointer"
+          type="button">
+          <span class="material-symbols-outlined text-[20px]" aria-hidden="true">view_timeline</span>
+          <span>Ver toda mi actividad histórica</span>
+        </button>
+      </footer>
+    </section>
+
+  </div>
+</div>
+{% endblock content %}
+
+{% block modals %}
+<!-- =========================================================================
+     MODAL 1 (NUEVO): CONFIRMACIÓN DE CIERRE DE SESIÓN SEGURA
+     ========================================================================= -->
+<div
+  id="modal-logout"
+  role="dialog"
+  aria-modal="true"
+  aria-labelledby="modal-logout-title"
+  class="hidden fixed inset-0 z-50 bg-inverse-surface/60 backdrop-blur-sm flex items-center justify-center p-4">
+  <article class="bg-surface-container-lowest rounded-2xl max-w-md w-full p-space-lg shadow-2xl flex flex-col gap-space-md animate-scaleIn">
+    <header class="flex items-center justify-between pb-2 border-b border-surface-container">
+      <div class="flex items-center gap-2 text-error">
+        <span class="material-symbols-outlined text-[24px]" aria-hidden="true">logout</span>
+        <h2 id="modal-logout-title" class="font-headline-sm text-headline-sm text-on-surface m-0">Cerrar Sesión en Terminal #01</h2>
+      </div>
+      <button class="text-outline hover:text-on-surface cursor-pointer" onclick="cerrarModalLogout()" aria-label="Cancelar cierre de sesión" type="button">
+        <span class="material-symbols-outlined text-[20px]" aria-hidden="true">close</span>
+      </button>
+    </header>
+
+    <div class="flex flex-col gap-2">
+      <p class="font-body-md text-on-surface m-0">
+        Estás por finalizar tu sesión operativa como <strong>{{ request.user.get_full_name|default:"María González" }}</strong> en la Sede San Justo.
+      </p>
+      <div class="p-3 rounded-xl bg-surface-container-low text-body-sm text-on-surface-variant flex items-start gap-2 mt-1">
+        <span class="material-symbols-outlined text-secondary text-[18px] mt-0.5" aria-hidden="true">point_of_sale</span>
+        <span>
+          Recordá que si finalizás el turno de las 22:00 hs, debés realizar previamente el arqueo de cierre en el módulo <strong>Caja</strong>.
+        </span>
+      </div>
+    </div>
+
+    <footer class="flex items-center justify-end gap-2 pt-2 border-t border-surface-container-low">
+      <button
+        type="button"
+        onclick="cerrarModalLogout()"
+        class="px-4 py-2 rounded-xl bg-surface-container text-on-surface font-label-md hover:bg-surface-container-high transition-colors cursor-pointer">
+        Seguir operando
+      </button>
+      <a
+        href="{% url 'recepcionista:caja' %}"
+        class="px-4 py-2 rounded-xl bg-secondary text-on-secondary font-label-md font-semibold hover:opacity-90 transition-opacity">
+        Ir a Caja
+      </a>
+      <button
+        type="button"
+        onclick="confirmarLogout()"
+        class="px-4 py-2 rounded-xl bg-error text-on-error font-label-md font-bold shadow-md hover:opacity-95 transition-opacity cursor-pointer">
+        Bloquear y Salir
+      </button>
+    </footer>
+  </article>
+</div>
+
+<!-- =========================================================================
+     MODAL 2 (NUEVO): DETALLE DE REGISTRO DE BITÁCORA INDIVIDUAL
+     ========================================================================= -->
+<div
+  id="modal-detalle-actividad"
+  role="dialog"
+  aria-modal="true"
+  aria-labelledby="modal-actividad-title"
+  class="hidden fixed inset-0 z-50 bg-inverse-surface/60 backdrop-blur-sm flex items-center justify-center p-4">
+  <article class="bg-surface-container-lowest rounded-2xl max-w-md w-full p-space-lg shadow-2xl flex flex-col gap-space-md animate-scaleIn">
+    <header class="flex items-center justify-between pb-2 border-b border-surface-container">
+      <div class="flex items-center gap-2 text-primary">
+        <span class="material-symbols-outlined text-[24px]" aria-hidden="true">fact_check</span>
+        <h2 id="modal-actividad-title" class="font-headline-sm text-headline-sm text-on-surface m-0">Auditoría de Operación</h2>
+      </div>
+      <button class="text-outline hover:text-on-surface cursor-pointer" onclick="cerrarModalDetalleActividad()" aria-label="Cerrar detalle" type="button">
+        <span class="material-symbols-outlined text-[20px]" aria-hidden="true">close</span>
+      </button>
+    </header>
+
+    <dl class="bg-surface-container-low p-3.5 rounded-xl space-y-2 font-body-sm m-0">
+      <div class="flex justify-between">
+        <dt class="text-outline">Hora registrada:</dt>
+        <dd id="act-modal-hora" class="font-mono font-bold text-on-surface m-0">16:35 hs</dd>
+      </div>
+      <div class="flex justify-between">
+        <dt class="text-outline">Tipo de acción:</dt>
+        <dd id="act-modal-accion" class="font-bold text-on-surface m-0">Venta de kiosco</dd>
+      </div>
+      <div class="flex justify-between">
+        <dt class="text-outline">Referencia / Socio:</dt>
+        <dd id="act-modal-ref" class="font-semibold text-secondary m-0">Ticket #1827</dd>
+      </div>
+      <div class="flex justify-between">
+        <dt class="text-outline">Valor / Estado:</dt>
+        <dd id="act-modal-valor" class="font-bold text-primary m-0">$8.500</dd>
+      </div>
+      <div class="pt-2 border-t border-surface-container">
+        <dt class="text-outline mb-0.5">Detalle grabado en sistema:</dt>
+        <dd id="act-modal-detalle" class="text-on-surface font-medium m-0">2 Bebidas deportivas + 1 Barra proteica</dd>
+      </div>
+    </dl>
+
+    <footer class="flex items-center justify-end pt-1">
+      <button
+        type="button"
+        onclick="cerrarModalDetalleActividad()"
+        class="px-5 py-2 rounded-xl bg-primary text-on-primary font-label-md font-bold shadow cursor-pointer">
+        Entendido
+      </button>
+    </footer>
+  </article>
+</div>
+
+<!-- =========================================================================
+     TOAST OPERATIVO DE PERFIL
+     ========================================================================= -->
+<div
+  id="toast-perfil"
+  role="status"
+  aria-live="polite"
+  class="fixed bottom-6 right-6 z-50 transform translate-y-24 opacity-0 pointer-events-none transition-all duration-300 flex items-center gap-space-md px-space-lg py-space-md bg-inverse-surface text-inverse-on-surface rounded-xl shadow-xl">
+  <div class="w-8 h-8 rounded-full bg-primary-container flex items-center justify-center text-on-primary-container" aria-hidden="true">
+    <span class="material-symbols-outlined text-[20px]">verified_user</span>
+  </div>
+  <div class="flex flex-col">
+    <span id="toast-perfil-title" class="font-headline-sm text-body-md font-semibold">Perfil actualizado</span>
+    <span id="toast-perfil-msg" class="font-body-sm text-inverse-on-surface/80">Tus cambios se guardaron en el sistema.</span>
+  </div>
+</div>
+{% endblock modals %}
+
+{% block extra_js %}
+  <script src="{% static 'js/perfil.js' %}"></script>
+{% endblock extra_js %}

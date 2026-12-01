@@ -1,0 +1,704 @@
+{% extends 'base_socio.html' %}
+{% load static %}
+
+{% block title %}Inicio — Panel del Socio | Oeste Fitness Club{% endblock %}
+
+{% block content %}
+<div class="flex flex-col w-full" id="dashboard-inicio" data-csrf="{{ csrf_token }}">
+
+  <!-- ENCABEZADO DE PÁGINA Y ESTADO DEL SOCIO -->
+  <header class="flex flex-col md:flex-row md:items-end justify-between gap-space-sm mb-space-xl">
+    <div class="flex flex-col">
+      <div class="flex items-center gap-space-xs">
+        <h1 class="font-display-lg text-display-lg text-on-surface font-extrabold tracking-tight">
+          ¡Hola, {{ request.user.first_name|default:"Juan" }}! 👋
+        </h1>
+      </div>
+      <p class="font-body-lg text-body-lg text-secondary">
+        Qué bueno verte. Esto es lo que está pasando con tu cuenta hoy.
+      </p>
+    </div>
+
+    <!-- Mini Estado de Conexión y Socio ID -->
+    <aside aria-label="Identificación de socio" class="flex items-center gap-space-sm bg-surface-container-lowest px-space-md py-space-xs rounded-xl shadow-sm">
+      <span class="w-2.5 h-2.5 rounded-full bg-primary-container animate-pulse" aria-hidden="true"></span>
+      <dl class="flex flex-col m-0">
+        <dt class="font-label-sm text-label-sm text-secondary uppercase tracking-wider">Socio Nº</dt>
+        <dd class="font-label-md text-label-md font-bold text-on-surface m-0">{{ socio.numero_socio|default:"#OF-84920" }}</dd>
+      </dl>
+      <span class="font-label-sm text-label-sm bg-surface-container px-space-xs py-space-2xs rounded-md text-primary font-bold ml-space-xs uppercase">
+        {{ socio.plan_tipo|default:"PLAN PLUS" }}
+      </span>
+    </aside>
+  </header>
+
+  <!-- MÉTRICAS RÁPIDAS / RESUMEN DE ACTIVIDAD DEL MES -->
+  <section aria-label="Resumen de actividad del mes" class="grid grid-cols-2 lg:grid-cols-4 gap-space-md mb-space-xl">
+    <!-- Métrica 1: Accesos mes -->
+    <article class="bg-surface-container-lowest p-space-md rounded-xl shadow-sm flex items-center justify-between">
+      <div class="flex flex-col">
+        <h2 class="font-label-sm text-label-sm text-secondary uppercase font-bold tracking-wider">Accesos mes</h2>
+        <p class="font-headline-lg text-headline-lg font-extrabold text-on-surface mt-space-2xs">{{ metricas.accesos_mes|default:"14" }}</p>
+        <p class="font-body-sm text-body-sm text-primary flex items-center gap-1 font-semibold">
+          <span class="material-symbols-outlined text-[16px]" aria-hidden="true">arrow_upward</span>
+          <span>{{ metricas.accesos_variacion|default:"+3 vs. mes anterior" }}</span>
+        </p>
+      </div>
+      <div class="w-12 h-12 rounded-xl bg-surface-container-low flex items-center justify-center text-primary" aria-hidden="true">
+        <span class="material-symbols-outlined text-[26px]">sensor_door</span>
+      </div>
+    </article>
+
+    <!-- Métrica 2: Clases reservadas -->
+    <article class="bg-surface-container-lowest p-space-md rounded-xl shadow-sm flex items-center justify-between">
+      <div class="flex flex-col">
+        <h2 class="font-label-sm text-label-sm text-secondary uppercase font-bold tracking-wider">Clases reservadas</h2>
+        <p class="font-headline-lg text-headline-lg font-extrabold text-on-surface mt-space-2xs">{{ metricas.clases_reservadas|default:"8" }}</p>
+        <p class="font-body-sm text-body-sm text-secondary">Cupos confirmados</p>
+      </div>
+      <div class="w-12 h-12 rounded-xl bg-secondary-container/60 flex items-center justify-center text-tertiary" aria-hidden="true">
+        <span class="material-symbols-outlined text-[26px]">calendar_month</span>
+      </div>
+    </article>
+
+    <!-- Métrica 3: Clases asistidas -->
+    <article class="bg-surface-container-lowest p-space-md rounded-xl shadow-sm flex items-center justify-between">
+      <div class="flex flex-col">
+        <h2 class="font-label-sm text-label-sm text-secondary uppercase font-bold tracking-wider">Clases asistidas</h2>
+        <p class="font-headline-lg text-headline-lg font-extrabold text-primary font-bold mt-space-2xs">{{ metricas.clases_asistidas|default:"7" }}</p>
+        <p class="font-body-sm text-body-sm text-on-surface-variant font-medium">{{ metricas.porcentaje_asistencia|default:"87.5% asistencia" }}</p>
+      </div>
+      <div class="w-12 h-12 rounded-xl bg-surface-container-high flex items-center justify-center text-primary-container" aria-hidden="true">
+        <span class="material-symbols-outlined text-[26px]">check_circle</span>
+      </div>
+    </article>
+
+    <!-- Métrica 4: Rutinas hechas -->
+    <article class="bg-surface-container-lowest p-space-md rounded-xl shadow-sm flex items-center justify-between">
+      <div class="flex flex-col">
+        <h2 class="font-label-sm text-label-sm text-secondary uppercase font-bold tracking-wider">Rutinas hechas</h2>
+        <p class="font-headline-lg text-headline-lg font-extrabold text-on-surface mt-space-2xs">{{ metricas.rutinas_hechas|default:"6" }}</p>
+        <p class="font-body-sm text-body-sm text-secondary">{{ rutina.nombre_corto|default:"Rutina A activa" }}</p>
+      </div>
+      <div class="w-12 h-12 rounded-xl bg-surface-container-low flex items-center justify-center text-tertiary-container" aria-hidden="true">
+        <span class="material-symbols-outlined text-[26px]">fitness_center</span>
+      </div>
+    </article>
+  </section>
+
+  <!-- LAYOUT PRINCIPAL DE 2 COLUMNAS (8 COLS + 4 COLS) -->
+  <div class="grid grid-cols-1 lg:grid-cols-12 gap-space-lg">
+
+    <!-- COLUMNA PRINCIPAL IZQUIERDA (8 COLUMNAS) -->
+    <div class="lg:col-span-8 flex flex-col gap-space-lg">
+
+      <!-- Fila Superior: Tarjeta Membresía + Próxima Clase -->
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-space-lg">
+
+        <!-- Tarjeta de Membresía -->
+        <article aria-labelledby="heading-membresia" class="bg-surface-container-lowest rounded-xl p-space-lg shadow-sm flex flex-col justify-between relative overflow-hidden">
+          <div class="absolute -right-8 -bottom-8 w-44 h-44 rounded-full bg-primary/5 pointer-events-none" aria-hidden="true"></div>
+          
+          <div>
+            <header class="flex items-center justify-between mb-space-md">
+              <div class="w-11 h-11 rounded-xl bg-primary-container text-on-primary-container flex items-center justify-center" aria-hidden="true">
+                <span class="material-symbols-outlined text-[24px]">badge</span>
+              </div>
+              <span class="inline-flex items-center gap-1.5 px-space-sm py-space-2xs rounded-full bg-surface-container-low text-primary font-label-sm text-label-sm">
+                <span class="w-2 h-2 rounded-full bg-primary-container" aria-hidden="true"></span>
+                {{ membresia.estado|default:"ACTIVA" }}
+              </span>
+            </header>
+
+            <span class="font-label-sm text-label-sm uppercase tracking-wider text-secondary font-bold block">Membresía Vigente</span>
+            <h2 id="heading-membresia" class="font-headline-md text-headline-md font-extrabold text-on-surface leading-tight mt-space-2xs">
+              {{ membresia.nombre_plan|default:"MUSCULACIÓN + CLASES" }}
+            </h2>
+
+            <p class="flex items-center gap-space-xs mt-space-sm text-secondary font-body-md text-body-md">
+              <span class="material-symbols-outlined text-[18px] text-tertiary" aria-hidden="true">event</span>
+              <span>Vencimiento: <time datetime="2026-10-15" class="font-bold text-on-surface">{{ membresia.fecha_vencimiento|default:"15/10/2026" }}</time></span>
+            </p>
+
+            <div class="mt-space-sm bg-surface-container-low p-space-xs px-space-sm rounded-lg flex items-center justify-between">
+              <span class="font-label-md text-label-md text-on-surface-variant">
+                Te quedan <strong class="text-primary font-bold">{{ membresia.dias_restantes|default:"12" }} días</strong> del ciclo actual
+              </span>
+              <span class="material-symbols-outlined text-primary text-[18px]" aria-hidden="true">verified</span>
+            </div>
+          </div>
+
+          <footer class="mt-space-lg pt-space-xs">
+            <a href="{% url 'socio_membresia' %}" class="w-full py-space-sm px-space-md rounded-xl bg-surface-container text-on-surface font-label-lg text-label-lg font-bold hover:bg-surface-container-high transition flex items-center justify-center gap-space-xs">
+              <span>Ver mi membresía</span>
+              <span class="material-symbols-outlined text-[18px]" aria-hidden="true">arrow_forward</span>
+            </a>
+          </footer>
+        </article>
+
+        <!-- Tarjeta Dinámica: Próxima Clase & Alerta de Confirmación 24hs -->
+        <article aria-labelledby="heading-proxima-clase" class="bg-surface-container-lowest rounded-xl p-space-lg shadow-sm flex flex-col justify-between" id="card-proxima-clase" data-reserva-id="{{ proxima_clase.id|default:'104' }}">
+          <div>
+            <header class="flex items-center justify-between mb-space-sm">
+              <div class="flex items-center gap-space-xs">
+                <div class="w-9 h-9 rounded-lg bg-tertiary/10 text-tertiary flex items-center justify-center" aria-hidden="true">
+                  <span class="material-symbols-outlined text-[20px]">schedule</span>
+                </div>
+                <h2 id="heading-proxima-clase" class="font-headline-sm text-headline-sm font-bold text-on-surface">Tu próxima clase</h2>
+              </div>
+              <a class="font-label-md text-label-md text-tertiary hover:underline font-semibold" href="{% url 'socio_clases' %}">Ver todas</a>
+            </header>
+
+            <!-- Datos de la Clase -->
+            <div class="flex items-center gap-space-md p-space-sm bg-surface-container-low rounded-xl mt-space-xs">
+              <img 
+                class="w-16 h-16 rounded-lg object-cover flex-shrink-0"
+                alt="Clase de {{ proxima_clase.nombre|default:'Funcional' }}"
+                src="{{ proxima_clase.imagen_url|default:'https://lh3.googleusercontent.com/aida-public/AB6AXuBj3ioTvafUmkMwPGaWJDUgrxRUlyRCFV_nb56TsidMAjS4sCJsx6ncizuCbVZakz4nKWHxNrJ5N0OSa1O3VYQ4Ey_Qb2ZuRtag4BJfe19O2Xb4vCEhoKhsTbYuliaWKMdb6ztdKj1_oM_5UmoRs06GyVcSdPuvr9wUavfmir219yEO-DNlQuiRMfAXc_rgT_Y2zOsHodjdaOjyztAKE1jG0ysqQ7jxgWd3qFPQWt8igMKZAZaTeWCN' }}" 
+              />
+              <div class="flex flex-col min-w-0">
+                <h3 class="font-headline-sm text-headline-sm font-extrabold text-on-surface truncate" id="proxima-clase-nombre">
+                  {{ proxima_clase.nombre|default:"Funcional" }}
+                </h3>
+                <p class="font-body-md text-body-md text-secondary flex items-center gap-1 mt-0.5">
+                  <span class="material-symbols-outlined text-[16px] text-primary" aria-hidden="true">alarm</span>
+                  <time datetime="18:00" class="font-bold">{{ proxima_clase.horario|default:"Hoy · 18:00 hs" }}</time>
+                </p>
+                <div class="flex items-center gap-space-sm mt-1 text-secondary font-label-sm text-label-sm">
+                  <span>{{ proxima_clase.profesor|default:"Prof. Martina López" }}</span>
+                  <span aria-hidden="true">•</span>
+                  <span class="text-tertiary font-bold" id="proxima-clase-cupos">{{ proxima_clase.cupos|default:"16 / 20 cupos" }}</span>
+                </div>
+              </div>
+            </div>
+
+            <!-- Banner / Alerta de Confirmación Obligatoria -->
+            <aside role="region" aria-label="Alerta de confirmación 24 horas" id="alerta-confirmacion-24h" class="mt-space-sm bg-surface-container p-space-sm rounded-xl flex flex-col gap-space-2xs">
+              <div class="flex items-center gap-space-xs text-primary" id="alerta-confirmacion-header">
+                <span class="material-symbols-outlined text-[18px]" aria-hidden="true">notification_important</span>
+                <span class="font-label-sm text-label-sm uppercase font-extrabold tracking-wide">Confirmación previa (Regla 24hs)</span>
+              </div>
+              <p class="font-body-sm text-body-sm text-on-surface" id="alerta-confirmacion-texto">
+                ¿Vas a asistir a tu clase de las <strong>18:00</strong>? Confirmá tu cupo para asegurar tu lugar o liberalo para la lista de espera (se libera auto a las 15:00 si no confirmás).
+              </p>
+            </aside>
+          </div>
+
+          <!-- Botones de Acción de Confirmación -->
+          <footer class="grid grid-cols-2 gap-space-xs mt-space-md" id="acciones-proxima-clase">
+            <button
+              id="btn-confirmar-clase"
+              class="py-space-xs px-space-sm rounded-xl bg-primary-container text-on-primary-container font-label-md text-label-md font-bold hover:brightness-105 transition flex items-center justify-center gap-1 shadow-sm"
+              type="button">
+              <span class="material-symbols-outlined text-[18px]" aria-hidden="true">check</span>
+              <span>Confirmar lugar</span>
+            </button>
+            <button
+              id="btn-liberar-clase"
+              class="py-space-xs px-space-sm rounded-xl bg-surface-container-high text-secondary hover:text-on-surface font-label-md text-label-md font-medium transition flex items-center justify-center gap-1"
+              type="button">
+              <span class="material-symbols-outlined text-[18px]" aria-hidden="true">cancel</span>
+              <span>Liberar cupo</span>
+            </button>
+          </footer>
+        </article>
+      </div>
+
+      <!-- Barra de 4 Acciones Rápidas -->
+      <nav aria-label="Acciones rápidas del socio">
+        <ul class="grid grid-cols-2 md:grid-cols-4 gap-space-sm list-none m-0 p-0">
+          <li>
+            <a class="bg-surface-container-lowest p-space-md rounded-xl shadow-sm hover:shadow-md transition-all duration-200 flex flex-col items-center text-center group h-full" href="{% url 'socio_clases' %}">
+              <div class="w-12 h-12 rounded-full bg-secondary-container text-tertiary flex items-center justify-center mb-space-xs group-hover:scale-105 transition-transform" aria-hidden="true">
+                <span class="material-symbols-outlined text-[24px]">calendar_today</span>
+              </div>
+              <span class="font-label-lg text-label-lg font-bold text-on-surface">Reservar clase</span>
+              <span class="font-body-sm text-body-sm text-secondary mt-0.5">Elegí tu horario</span>
+            </a>
+          </li>
+          <li>
+            <a class="bg-surface-container-lowest p-space-md rounded-xl shadow-sm hover:shadow-md transition-all duration-200 flex flex-col items-center text-center group h-full" href="{% url 'socio_pagos' %}">
+              <div class="w-12 h-12 rounded-full bg-primary/10 text-primary flex items-center justify-center mb-space-xs group-hover:scale-105 transition-transform" aria-hidden="true">
+                <span class="material-symbols-outlined text-[24px]">credit_card</span>
+              </div>
+              <span class="font-label-lg text-label-lg font-bold text-on-surface">Pagar membresía</span>
+              <span class="font-body-sm text-body-sm text-secondary mt-0.5">Online o recepción</span>
+            </a>
+          </li>
+          <li>
+            <a class="bg-surface-container-lowest p-space-md rounded-xl shadow-sm hover:shadow-md transition-all duration-200 flex flex-col items-center text-center group h-full" href="{% url 'socio_rutina' %}">
+              <div class="w-12 h-12 rounded-full bg-surface-container-high text-on-surface flex items-center justify-center mb-space-xs group-hover:scale-105 transition-transform" aria-hidden="true">
+                <span class="material-symbols-outlined text-[24px]">fitness_center</span>
+              </div>
+              <span class="font-label-lg text-label-lg font-bold text-on-surface">Mi rutina</span>
+              <span class="font-body-sm text-body-sm text-secondary mt-0.5">Ver ejercicios de hoy</span>
+            </a>
+          </li>
+          <li>
+            <a class="bg-surface-container-lowest p-space-md rounded-xl shadow-sm hover:shadow-md transition-all duration-200 flex flex-col items-center text-center group h-full" href="{% url 'socio_ayuda' %}">
+              <div class="w-12 h-12 rounded-full bg-primary-fixed/30 text-primary-container flex items-center justify-center mb-space-xs group-hover:scale-105 transition-transform" aria-hidden="true">
+                <span class="material-symbols-outlined text-[24px]">support_agent</span>
+              </div>
+              <span class="font-label-lg text-label-lg font-bold text-on-surface">WhatsApp Club</span>
+              <span class="font-body-sm text-body-sm text-secondary mt-0.5">Consultas y soporte</span>
+            </a>
+          </li>
+        </ul>
+      </nav>
+
+      <!-- Tarjeta Interactiva: Mi Rutina Actual -->
+      <section aria-labelledby="heading-rutina-actual" class="bg-surface-container-lowest rounded-xl p-space-lg shadow-sm">
+        <header class="flex flex-col sm:flex-row sm:items-center justify-between pb-space-md gap-space-xs">
+          <div>
+            <div class="flex items-center gap-space-xs">
+              <span class="material-symbols-outlined text-primary text-[24px]" aria-hidden="true">exercise</span>
+              <h2 id="heading-rutina-actual" class="font-headline-md text-headline-md font-bold text-on-surface">
+                {{ rutina.titulo|default:"Rutina A — Hipertrofia" }}
+              </h2>
+            </div>
+            <p class="font-body-sm text-body-sm text-secondary">
+              Actualizada el <time datetime="2026-09-28">{{ rutina.fecha_actualizacion|default:"28/09/2026" }}</time> por el {{ rutina.profesor|default:"Prof. Lucas Fernández" }}
+            </p>
+          </div>
+          <a class="font-label-md text-label-md text-primary font-bold hover:underline self-start sm:self-center" href="{% url 'socio_rutina' %}">
+            Ver rutina completa
+          </a>
+        </header>
+
+        <!-- Barra de Progreso de la Rutina -->
+        <div class="flex items-center justify-between mb-space-xs">
+          <span class="font-label-md text-label-md text-on-surface font-semibold" id="rutina-progreso-texto">
+            3 de 7 ejercicios completados
+          </span>
+          <span class="font-label-sm text-label-sm text-primary font-bold" id="rutina-progreso-porcentaje">42%</span>
+        </div>
+        <div 
+          class="w-full h-2 rounded-full bg-surface-container mb-space-lg overflow-hidden"
+          role="progressbar"
+          aria-label="Progreso de rutina de hoy"
+          aria-valuenow="42"
+          aria-valuemin="0"
+          aria-valuemax="100"
+          id="rutina-progressbar">
+          <div class="h-full bg-primary-container rounded-full transition-all duration-300" id="rutina-progressbar-fill" style="width: 42%;"></div>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-space-lg">
+          <!-- Lista Ordenada de Ejercicios -->
+          <ol class="lg:col-span-7 flex flex-col gap-space-sm list-none m-0 p-0" id="lista-ejercicios-inicio" data-total-ejercicios="7" data-base-completados="1">
+            <!-- Ejercicio 1: Press banca -->
+            <li class="flex items-center justify-between p-space-sm bg-surface-container-low rounded-xl">
+              <div class="flex items-center gap-space-sm">
+                <img 
+                  class="w-12 h-12 rounded-lg object-cover"
+                  alt="Ejecución de press banca plano"
+                  src="https://lh3.googleusercontent.com/aida-public/AB6AXuDbkJoS3BGdPkwZmuvV89bns5BkEBWDhfcNms8XJ_TN7_oqv6KZSMySrp-RnAHeUAnsv8QU3CYwj3vtwE0moNN_UxTq3PxBeGVlpGJa2Kh1wzmD5bi8ySP777W0wXj5c8-a9D-sRBOmeVPfmCM7uftyKjHJnBZnc5zF5oLwqZrnRcBZgubKh4QQAWMj6e357rSpkqpfIdwMRaMtw6CV9HVgqiFSM4LbQmxNUtYWsSANbC8n5Dszl-hy" 
+                />
+                <div class="flex flex-col">
+                  <h3 class="font-headline-sm text-headline-sm font-bold text-on-surface">1. Press banca plano</h3>
+                  <p class="font-body-sm text-body-sm text-secondary">
+                    3 series × 10 reps • 70 kg • 90s desc.
+                  </p>
+                </div>
+              </div>
+              <div class="w-8 h-8 rounded-full bg-primary-container text-on-primary-container flex items-center justify-center shadow-sm" aria-label="Completado">
+                <span class="material-symbols-outlined text-[20px]" aria-hidden="true">check</span>
+              </div>
+            </li>
+
+            <!-- Ejercicio 2: Remo con barra -->
+            <li class="flex items-center justify-between p-space-sm bg-surface-container-low rounded-xl">
+              <div class="flex items-center gap-space-sm">
+                <img 
+                  class="w-12 h-12 rounded-lg object-cover"
+                  alt="Ejecución de remo con barra"
+                  src="https://lh3.googleusercontent.com/aida-public/AB6AXuB5nN1SLnY5aCTOa3C_Rz-jA162th23138c0P42GKxLkJ9M4fzAPBusJQ7ucuwphhlFyBqkXsCPBQ2RJVG9U4jiXUKlF_RUr-ujop60IzA5H8p9bVe6eAVwVUIGYsQSHjKluG12kBEWw_PISVSzkz-GmS94QZPB8EfSqV_wvu9RP42cyJsAcdpBF716-pn2f8sjTgYVGPPUEWzuryGJ6QJao-n_mEkLVH3i4LgeC-ouGRb0TDcmUgs4" 
+                />
+                <div class="flex flex-col">
+                  <h3 class="font-headline-sm text-headline-sm font-bold text-on-surface">2. Remo con barra</h3>
+                  <p class="font-body-sm text-body-sm text-secondary">
+                    3 series × 12 reps • 60 kg • 90s desc.
+                  </p>
+                </div>
+              </div>
+              <div class="w-8 h-8 rounded-full bg-primary-container text-on-primary-container flex items-center justify-center shadow-sm" aria-label="Completado">
+                <span class="material-symbols-outlined text-[20px]" aria-hidden="true">check</span>
+              </div>
+            </li>
+
+            <!-- Ejercicio 3: Sentadilla libre -->
+            <li class="flex items-center justify-between p-space-sm bg-surface-container-low rounded-xl">
+              <div class="flex items-center gap-space-sm">
+                <img 
+                  class="w-12 h-12 rounded-lg object-cover"
+                  alt="Ejecución de sentadilla libre"
+                  src="https://lh3.googleusercontent.com/aida-public/AB6AXuCQzQ4J3PBWfiFMUp5TMEzuo-ABALeITz-t81FU04qGPwnBrQbhlMKqnsUu_0TXSxNzyLkV_9z4ByrJY0imj2i1i_IYufCProgKLZBg3wTRAqf4tEwCeZeiBuiH0Xgx1KDspmBCzf5vI4S5hPae-LZFW8IkEvvd9Trk5pf6ysgsj5W0a12hMjInByz7MhzMkOiEz6QrFqWUPmtxm73L8V5zQoHOGaxr0LxMJ6HaC1__PjkWcVjH24i-" 
+                />
+                <div class="flex flex-col">
+                  <h3 class="font-headline-sm text-headline-sm font-bold text-on-surface">3. Sentadilla libre</h3>
+                  <p class="font-body-sm text-body-sm text-secondary">
+                    4 series × 10 reps • 80 kg • 120s desc.
+                  </p>
+                </div>
+              </div>
+              <!-- Botón interactivo sin marcar -->
+              <button class="btn-toggle-ejercicio w-8 h-8 rounded-full bg-surface-container text-secondary hover:bg-primary-container hover:text-on-primary-container flex items-center justify-center transition" type="button" aria-label="Marcar como completado">
+                <span class="material-symbols-outlined text-[20px]" aria-hidden="true">radio_button_unchecked</span>
+              </button>
+            </li>
+          </ol>
+
+          <!-- Componente Interactivo: "¿Completaste tu rutina?" -->
+          <form class="lg:col-span-5 bg-surface-container p-space-md rounded-xl flex flex-col justify-between" id="form-feedback-rutina">
+            <div class="flex flex-col">
+              <header class="flex items-center gap-space-xs text-on-surface mb-space-xs">
+                <span class="material-symbols-outlined text-primary text-[22px]" aria-hidden="true">task_alt</span>
+                <h3 class="font-headline-sm text-headline-sm font-bold">¿Completaste tu rutina?</h3>
+              </header>
+              <p class="font-body-sm text-body-sm text-secondary mb-space-md">
+                Ayudanos a seguir mejorando tu plan de entrenamiento comunicando tu estado a {{ rutina.profesor_nombre|default:"Lucas" }}.
+              </p>
+
+              <!-- 3 Opciones Claras -->
+              <fieldset class="flex flex-col gap-space-xs border-0 p-0 m-0">
+                <legend class="sr-only">Opciones de feedback de rutina</legend>
+                <button
+                  class="btn-feedback w-full text-left p-space-xs px-space-sm rounded-lg bg-surface-container-lowest hover:bg-primary-fixed/20 text-on-surface font-label-md text-label-md font-semibold transition flex items-center gap-space-xs"
+                  type="button" data-status="completada">
+                  <span class="w-2.5 h-2.5 rounded-full bg-primary-container flex-shrink-0" aria-hidden="true"></span>
+                  <span>Sí, completé todo según lo previsto</span>
+                </button>
+                <button
+                  class="btn-feedback w-full text-left p-space-xs px-space-sm rounded-lg bg-surface-container-lowest hover:bg-surface-variant text-on-surface font-label-md text-label-md font-medium transition flex items-center gap-space-xs"
+                  type="button" data-status="modificada">
+                  <span class="w-2.5 h-2.5 rounded-full bg-tertiary-container flex-shrink-0" aria-hidden="true"></span>
+                  <span>La completé con modificaciones</span>
+                </button>
+                <button
+                  class="btn-feedback w-full text-left p-space-xs px-space-sm rounded-lg bg-surface-container-lowest hover:bg-error-container/40 text-on-surface font-label-md text-label-md font-medium transition flex items-center gap-space-xs"
+                  type="button" data-status="incompleta">
+                  <span class="w-2.5 h-2.5 rounded-full bg-error flex-shrink-0" aria-hidden="true"></span>
+                  <span>No pude completarla hoy</span>
+                </button>
+              </fieldset>
+            </div>
+            
+            <footer class="mt-space-md pt-space-xs flex items-center gap-space-xs text-secondary font-label-sm text-label-sm">
+              <span class="material-symbols-outlined text-[16px] text-tertiary" aria-hidden="true">info</span>
+              <span>Tu profesor revisará este registro en tu ficha.</span>
+            </footer>
+          </form>
+        </div>
+      </section>
+
+    </div>
+
+    <!-- COLUMNA LATERAL DERECHA (4 COLUMNAS): TELEMETRÍA Y ACCESOS -->
+    <aside class="lg:col-span-4 flex flex-col gap-space-lg" aria-label="Información y telemetría">
+      
+      <!-- Tarjeta: Último acceso al club (Validación Molinete) -->
+      <section aria-labelledby="heading-ultimo-acceso" class="bg-surface-container-lowest rounded-xl p-space-lg shadow-sm">
+        <header class="flex items-center justify-between mb-space-sm">
+          <div class="flex items-center gap-space-xs">
+            <div class="w-9 h-9 rounded-lg bg-primary/10 text-primary flex items-center justify-center" aria-hidden="true">
+              <span class="material-symbols-outlined text-[20px]">meeting_room</span>
+            </div>
+            <h3 id="heading-ultimo-acceso" class="font-headline-sm text-headline-sm font-bold text-on-surface">Último acceso</h3>
+          </div>
+          <time datetime="{{ molinete.ultimo_acceso_iso|default:'2026-10-26T19:04' }}" class="font-label-md text-label-md text-primary font-bold">
+            {{ molinete.ultimo_acceso|default:"Hoy · 19:04" }}
+          </time>
+        </header>
+
+        <div class="bg-surface-container-low p-space-sm rounded-xl mb-space-sm flex items-center justify-between">
+          <div class="flex items-center gap-space-xs">
+            <span class="material-symbols-outlined text-primary text-[20px]" aria-hidden="true">check_circle</span>
+            <span class="font-label-md text-label-md text-on-surface font-bold">Molinete: Acceso permitido</span>
+          </div>
+          <span class="font-label-sm text-label-sm bg-primary/20 text-primary font-bold px-2 py-0.5 rounded">Sede {{ socio.sede|default:"San Justo" }}</span>
+        </div>
+
+        <p class="bg-surface-container p-space-sm rounded-xl flex items-start gap-space-xs font-body-sm text-body-sm text-secondary">
+          <span class="material-symbols-outlined text-tertiary text-[20px] flex-shrink-0 mt-0.5" aria-hidden="true">fingerprint</span>
+          <span>Acceso registrado automáticamente por el molinete con tu <strong>DNI</strong>. El molinete valida tu cuota activa y habilita el paso en segundos.</span>
+        </p>
+      </section>
+
+      <!-- Tarjeta: Próximas Reservas (Sidebar) -->
+      <section aria-labelledby="heading-reservas-sidebar" class="bg-surface-container-lowest rounded-xl p-space-lg shadow-sm">
+        <header class="flex items-center justify-between mb-space-md">
+          <div class="flex items-center gap-space-xs">
+            <span class="material-symbols-outlined text-tertiary text-[22px]" aria-hidden="true">event_available</span>
+            <h3 id="heading-reservas-sidebar" class="font-headline-sm text-headline-sm font-bold text-on-surface">Próximas reservas</h3>
+          </div>
+          <a class="font-label-md text-label-md text-tertiary hover:underline font-semibold" href="{% url 'socio_clases' %}">Ver todas</a>
+        </header>
+
+        <ul class="flex flex-col gap-space-xs list-none m-0 p-0">
+          <!-- Reserva 1 -->
+          <li class="p-space-sm bg-surface-container-low rounded-xl flex items-center justify-between">
+            <div class="flex items-center gap-space-sm">
+              <time datetime="2026-10-26T17:00" class="w-10 h-10 rounded-lg bg-surface-container flex flex-col items-center justify-center font-bold text-on-surface">
+                <span class="font-label-sm text-label-sm uppercase leading-none">Lun</span>
+                <span class="font-label-lg text-label-lg leading-none mt-0.5">26</span>
+              </time>
+              <div class="flex flex-col">
+                <span class="font-label-lg text-label-lg font-bold text-on-surface">Funcional</span>
+                <span class="font-body-sm text-body-sm text-secondary">17:00 hs • Sede San Justo</span>
+              </div>
+            </div>
+            <span class="font-label-sm text-label-sm text-secondary bg-surface-container px-2 py-1 rounded" aria-label="16 de 20 cupos ocupados">16/20</span>
+          </li>
+          
+          <!-- Reserva 2 -->
+          <li class="p-space-sm bg-surface-container-low rounded-xl flex items-center justify-between">
+            <div class="flex items-center gap-space-sm">
+              <time datetime="2026-10-28T18:00" class="w-10 h-10 rounded-lg bg-surface-container flex flex-col items-center justify-center font-bold text-on-surface">
+                <span class="font-label-sm text-label-sm uppercase leading-none">Mié</span>
+                <span class="font-label-lg text-label-lg leading-none mt-0.5">28</span>
+              </time>
+              <div class="flex flex-col">
+                <span class="font-label-lg text-label-lg font-bold text-on-surface">Spinning Pro</span>
+                <span class="font-body-sm text-body-sm text-secondary">18:00 hs • Salón Ciclo</span>
+              </div>
+            </div>
+            <span class="font-label-sm text-label-sm text-secondary bg-surface-container px-2 py-1 rounded" aria-label="18 de 20 cupos ocupados">18/20</span>
+          </li>
+
+          <!-- Reserva 3 -->
+          <li class="p-space-sm bg-surface-container-low rounded-xl flex items-center justify-between">
+            <div class="flex items-center gap-space-sm">
+              <time datetime="2026-10-30T19:00" class="w-10 h-10 rounded-lg bg-surface-container flex flex-col items-center justify-center font-bold text-on-surface">
+                <span class="font-label-sm text-label-sm uppercase leading-none">Vie</span>
+                <span class="font-label-lg text-label-lg leading-none mt-0.5">30</span>
+              </time>
+              <div class="flex flex-col">
+                <span class="font-label-lg text-label-lg font-bold text-on-surface">Body Combat</span>
+                <span class="font-body-sm text-body-sm text-secondary">19:00 hs • Salón A</span>
+              </div>
+            </div>
+            <span class="font-label-sm text-label-sm text-secondary bg-surface-container px-2 py-1 rounded" aria-label="15 de 18 cupos ocupados">15/18</span>
+          </li>
+        </ul>
+      </section>
+
+      <!-- Tarjeta: Accesos Recientes -->
+      <section aria-labelledby="heading-historial-accesos" class="bg-surface-container-lowest rounded-xl p-space-lg shadow-sm">
+        <header class="flex items-center justify-between mb-space-sm">
+          <div class="flex items-center gap-space-xs">
+            <span class="material-symbols-outlined text-secondary text-[22px]" aria-hidden="true">history</span>
+            <h3 id="heading-historial-accesos" class="font-headline-sm text-headline-sm font-bold text-on-surface">Historial de accesos</h3>
+          </div>
+          <a class="font-label-md text-label-md text-tertiary hover:underline font-semibold" href="{% url 'socio_perfil' %}">Ver todos</a>
+        </header>
+
+        <ul class="flex flex-col gap-space-xs list-none m-0 p-0">
+          <li class="flex items-center justify-between py-space-xs border-b border-surface-container last:border-0">
+            <div class="flex items-center gap-space-xs">
+              <div class="w-2 h-2 rounded-full bg-primary-container" aria-hidden="true"></div>
+              <span class="font-body-md text-body-md font-semibold text-on-surface">Hoy · 19:04 hs</span>
+            </div>
+            <span class="font-label-sm text-label-sm text-primary font-bold">Molinete habilitado</span>
+          </li>
+          <li class="flex items-center justify-between py-space-xs border-b border-surface-container last:border-0">
+            <div class="flex items-center gap-space-xs">
+              <div class="w-2 h-2 rounded-full bg-secondary-fixed-dim" aria-hidden="true"></div>
+              <span class="font-body-md text-body-md text-secondary">Viernes 23 · 18:57 hs</span>
+            </div>
+            <span class="font-label-sm text-label-sm text-secondary">Molinete habilitado</span>
+          </li>
+          <li class="flex items-center justify-between py-space-xs border-b border-surface-container last:border-0">
+            <div class="flex items-center gap-space-xs">
+              <div class="w-2 h-2 rounded-full bg-secondary-fixed-dim" aria-hidden="true"></div>
+              <span class="font-body-md text-body-md text-secondary">Miércoles 21 · 17:42 hs</span>
+            </div>
+            <span class="font-label-sm text-label-sm text-secondary">Molinete habilitado</span>
+          </li>
+        </ul>
+      </section>
+
+      <!-- Banner Motivacional Oeste Fitness -->
+      <aside aria-label="Mensaje motivacional" class="bg-inverse-surface rounded-xl p-space-lg shadow-sm relative overflow-hidden flex flex-col justify-between min-h-[160px]">
+        <div class="relative z-10">
+          <span class="font-label-sm text-label-sm uppercase tracking-widest text-primary-fixed font-bold block mb-1">OESTE FITNESS CLUB</span>
+          <h4 class="font-headline-md text-headline-md font-extrabold text-surface-container-lowest leading-snug">
+            Tu disciplina hoy, es tu resultado mañana.
+          </h4>
+        </div>
+        <div class="relative z-10 pt-space-md flex items-center justify-between">
+          <span class="font-body-sm text-body-sm text-surface-variant">Sede {{ socio.sede|default:"San Justo" }}</span>
+          <div class="w-8 h-8 rounded-full bg-primary-container text-on-primary-container flex items-center justify-center font-bold" aria-hidden="true">
+            <span class="material-symbols-outlined text-[18px]">bolt</span>
+          </div>
+        </div>
+      </aside>
+
+    </aside>
+
+  </div>
+</div>
+{% endblock content %}
+
+{% block extra_js %}
+<script>
+document.addEventListener('DOMContentLoaded', () => {
+  /* =========================================================================
+     JAVASCRIPT: INTERACCIONES DEL PANEL DE INICIO
+     ========================================================================= */
+
+  // Se asume que el token CSRF está inyectado en el data-attribute de un contenedor (ideal para llamadas a tu API REST de Django)
+  const csrfToken = document.querySelector('#dashboard-inicio')?.dataset?.csrf || '';
+
+  // 1. Manejo de Alerta de Confirmación de Próxima Clase (Regla 24hs)
+  const cardProximaClase = document.getElementById('card-proxima-clase');
+  const btnConfirmarClase = document.getElementById('btn-confirmar-clase');
+  const btnLiberarClase = document.getElementById('btn-liberar-clase');
+  
+  if (cardProximaClase && btnConfirmarClase && btnLiberarClase) {
+    const reservaId = cardProximaClase.dataset.reservaId;
+
+    // Acción: Confirmar lugar
+    btnConfirmarClase.addEventListener('click', async () => {
+      // Optimistic UI update (Hacer el cambio visual inmediato sin esperar la latencia del server)
+      cardProximaClase.querySelector('#alerta-confirmacion-header').innerHTML = `
+        <span class="material-symbols-outlined text-[18px]">check_circle</span>
+        <span class="font-label-sm text-label-sm uppercase font-extrabold tracking-wide">Lugar Confirmado</span>
+      `;
+      cardProximaClase.querySelector('#alerta-confirmacion-header').classList.replace('text-primary', 'text-primary-container');
+      cardProximaClase.querySelector('#alerta-confirmacion-texto').innerText = 'Ya aseguraste tu lugar para esta clase. ¡Te esperamos!';
+      
+      const accionesDiv = document.getElementById('acciones-proxima-clase');
+      accionesDiv.innerHTML = `
+        <div class="col-span-2 py-space-xs px-space-sm rounded-xl bg-surface-container text-secondary font-label-md text-label-md text-center">
+          Confirmación registrada con éxito
+        </div>
+      `;
+
+      // Llamada AJAX a Django (Reemplazar la URL con tu endpoint real de DRF o Views)
+      try {
+        const response = await fetch(`/api/reservas/${reservaId}/confirmar/`, {
+          method: 'POST',
+          headers: {
+            'X-CSRFToken': csrfToken,
+            'Content-Type': 'application/json'
+          }
+        });
+        if (!response.ok) throw new Error('Error en la confirmación');
+      } catch (error) {
+        console.error("Error confirmando la clase:", error);
+        // Opcional: Revertir UI si falla el backend
+      }
+    });
+
+    // Acción: Liberar cupo
+    btnLiberarClase.addEventListener('click', async () => {
+      if (confirm('¿Estás seguro que deseás liberar tu lugar? El cupo pasará a la lista de espera automáticamente.')) {
+        // Animación de salida fluida
+        cardProximaClase.style.transition = 'opacity 0.3s ease, transform 0.3s ease';
+        cardProximaClase.style.opacity = '0';
+        cardProximaClase.style.transform = 'scale(0.95)';
+        
+        setTimeout(() => {
+          cardProximaClase.remove();
+        }, 300);
+
+        try {
+          await fetch(`/api/reservas/${reservaId}/cancelar/`, {
+            method: 'POST',
+            headers: {
+              'X-CSRFToken': csrfToken,
+              'Content-Type': 'application/json'
+            }
+          });
+        } catch (error) {
+          console.error("Error liberando la clase:", error);
+        }
+      }
+    });
+  }
+
+  // 2. Interacciones de la Rutina (Checkboxes circulares y Barra de Progreso)
+  const btnsEjercicio = document.querySelectorAll('.btn-toggle-ejercicio');
+  const barraProgreso = document.getElementById('rutina-progressbar-fill');
+  const textoProgreso = document.getElementById('rutina-progreso-texto');
+  const porcentajeProgreso = document.getElementById('rutina-progreso-porcentaje');
+  const listaEjercicios = document.getElementById('lista-ejercicios-inicio');
+  
+  if (listaEjercicios) {
+    const totalEjercicios = parseInt(listaEjercicios.dataset.totalEjercicios) || 7;
+    let completados = parseInt(listaEjercicios.dataset.baseCompletados) || 2; // Dos ya marcados por defecto en el HTML estático
+
+    const updateProgressUI = () => {
+      const porcentaje = Math.round((completados / totalEjercicios) * 100);
+      barraProgreso.style.width = `${porcentaje}%`;
+      textoProgreso.innerText = `${completados} de ${totalEjercicios} ejercicios completados`;
+      porcentajeProgreso.innerText = `${porcentaje}%`;
+    };
+
+    btnsEjercicio.forEach(btn => {
+      btn.addEventListener('click', function() {
+        const icon = this.querySelector('span');
+        const isChecked = icon.innerText === 'check';
+
+        if (isChecked) {
+          // Desmarcar Ejercicio
+          icon.innerText = 'radio_button_unchecked';
+          this.classList.replace('bg-primary-container', 'bg-surface-container');
+          this.classList.replace('text-on-primary-container', 'text-secondary');
+          this.classList.add('hover:bg-primary-container', 'hover:text-on-primary-container');
+          completados--;
+        } else {
+          // Marcar Ejercicio
+          icon.innerText = 'check';
+          this.classList.replace('bg-surface-container', 'bg-primary-container');
+          this.classList.replace('text-secondary', 'text-on-primary-container');
+          this.classList.remove('hover:bg-primary-container', 'hover:text-on-primary-container');
+          completados++;
+        }
+        
+        updateProgressUI();
+        // Opcional: Acá podrías poner un fetch() para guardar el progreso parcial en Django
+      });
+    });
+  }
+
+  // 3. Feedback Interactivo de Fin de Rutina
+  const btnFeedbacks = document.querySelectorAll('.btn-feedback');
+  btnFeedbacks.forEach(btn => {
+    btn.addEventListener('click', async function() {
+      // 1. Reset estilos visuales a todas las opciones
+      btnFeedbacks.forEach(b => b.classList.replace('bg-surface-container-low', 'bg-surface-container-lowest'));
+      // 2. Activar visualmente el seleccionado
+      this.classList.replace('bg-surface-container-lowest', 'bg-surface-container-low');
+      
+      const status = this.dataset.status;
+      const formContenedor = document.getElementById('form-feedback-rutina');
+      
+      // 3. Reemplazar todo el form con un mensaje de éxito sin recargar (AJAX-like feel)
+      formContenedor.innerHTML = `
+        <div class="flex flex-col items-center justify-center py-space-xl text-center h-full animate-fade-in">
+          <span class="material-symbols-outlined text-[48px] text-primary mb-space-sm">task_alt</span>
+          <h3 class="font-headline-md text-headline-md font-bold text-on-surface">¡Gracias por tu reporte!</h3>
+          <p class="font-body-sm text-body-sm text-secondary mt-1">El estado (${status}) ha sido guardado y enviado a tu profesor.</p>
+        </div>
+      `;
+
+      // 4. Enviar a Django
+      try {
+        await fetch(`/api/rutinas/feedback/`, {
+          method: 'POST',
+          headers: {
+            'X-CSRFToken': csrfToken,
+            'Content-Type': 'application/json'
+          },
+          body: JSON.stringify({ status: status })
+        });
+      } catch (error) {
+        console.error("Error enviando feedback:", error);
+      }
+    });
+  });
+
+});
+</script>
+{% endblock %}

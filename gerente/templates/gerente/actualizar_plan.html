@@ -1,0 +1,42 @@
+{% extends 'gerente/base_crud.html' %}
+
+{% block title %}Editar Plan #{{ plan.id }} — Oeste Fitness Club{% endblock %}
+
+{% block content %}
+<div class="max-w-xl mx-auto bg-white border border-slate-200 rounded-2xl p-6 shadow-sm">
+  <h1 class="text-xl font-extrabold text-slate-900">Editar Plan #{{ plan.id }}</h1>
+  <p class="text-sm text-slate-500 mt-1 mb-6">Modificá los campos necesarios; el resto de los datos se conservan intactos.</p>
+
+  <form method="post" class="flex flex-col gap-4">
+    {% csrf_token %}
+
+    {% for field in form %}
+    <div class="flex flex-col gap-1">
+      {% if field.field.widget.input_type == 'checkbox' %}
+      <label class="inline-flex items-center gap-2 text-sm font-bold text-slate-700 cursor-pointer pt-1">
+        {{ field }}
+        <span>{{ field.label }}</span>
+      </label>
+      {% else %}
+      <label for="{{ field.id_for_label }}" class="text-xs font-bold uppercase tracking-wider text-slate-600">
+        {{ field.label }}
+      </label>
+      {{ field }}
+      {% endif %}
+      {% if field.errors %}
+      <span class="text-xs font-semibold text-rose-600">{{ field.errors.0 }}</span>
+      {% endif %}
+    </div>
+    {% endfor %}
+
+    <div class="flex items-center justify-end gap-3 pt-4 border-t border-slate-100 mt-2">
+      <a href="{% url 'gerente_buscar_planes' %}" class="px-4 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-sm font-bold">
+        Cancelar
+      </a>
+      <button type="submit" class="px-5 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-bold">
+        Guardar Cambios
+      </button>
+    </div>
+  </form>
+</div>
+{% endblock %}

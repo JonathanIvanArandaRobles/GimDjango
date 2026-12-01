@@ -1,0 +1,352 @@
+{% extends 'base_front.html' %}
+{% load static %}
+
+{% block title %}Oeste Fitness Club — Crear Cuenta{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'css/pages/auth_front.css' %}">
+{% endblock %}
+
+{% block content %}
+<section class="auth-section auth-register-section">
+    <div class="auth-container auth-container-wide">
+
+        <div class="auth-header" data-aos="fade-up">
+            <span class="label-green">OESTE FITNESS CLUB · ALTA DE SOCIO</span>
+            <h1 class="auth-title">CREÁ TU <span class="green-accent">CUENTA</span></h1>
+            <p class="auth-subtitle">Elegí tu membresía, completá tu ficha y definí cómo abonar tu primer mes.</p>
+        </div>
+
+        {% if errores %}
+        <div class="auth-alert auth-alert-error" role="alert">
+            <i class='bx bx-error-circle'></i>
+            <div>
+                <strong>Revisá los siguientes datos:</strong>
+                <ul>
+                    {% for err in errores %}
+                    <li>{{ err }}</li>
+                    {% endfor %}
+                </ul>
+            </div>
+        </div>
+        {% endif %}
+
+        <form id="registroForm"
+              method="POST"
+              action="{% url 'registro_front' %}"
+              data-plan-inicial="{{ form_data.plan_key|default:plan_seleccionado|default:'musculacion' }}"
+              data-plan-op-inicial="{{ form_data.plan_operativo_id|default:'' }}"
+              data-check-url="{% url 'validar_disponibilidad' %}"
+              novalidate>
+            {% csrf_token %}
+
+            <input type="hidden" name="plan_key" id="inputPlanKey" value="{{ form_data.plan_key|default:plan_seleccionado|default:'musculacion' }}">
+            <input type="hidden" name="plan_operativo_id" id="inputPlanOpId" value="{{ form_data.plan_operativo_id|default:'' }}">
+            <input type="hidden" name="modo_pago" id="inputModoPago" value="{{ form_data.modo_pago|default:'mercadopago' }}">
+
+            <!-- ─── 01: PLAN Y MODALIDAD ─── -->
+            <div class="auth-card" data-aos="fade-up">
+                <div class="auth-card-step-head">
+                    <span class="step-badge">01</span>
+                    <div>
+                        <h2 class="step-title">TU PLAN Y MODALIDAD</h2>
+                        <p class="step-desc">Confirmá el plan elegido o cambialo aquí mismo (vigencia 30 días, sin matrícula)</p>
+                    </div>
+                </div>
+
+                <div class="plan-tabs-grid" id="planTabsGrid">
+                    <button type="button" class="plan-tab-btn"
+                            data-plan-key="musculacion"
+                            data-plan-nombre="{{ catalogo.musculacion.nombre }}"
+                            data-mod1-id="{{ catalogo.musculacion.mod1.id }}"
+                            data-mod1-titulo="{{ catalogo.musculacion.mod1.titulo }}"
+                            data-mod1-desc="{{ catalogo.musculacion.mod1.desc }}"
+                            data-mod1-precio="{{ catalogo.musculacion.mod1.precio }}"
+                            data-mod2-id="{{ catalogo.musculacion.mod2.id }}"
+                            data-mod2-titulo="{{ catalogo.musculacion.mod2.titulo }}"
+                            data-mod2-desc="{{ catalogo.musculacion.mod2.desc }}"
+                            data-mod2-precio="{{ catalogo.musculacion.mod2.precio }}">
+                        <i class='bx bx-dumbbell plan-tab-icon icon-cyan'></i>
+                        <span class="plan-tab-title">MUSCULACIÓN + CLASES</span>
+                    </button>
+
+                    <button type="button" class="plan-tab-btn plan-tab-featured"
+                            data-plan-key="combo"
+                            data-plan-nombre="{{ catalogo.combo.nombre }}"
+                            data-mod1-id="{{ catalogo.combo.mod1.id }}"
+                            data-mod1-titulo="{{ catalogo.combo.mod1.titulo }}"
+                            data-mod1-desc="{{ catalogo.combo.mod1.desc }}"
+                            data-mod1-precio="{{ catalogo.combo.mod1.precio }}"
+                            data-mod2-id="{{ catalogo.combo.mod2.id }}"
+                            data-mod2-titulo="{{ catalogo.combo.mod2.titulo }}"
+                            data-mod2-desc="{{ catalogo.combo.mod2.desc }}"
+                            data-mod2-precio="{{ catalogo.combo.mod2.precio }}">
+                        <span class="plan-tab-badge">RECOMENDADO</span>
+                        <i class='bx bxs-bolt plan-tab-icon icon-green'></i>
+                        <span class="plan-tab-title">COMBO PILATES + GYM</span>
+                    </button>
+
+                    <button type="button" class="plan-tab-btn"
+                            data-plan-key="pilates"
+                            data-plan-nombre="{{ catalogo.pilates.nombre }}"
+                            data-mod1-id="{{ catalogo.pilates.mod1.id }}"
+                            data-mod1-titulo="{{ catalogo.pilates.mod1.titulo }}"
+                            data-mod1-desc="{{ catalogo.pilates.mod1.desc }}"
+                            data-mod1-precio="{{ catalogo.pilates.mod1.precio }}"
+                            data-mod2-id="{{ catalogo.pilates.mod2.id }}"
+                            data-mod2-titulo="{{ catalogo.pilates.mod2.titulo }}"
+                            data-mod2-desc="{{ catalogo.pilates.mod2.desc }}"
+                            data-mod2-precio="{{ catalogo.pilates.mod2.precio }}">
+                        <i class='bx bx-body plan-tab-icon icon-cyan'></i>
+                        <span class="plan-tab-title">PILATES</span>
+                    </button>
+                </div>
+
+                <div class="modality-subhead">
+                    <span id="planSeleccionadoLabel">PLAN: MUSCULACIÓN + CLASES</span>
+                    <span class="modality-required-hint">SELECCIONÁ 1 OPCIÓN *</span>
+                </div>
+
+                <div class="modality-cards-grid" id="modalityCardsGrid"></div>
+                <span class="field-feedback" id="err_modalidad"></span>
+            </div>
+
+            <!-- ─── 02: DATOS PERSONALES ─── -->
+            <div class="auth-card" data-aos="fade-up">
+                <div class="auth-card-step-head">
+                    <span class="step-badge">02</span>
+                    <div>
+                        <h2 class="step-title">DATOS DEL SOCIO</h2>
+                        <p class="step-desc">Tu foto biométrica para el molinete se tomará en recepción en tu primera visita</p>
+                    </div>
+                </div>
+
+                <div class="auth-form-grid">
+                    <div class="auth-row-2">
+                        <div class="auth-field">
+                            <label for="reg_nombre">Nombre <span class="req">*</span></label>
+                            <input type="text" id="reg_nombre" name="nombre" required placeholder="Ej: Matías" value="{{ form_data.nombre|default:'' }}">
+                            <span class="field-feedback" id="err_nombre"></span>
+                        </div>
+                        <div class="auth-field">
+                            <label for="reg_apellido">Apellido <span class="req">*</span></label>
+                            <input type="text" id="reg_apellido" name="apellido" required placeholder="Ej: Romero" value="{{ form_data.apellido|default:'' }}">
+                            <span class="field-feedback" id="err_apellido"></span>
+                        </div>
+                    </div>
+
+                    <div class="auth-row-2">
+                        <div class="auth-field">
+                            <div class="label-with-badge">
+                                <label for="reg_dni">DNI (sin puntos) <span class="req">*</span></label>
+                                <span class="status-pill" id="dniStatusPill"></span>
+                            </div>
+                            <input type="text" id="reg_dni" name="dni" required inputmode="numeric" maxlength="8" placeholder="Ej: 40123456" value="{{ form_data.dni|default:'' }}">
+                            <span class="field-feedback" id="err_dni"></span>
+                        </div>
+                        <div class="auth-field">
+                            <label for="reg_nacimiento">Fecha de Nacimiento <span class="req">*</span></label>
+                            <input type="date" id="reg_nacimiento" name="nacimiento" required value="{{ form_data.nacimiento|default:'' }}">
+                            <span class="field-feedback" id="err_nacimiento"></span>
+                        </div>
+                    </div>
+
+                    <div class="auth-field">
+                        <label for="reg_ocupacion">Institución / Ocupación <span class="opt">(opcional · ej: Estudiante UNLaM)</span></label>
+                        <input type="text" id="reg_ocupacion" name="ocupacion" placeholder="Ej: UNLaM / Empleado / Estudiante" value="{{ form_data.ocupacion|default:'' }}">
+                    </div>
+                </div>
+            </div>
+
+            <!-- ─── 03: DOMICILIO, CONTACTO Y EMERGENCIA ─── -->
+            <div class="auth-card" data-aos="fade-up">
+                <div class="auth-card-step-head">
+                    <span class="step-badge">03</span>
+                    <div>
+                        <h2 class="step-title">DOMICILIO Y CONTACTO</h2>
+                        <p class="step-desc">Datos de residencia, acceso y contacto ante emergencias</p>
+                    </div>
+                </div>
+
+                <div class="auth-form-grid">
+                    <div class="auth-row-address">
+                        <div class="auth-field">
+                            <label for="reg_calle">Calle <span class="req">*</span></label>
+                            <input type="text" id="reg_calle" name="calle" required placeholder="Ej: Av. de Mayo" value="{{ form_data.calle|default:'' }}">
+                            <span class="field-feedback" id="err_calle"></span>
+                        </div>
+                        <div class="auth-field">
+                            <label for="reg_altura">Número <span class="req">*</span></label>
+                            <input type="text" id="reg_altura" name="altura" required placeholder="Ej: 840" value="{{ form_data.altura|default:'' }}">
+                            <span class="field-feedback" id="err_altura"></span>
+                        </div>
+                        <div class="auth-field">
+                            <label for="reg_piso">Piso <span class="opt">(opt)</span></label>
+                            <input type="text" id="reg_piso" name="piso" placeholder="Ej: 4" value="{{ form_data.piso|default:'' }}">
+                        </div>
+                        <div class="auth-field">
+                            <label for="reg_depto">Depto <span class="opt">(opt)</span></label>
+                            <input type="text" id="reg_depto" name="depto" placeholder="Ej: B" value="{{ form_data.depto|default:'' }}">
+                        </div>
+                    </div>
+
+                    <div class="auth-row-2">
+                        <div class="auth-field">
+                            <label for="reg_localidad">Localidad <span class="req">*</span></label>
+                            <select id="reg_localidad" name="localidad" required>
+                                <option value="">Seleccionar localidad</option>
+                                <option value="San Justo" {% if form_data.localidad == 'San Justo' %}selected{% endif %}>San Justo</option>
+                                <option value="Ramos Mejía" {% if form_data.localidad == 'Ramos Mejía' %}selected{% endif %}>Ramos Mejía</option>
+                                <option value="Villa Luzuriaga" {% if form_data.localidad == 'Villa Luzuriaga' %}selected{% endif %}>Villa Luzuriaga</option>
+                                <option value="Ciudadela" {% if form_data.localidad == 'Ciudadela' %}selected{% endif %}>Ciudadela</option>
+                                <option value="Haedo" {% if form_data.localidad == 'Haedo' %}selected{% endif %}>Haedo</option>
+                                <option value="Morón" {% if form_data.localidad == 'Morón' %}selected{% endif %}>Morón</option>
+                                <option value="Isidro Casanova" {% if form_data.localidad == 'Isidro Casanova' %}selected{% endif %}>Isidro Casanova</option>
+                                <option value="La Tablada" {% if form_data.localidad == 'La Tablada' %}selected{% endif %}>La Tablada</option>
+                                <option value="Lomas del Mirador" {% if form_data.localidad == 'Lomas del Mirador' %}selected{% endif %}>Lomas del Mirador</option>
+                                <option value="Ciudad Evita" {% if form_data.localidad == 'Ciudad Evita' %}selected{% endif %}>Ciudad Evita</option>
+                                <option value="Otra" {% if form_data.localidad == 'Otra' %}selected{% endif %}>Otra localidad</option>
+                            </select>
+                            <span class="field-feedback" id="err_localidad"></span>
+                        </div>
+                        <div class="auth-field">
+                            <label for="reg_celular">Celular (WhatsApp) <span class="req">*</span></label>
+                            <input type="tel" id="reg_celular" name="celular" required inputmode="tel" placeholder="Ej: 11 2345-6789" value="{{ form_data.celular|default:'' }}">
+                            <span class="field-feedback" id="err_celular"></span>
+                        </div>
+                    </div>
+
+                    <div class="auth-row-2">
+                        <div class="auth-field">
+                            <div class="label-with-badge">
+                                <label for="reg_mail">Email <span class="req">*</span></label>
+                                <span class="status-pill" id="emailStatusPill"></span>
+                            </div>
+                            <input type="email" id="reg_mail" name="email" required placeholder="Ej: tuemail@gmail.com" value="{{ form_data.email|default:'' }}">
+                            <span class="field-feedback" id="err_mail"></span>
+                        </div>
+                        <div class="auth-field">
+                            <label for="reg_emergencia_tel">Teléfono de Emergencia <span class="req">*</span></label>
+                            <input type="tel" id="reg_emergencia_tel" name="tel_emergencia" required inputmode="tel" placeholder="Ej: 11 4567-8900" value="{{ form_data.tel_emergencia|default:'' }}">
+                            <span class="field-feedback" id="err_emergencia_tel"></span>
+                        </div>
+                    </div>
+
+                    <div class="auth-field">
+                        <label for="reg_emergencia_nombre">Contacto de Emergencia / Vínculo <span class="opt">(opcional)</span></label>
+                        <input type="text" id="reg_emergencia_nombre" name="contacto_emergencia" placeholder="Ej: Madre - Laura" value="{{ form_data.contacto_emergencia|default:'' }}">
+                    </div>
+                </div>
+            </div>
+
+            <!-- ─── 04: CONTRASEÑA ─── -->
+            <div class="auth-card" data-aos="fade-up">
+                <div class="auth-card-step-head">
+                    <span class="step-badge">04</span>
+                    <div>
+                        <h2 class="step-title">SEGURIDAD DE TU CUENTA</h2>
+                        <p class="step-desc">Creá tu contraseña personal para ingresar al portal de socios</p>
+                    </div>
+                </div>
+
+                <div class="auth-form-grid">
+                    <div class="auth-row-2">
+                        <div class="auth-field">
+                            <label for="reg_password">Contraseña <span class="req">*</span></label>
+                            <div class="password-input-wrap">
+                                <input type="password" id="reg_password" name="password1" required placeholder="Mínimo 8 caracteres" autocomplete="new-password">
+                                <button type="button" class="btn-toggle-pass" data-target="reg_password" aria-label="Mostrar u ocultar contraseña">
+                                    <i class='bx bx-show'></i>
+                                </button>
+                            </div>
+                            <span class="field-feedback" id="err_password"></span>
+                        </div>
+                        <div class="auth-field">
+                            <label for="reg_password2">Repetir Contraseña <span class="req">*</span></label>
+                            <div class="password-input-wrap">
+                                <input type="password" id="reg_password2" name="password2" required placeholder="Volvé a escribirla" autocomplete="new-password">
+                                <button type="button" class="btn-toggle-pass" data-target="reg_password2" aria-label="Mostrar u ocultar contraseña">
+                                    <i class='bx bx-show'></i>
+                                </button>
+                            </div>
+                            <span class="field-feedback" id="err_password2"></span>
+                        </div>
+                    </div>
+
+                    <div class="password-strength-box">
+                        <div class="strength-bar-track">
+                            <div class="strength-bar-fill" id="strengthBarFill"></div>
+                        </div>
+                        <ul class="password-rules-grid">
+                            <li id="rule_length"><i class='bx bx-circle'></i> Mínimo 8 caracteres</li>
+                            <li id="rule_case"><i class='bx bx-circle'></i> Mayúscula y minúscula</li>
+                            <li id="rule_number"><i class='bx bx-circle'></i> Al menos 1 número</li>
+                            <li id="rule_match"><i class='bx bx-circle'></i> Ambas contraseñas coinciden</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+
+            <!-- ─── 05: FORMA DE PAGO Y CONFIRMACIÓN ─── -->
+            <div class="auth-card" data-aos="fade-up">
+                <div class="auth-card-step-head">
+                    <span class="step-badge">05</span>
+                    <div>
+                        <h2 class="step-title">¿CÓMO QUERÉS ABONAR?</h2>
+                        <p class="step-desc">Activá tu membresía ahora online o dejala reservada para pagar en mostrador</p>
+                    </div>
+                </div>
+
+                <div class="auth-form-grid">
+                    <div class="payment-method-grid">
+                        <button type="button" class="payment-option-card active" data-pago="mercadopago">
+                            <div class="payment-icon-box icon-mp"><i class='bx bx-credit-card'></i></div>
+                            <div>
+                                <span class="payment-title">MERCADO PAGO ONLINE</span>
+                                <span class="payment-sub">Activación automática al acreditarse el pago</span>
+                            </div>
+                        </button>
+
+                        <button type="button" class="payment-option-card" data-pago="recepcion">
+                            <div class="payment-icon-box icon-cash"><i class='bx bx-store'></i></div>
+                            <div>
+                                <span class="payment-title">ABONAR EN RECEPCIÓN</span>
+                                <span class="payment-sub">Creás tu cuenta ahora y pagás en el gimnasio (Efectivo o QR)</span>
+                            </div>
+                        </button>
+                    </div>
+
+                    <div class="info-banner-apto">
+                        <i class='bx bx-plus-medical'></i>
+                        <span>Al registrarte contás con <strong>15 días de gracia reglamentaria</strong> para presentar tu apto médico en recepción, donde también tomaremos tu foto para el molinete.</span>
+                    </div>
+
+                    <div class="auth-terms-row">
+                        <input type="checkbox" id="reg_terminos" name="terminos" required>
+                        <label for="reg_terminos">
+                            Acepto los <a href="/terminos/" target="_blank">Términos y Condiciones</a> y la
+                            <a href="/privacidad/" target="_blank">Política de Privacidad</a>.
+                        </label>
+                    </div>
+                    <span class="field-feedback" id="err_terminos"></span>
+
+                    <button type="submit" class="btn-auth-submit" id="btnRegistroSubmit">
+                        <i class='bx bx-credit-card'></i>
+                        <span id="btnRegistroTexto">CREAR CUENTA Y PAGAR CON MERCADO PAGO</span>
+                    </button>
+
+                    <p class="auth-switch-text">
+                        ¿Ya tenés cuenta? <a href="{% url 'login_front' %}">Iniciá sesión acá</a>
+                    </p>
+                </div>
+            </div>
+        </form>
+    </div>
+</section>
+{% endblock %}
+
+{% block modal_consulta %}{% endblock %}
+
+{% block extra_js %}
+<script src="{% static 'js/pages/registro_front.js' %}"></script>
+{% endblock %}

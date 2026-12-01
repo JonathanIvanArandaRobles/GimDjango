@@ -1,0 +1,515 @@
+{% extends 'base_socio.html' %}
+{% load static %}
+
+{% block title %}Clases y Reservas — Panel del Socio | Oeste Fitness Club{% endblock %}
+
+{% block content %}
+<div class="flex flex-col w-full" id="dashboard-clases" data-csrf="{{ csrf_token }}">
+
+  <!-- TOAST DE NOTIFICACIONES (Accesible) -->
+  <div id="actionToast" role="status" aria-live="polite" class="fixed bottom-6 right-6 z-50 transform translate-y-20 opacity-0 transition-all duration-300 pointer-events-none flex items-center gap-space-sm px-space-lg py-space-md bg-inverse-surface text-inverse-on-surface rounded-xl shadow-xl">
+    <span class="material-symbols-outlined text-primary-fixed" id="toastIcon" aria-hidden="true">check_circle</span>
+    <span class="font-label-lg text-label-lg" id="toastMessage">Operación realizada con éxito</span>
+  </div>
+
+  <!-- ENCABEZADO DE PÁGINA Y PUNTAJE DE ASISTENCIA -->
+  <header class="flex flex-col lg:flex-row lg:items-end justify-between gap-space-lg pb-space-xl">
+    <div class="flex flex-col gap-space-2xs">
+      <div class="flex items-center gap-space-xs text-tertiary">
+        <span class="material-symbols-outlined text-[18px]" aria-hidden="true">event_available</span>
+        <span class="font-label-sm text-label-sm uppercase tracking-wider font-bold">Gestión de Turnos y Aforos</span>
+      </div>
+      <h1 class="font-display-lg text-display-lg text-on-surface tracking-tight m-0">Clases y Reservas</h1>
+      <p class="font-body-lg text-body-lg text-secondary max-w-2xl m-0 mt-1">
+        Reservá tus lugares, confirmá tu asistencia 24 hs antes y gestioná tus listas de espera en tiempo real.
+      </p>
+    </div>
+    
+    <!-- Métrica de Salud de Asistencia -->
+    <aside class="flex items-center gap-space-md p-space-md rounded-xl bg-surface-container-lowest shadow-sm border border-surface-container" aria-label="Puntaje de asistencia">
+      <div class="relative w-12 h-12 flex items-center justify-center">
+        <!-- SVG Progress Ring -->
+        <svg class="w-12 h-12 transform -rotate-90" viewBox="0 0 36 36" aria-hidden="true">
+          <path class="text-surface-container" d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831" fill="none" stroke="currentColor" stroke-width="3"></path>
+          <!-- stroke-dasharray controla el porcentaje: "100, 100" es el 100% -->
+          <path class="text-primary-container" d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831" fill="none" stroke="currentColor" stroke-dasharray="{{ metricas.puntaje_asistencia|default:'100' }}, 100" stroke-linecap="round" stroke-width="3"></path>
+        </svg>
+        <span class="absolute font-headline-sm text-headline-sm font-bold text-on-surface">{{ metricas.puntaje_asistencia|default:"100" }}%</span>
+      </div>
+      <dl class="flex flex-col m-0">
+        <dt class="flex items-center gap-1.5 m-0">
+          <span class="w-2 h-2 rounded-full bg-primary-container animate-pulse" aria-hidden="true"></span>
+          <span class="font-label-md text-label-md text-primary font-bold">Reservas habilitadas</span>
+        </dt>
+        <dd class="font-body-sm text-body-sm text-secondary m-0">Puntaje de asistencia: {{ metricas.puntaje_asistencia|default:"100" }}% · Sin penalizaciones</dd>
+      </dl>
+    </aside>
+  </header>
+
+  <!-- BANNER DE REGLAMENTO (NO-SHOW POLICY) -->
+  <section aria-labelledby="heading-reglamento" class="mb-space-2xl">
+    <div class="relative overflow-hidden rounded-xl bg-surface-container-high p-space-lg text-on-surface flex flex-col md:flex-row items-start md:items-center justify-between gap-space-md border border-outline-variant/20">
+      <div class="absolute -left-12 -bottom-12 w-40 h-40 rounded-full bg-primary-container/10 pointer-events-none blur-2xl" aria-hidden="true"></div>
+      
+      <div class="flex items-start gap-space-md z-10">
+        <div class="w-10 h-10 rounded-xl bg-primary-container/20 text-primary flex items-center justify-center shrink-0 mt-0.5" aria-hidden="true">
+          <span class="material-symbols-outlined text-[24px]">verified_user</span>
+        </div>
+        <div class="flex flex-col gap-space-2xs">
+          <h2 id="heading-reglamento" class="font-headline-sm text-headline-sm text-on-surface flex items-center gap-space-xs m-0">
+            Regla de reservas OESTE CLUB
+            <span class="px-space-xs py-0.5 rounded-full bg-primary-container/20 text-on-primary-container font-label-sm text-label-sm">Política No-Show</span>
+          </h2>
+          <p class="font-body-md text-body-md text-secondary leading-relaxed max-w-4xl m-0 mt-1">
+            Para evitar cupos desaprovechados, las reservas deben confirmarse entre <strong>24 hs y hasta 3 hs antes</strong> del inicio de la clase. Si no confirmás, el sistema libera automáticamente el lugar para la lista de espera.<br class="hidden sm:inline" />
+            Faltas reiteradas sin aviso son evaluadas por la administración con posible restricción temporal de reservas.
+          </p>
+        </div>
+      </div>
+      <a class="shrink-0 z-10 flex items-center gap-space-2xs font-label-md text-label-md text-tertiary hover:underline" href="#">
+        <span>Reglamento completo</span>
+        <span class="material-symbols-outlined text-[16px]" aria-hidden="true">chevron_right</span>
+      </a>
+    </div>
+  </section>
+
+  <!-- LAYOUT PRINCIPAL: 8 Columnas (Reservas) + 4 Columnas (Auditoría) -->
+  <div class="grid grid-cols-1 xl:grid-cols-12 gap-space-xl items-start">
+    
+    <!-- COLUMNA IZQUIERDA: Mis Próximas Reservas & Grilla -->
+    <div class="xl:col-span-8 flex flex-col gap-space-2xl">
+      
+      <!-- MIS PRÓXIMAS RESERVAS -->
+      <section aria-labelledby="heading-mis-reservas" class="flex flex-col gap-space-md">
+        <header class="flex items-center justify-between border-b border-surface-container pb-space-xs">
+          <div class="flex items-center gap-space-sm">
+            <span class="material-symbols-outlined text-[22px] text-tertiary" aria-hidden="true">how_to_reg</span>
+            <h2 id="heading-mis-reservas" class="font-headline-lg text-headline-lg text-on-surface m-0">Mis Próximas Reservas</h2>
+          </div>
+          <span class="px-space-sm py-space-2xs rounded-full bg-surface-container font-label-md text-label-md text-secondary">
+            {{ mis_reservas|length|default:"3" }} registradas
+          </span>
+        </header>
+
+        <div class="flex flex-col gap-space-md">
+          <!-- Tarjeta Reserva 1: Pendiente de Confirmación (Acción Inmediata) -->
+          <article class="reserva-item relative rounded-xl bg-surface-container-lowest p-space-lg shadow-sm flex flex-col md:flex-row md:items-center justify-between gap-space-md border border-surface-variant/30 transition-all duration-300">
+            <div class="flex items-start gap-space-md">
+              <time datetime="2026-10-05" class="w-14 h-14 rounded-xl bg-surface-container-low flex flex-col items-center justify-center shrink-0 text-center">
+                <span class="font-label-sm text-label-sm text-secondary uppercase leading-none">LUN</span>
+                <span class="font-display-lg text-display-lg font-bold text-on-surface leading-none mt-1">05</span>
+              </time>
+              <div class="flex flex-col gap-space-2xs">
+                <div class="flex flex-wrap items-center gap-space-xs">
+                  <h3 class="font-headline-md text-headline-md text-on-surface m-0">Funcional</h3>
+                  <span class="text-secondary font-body-sm text-body-sm" aria-hidden="true">•</span>
+                  <span class="font-body-md text-body-md text-secondary">18:00 hs (50 min)</span>
+                  <span class="inline-flex items-center gap-1 px-space-xs py-0.5 rounded-full bg-secondary-container text-on-secondary-fixed font-label-sm text-label-sm font-bold">
+                    <span class="w-1.5 h-1.5 rounded-full bg-tertiary" aria-hidden="true"></span>
+                    🟡 PENDIENTE DE CONFIRMACIÓN
+                  </span>
+                </div>
+                <div class="flex items-center gap-space-sm text-secondary font-body-sm text-body-sm mt-1">
+                  <span class="flex items-center gap-1"><span class="material-symbols-outlined text-[16px]">person</span> Martina López</span>
+                  <span aria-hidden="true">•</span>
+                  <span class="flex items-center gap-1"><span class="material-symbols-outlined text-[16px]">location_on</span> Salón A</span>
+                </div>
+                <p class="flex items-center gap-space-xs mt-space-2xs text-error font-label-sm text-label-sm m-0">
+                  <span class="material-symbols-outlined text-[16px]" aria-hidden="true">alarm</span>
+                  <span>Confirmá tu lugar antes de las 15:00 hs o el cupo se liberará automáticamente.</span>
+                </p>
+              </div>
+            </div>
+            
+            <!-- Actions (JS Refactored via data-action) -->
+            <div class="reserva-acciones flex items-center gap-space-xs shrink-0 self-end md:self-center">
+              <button class="btn-reserva px-space-md py-space-sm rounded-xl font-label-lg text-label-lg text-secondary bg-surface-container-low hover:bg-surface-container hover:text-on-surface transition-colors" data-action="liberar" data-clase="Funcional" type="button">
+                Liberar Cupo
+              </button>
+              <button class="btn-reserva flex items-center gap-space-xs px-space-md py-space-sm rounded-xl font-label-lg text-label-lg bg-primary-container text-on-primary-container hover:opacity-95 shadow-sm transition-all" data-action="confirmar" data-clase="Funcional" type="button">
+                <span class="material-symbols-outlined text-[18px]" aria-hidden="true">task_alt</span> Confirmar Asistencia
+              </button>
+            </div>
+          </article>
+
+          <!-- Tarjeta Reserva 2: En Lista de Espera con Cupo Liberado -->
+          <article class="reserva-item relative overflow-hidden rounded-xl bg-gradient-to-r from-surface-container-low via-surface-container-lowest to-surface-container-low p-space-lg shadow-sm flex flex-col md:flex-row md:items-center justify-between gap-space-md transition-all duration-300">
+            <div class="flex items-start gap-space-md">
+              <time datetime="2026-10-09" class="w-14 h-14 rounded-xl bg-tertiary-container/30 text-on-tertiary-container flex flex-col items-center justify-center shrink-0 text-center">
+                <span class="font-label-sm text-label-sm uppercase leading-none">VIE</span>
+                <span class="font-display-lg text-display-lg font-bold leading-none mt-1">09</span>
+              </time>
+              <div class="flex flex-col gap-space-2xs">
+                <div class="flex flex-wrap items-center gap-space-xs">
+                  <h3 class="font-headline-md text-headline-md text-on-surface m-0">Body Combat</h3>
+                  <span class="text-secondary font-body-sm text-body-sm" aria-hidden="true">•</span>
+                  <span class="font-body-md text-body-md text-secondary">19:00 hs</span>
+                  <span class="inline-flex items-center gap-1 px-space-xs py-0.5 rounded-full bg-primary-fixed/40 text-on-primary-fixed font-label-sm text-label-sm font-bold">
+                    <span class="material-symbols-outlined text-[14px]" aria-hidden="true">celebration</span> ¡CUPO LIBERADO!
+                  </span>
+                </div>
+                <div class="flex items-center gap-space-sm text-secondary font-body-sm text-body-sm mt-1">
+                  <span>Prof. Agustina Pérez</span> <span aria-hidden="true">•</span> <span>Salón Principal</span>
+                </div>
+                <div class="flex items-center gap-space-sm mt-space-2xs">
+                  <span class="font-label-sm text-label-sm text-on-surface font-semibold">Estás 1° en lista de espera. Tiempo para reclamar:</span>
+                  <!-- Timer -->
+                  <span id="countdownTimer" class="inline-flex items-center gap-1 font-label-sm text-label-sm text-error bg-error-container px-space-xs py-0.5 rounded-md font-mono font-bold" data-seconds="1455">
+                    <span class="material-symbols-outlined text-[14px]">timer</span> 24:15 min
+                  </span>
+                </div>
+              </div>
+            </div>
+            
+            <div class="reserva-acciones flex items-center gap-space-xs shrink-0 self-end md:self-center">
+              <button class="btn-reserva px-space-md py-space-sm rounded-xl font-label-lg text-label-lg text-secondary bg-surface-container-low hover:bg-surface-container transition-colors" data-action="ceder" data-clase="Body Combat" type="button">
+                Ceder turno
+              </button>
+              <button class="btn-reserva flex items-center gap-space-xs px-space-md py-space-sm rounded-xl font-label-lg text-label-lg bg-primary-container text-on-primary-container hover:opacity-95 shadow-sm transition-all" data-action="aceptar_espera" data-clase="Body Combat" type="button">
+                <span class="material-symbols-outlined text-[18px]" aria-hidden="true">check_circle</span> Aceptar Cupo
+              </button>
+            </div>
+          </article>
+
+          <!-- Tarjeta Reserva 3: Confirmada y asegurada -->
+          <article class="reserva-item rounded-xl bg-surface-container-lowest p-space-lg shadow-sm flex flex-col md:flex-row md:items-center justify-between gap-space-md border border-surface-variant/30 transition-all duration-300">
+            <div class="flex items-start gap-space-md">
+              <time datetime="2026-10-07" class="w-14 h-14 rounded-xl bg-surface-container-low flex flex-col items-center justify-center shrink-0 text-center">
+                <span class="font-label-sm text-label-sm text-secondary uppercase leading-none">MIÉ</span>
+                <span class="font-display-lg text-display-lg font-bold text-on-surface leading-none mt-1">07</span>
+              </time>
+              <div class="flex flex-col gap-space-2xs">
+                <div class="flex flex-wrap items-center gap-space-xs">
+                  <h3 class="font-headline-md text-headline-md text-on-surface m-0">Spinning Pro</h3>
+                  <span class="text-secondary font-body-sm text-body-sm" aria-hidden="true">•</span>
+                  <span class="font-body-md text-body-md text-secondary">18:00 hs (45 min)</span>
+                  <span class="inline-flex items-center gap-1 px-space-xs py-0.5 rounded-full bg-primary/10 text-primary font-label-sm text-label-sm font-bold">
+                    <span class="material-symbols-outlined text-[14px]" aria-hidden="true">check</span> Confirmada (Cupo asegurado)
+                  </span>
+                </div>
+                <div class="flex items-center gap-space-sm text-secondary font-body-sm text-body-sm mt-1">
+                  <span class="flex items-center gap-1"><span class="material-symbols-outlined text-[16px]">directions_bike</span> Diego Ramírez</span>
+                  <span aria-hidden="true">•</span>
+                  <span>Salón Ciclo · Bici asignada: #14</span>
+                </div>
+              </div>
+            </div>
+            
+            <button class="btn-reserva shrink-0 self-end md:self-center font-label-md text-label-md text-secondary hover:text-error transition-colors px-space-sm py-space-xs rounded-lg hover:bg-surface-container-low" data-action="cancelar_anticipada" type="button">
+              Cancelar con anticipación
+            </button>
+          </article>
+        </div>
+      </section>
+
+      <!-- GRILLA SEMANAL DE CLASES -->
+      <section aria-labelledby="heading-grilla" class="flex flex-col gap-space-lg pt-space-md border-t border-surface-container mt-space-md">
+        <header class="flex flex-col sm:flex-row sm:items-center justify-between gap-space-sm">
+          <div>
+            <h2 id="heading-grilla" class="font-headline-lg text-headline-lg text-on-surface m-0">Grilla Semanal de Clases</h2>
+            <p class="font-body-sm text-body-sm text-secondary m-0">Elegí tu disciplina y asegurá tu turno</p>
+          </div>
+          
+          <!-- Filtro de disciplinas -->
+          <nav aria-label="Filtro de disciplinas" class="flex items-center gap-space-2xs overflow-x-auto pb-1 no-scrollbar">
+            <button class="px-space-sm py-1.5 rounded-full bg-inverse-surface text-inverse-on-surface font-label-md text-label-md shrink-0 focus-visible:ring-2 focus-visible:ring-primary" type="button" aria-pressed="true">Todas</button>
+            <button class="px-space-sm py-1.5 rounded-full bg-surface-container-lowest text-secondary hover:text-on-surface font-label-md text-label-md shrink-0 focus-visible:ring-2 focus-visible:ring-primary" type="button" aria-pressed="false">Funcional</button>
+            <button class="px-space-sm py-1.5 rounded-full bg-surface-container-lowest text-secondary hover:text-on-surface font-label-md text-label-md shrink-0 focus-visible:ring-2 focus-visible:ring-primary" type="button" aria-pressed="false">Spinning</button>
+            <button class="px-space-sm py-1.5 rounded-full bg-surface-container-lowest text-secondary hover:text-on-surface font-label-md text-label-md shrink-0 focus-visible:ring-2 focus-visible:ring-primary" type="button" aria-pressed="false">Combat</button>
+          </nav>
+        </header>
+
+        <!-- Selector de Días -->
+        <div class="grid grid-cols-3 sm:grid-cols-6 gap-space-xs" role="tablist" aria-label="Días de la semana">
+          <button class="flex flex-col items-center justify-center p-space-sm rounded-xl bg-inverse-surface text-inverse-on-surface shadow-sm text-center" role="tab" aria-selected="true" type="button">
+            <span class="font-label-sm text-label-sm opacity-80 uppercase">Hoy</span>
+            <span class="font-headline-md text-headline-md font-bold">Lun 05</span>
+            <span class="w-1.5 h-1.5 rounded-full bg-primary-container mt-1"></span>
+          </button>
+          <button class="flex flex-col items-center justify-center p-space-sm rounded-xl bg-surface-container-lowest hover:bg-surface-container text-on-surface text-center transition-colors" role="tab" aria-selected="false" type="button">
+            <span class="font-label-sm text-label-sm text-secondary uppercase">Día 2</span>
+            <span class="font-headline-md text-headline-md">Mar 06</span>
+          </button>
+          <button class="flex flex-col items-center justify-center p-space-sm rounded-xl bg-surface-container-lowest hover:bg-surface-container text-on-surface text-center transition-colors" role="tab" aria-selected="false" type="button">
+            <span class="font-label-sm text-label-sm text-secondary uppercase">Día 3</span>
+            <span class="font-headline-md text-headline-md">Mié 07</span>
+          </button>
+        </div>
+
+        <!-- Tarjetas de Clases (Grilla) -->
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-space-md">
+          
+          <!-- Clase 1: Disponible -->
+          <article class="rounded-xl bg-surface-container-lowest p-space-lg shadow-sm flex flex-col justify-between gap-space-md hover:shadow-md transition-shadow border border-surface-variant/30">
+            <div class="flex flex-col gap-space-sm">
+              <header class="flex items-center justify-between">
+                <time datetime="17:00" class="font-display-lg text-headline-lg font-bold text-on-surface">17:00 <span class="font-body-sm text-body-sm text-secondary font-normal">hs</span></time>
+                <span class="px-space-xs py-0.5 rounded-full bg-surface-container-low font-label-sm text-label-sm text-primary font-bold">16 / 20 cupos</span>
+              </header>
+              <div class="flex flex-col">
+                <h3 class="font-headline-md text-headline-md text-on-surface m-0">FUNCIONAL CIRCUIT</h3>
+                <span class="font-body-sm text-body-sm text-secondary mt-0.5">Prof. Martina López · Salón A</span>
+              </div>
+              <div class="flex flex-wrap items-center gap-space-xs text-secondary font-body-sm text-body-sm pt-space-xs">
+                <span class="inline-flex items-center gap-1 bg-surface-container-low px-space-xs py-1 rounded-md"><span class="material-symbols-outlined text-[15px]" aria-hidden="true">timer</span> 50 min</span>
+                <span class="inline-flex items-center gap-1 bg-surface-container-low px-space-xs py-1 rounded-md"><span class="material-symbols-outlined text-[15px] text-tertiary" aria-hidden="true">bolt</span> Intensidad Alta</span>
+              </div>
+            </div>
+            <div class="flex flex-col gap-1">
+              <div class="w-full bg-surface-container h-1.5 rounded-full overflow-hidden" role="progressbar" aria-valuenow="80" aria-valuemin="0" aria-valuemax="100">
+                <div class="bg-primary-container h-full rounded-full" style="width: 80%"></div>
+              </div>
+              <footer class="flex items-center justify-between pt-space-2xs">
+                <span class="font-label-sm text-label-sm text-secondary">Cupos restantes: 4</span>
+                <button class="btn-grilla px-space-md py-space-xs rounded-xl font-label-lg text-label-lg bg-primary-container text-on-primary-container hover:opacity-95 shadow-sm transition-all" data-action="reservar" data-clase="Funcional 17:00" type="button">
+                  Reservar Cupo
+                </button>
+              </footer>
+            </div>
+          </article>
+
+          <!-- Clase 2: Completa (Lista de espera) -->
+          <article class="rounded-xl bg-surface-container-lowest p-space-lg shadow-sm flex flex-col justify-between gap-space-md hover:shadow-md transition-shadow border border-surface-variant/30">
+            <div class="flex flex-col gap-space-sm">
+              <header class="flex items-center justify-between">
+                <time datetime="18:00" class="font-display-lg text-headline-lg font-bold text-on-surface">18:00 <span class="font-body-sm text-body-sm text-secondary font-normal">hs</span></time>
+                <span class="px-space-xs py-0.5 rounded-full bg-secondary-container text-on-secondary-fixed font-label-sm text-label-sm font-bold">20 / 20 COMPLETA</span>
+              </header>
+              <div class="flex flex-col">
+                <h3 class="font-headline-md text-headline-md text-on-surface m-0">SPINNING PRO</h3>
+                <span class="font-body-sm text-body-sm text-secondary mt-0.5">Prof. Diego Ramírez · Salón Ciclo</span>
+              </div>
+              <div class="flex flex-wrap items-center gap-space-xs text-secondary font-body-sm text-body-sm pt-space-xs">
+                <span class="inline-flex items-center gap-1 bg-surface-container-low px-space-xs py-1 rounded-md"><span class="material-symbols-outlined text-[15px]" aria-hidden="true">timer</span> 45 min</span>
+                <span class="inline-flex items-center gap-1 bg-surface-container-low px-space-xs py-1 rounded-md"><span class="material-symbols-outlined text-[15px] text-error" aria-hidden="true">local_fire_department</span> Cardio Max</span>
+              </div>
+            </div>
+            <div class="flex flex-col gap-1">
+              <div class="w-full bg-surface-container h-1.5 rounded-full overflow-hidden" role="progressbar" aria-valuenow="100" aria-valuemin="0" aria-valuemax="100">
+                <div class="bg-secondary h-full rounded-full" style="width: 100%"></div>
+              </div>
+              <footer class="flex items-center justify-between pt-space-2xs">
+                <span class="font-label-sm text-label-sm text-secondary">2 personas en espera</span>
+                <button class="btn-grilla px-space-md py-space-xs rounded-xl font-label-lg text-label-lg bg-surface-container-low text-on-surface hover:bg-surface-container transition-colors" data-action="espera" data-clase="Spinning 18:00" type="button">
+                  Unirme a Espera (2)
+                </button>
+              </footer>
+            </div>
+          </article>
+
+        </div>
+      </section>
+
+    </div>
+
+    <!-- COLUMNA DERECHA: Auditoría y Sedes -->
+    <aside class="xl:col-span-4 flex flex-col gap-space-xl" aria-label="Información de la sede y asistencia">
+      
+      <!-- Sede Atmosphere -->
+      <article class="rounded-xl overflow-hidden bg-surface-container-lowest shadow-sm flex flex-col">
+        <figure class="relative h-44 w-full m-0">
+          <img class="w-full h-full object-cover" alt="Instalaciones de Oeste Fitness Club Sede San Justo" src="https://lh3.googleusercontent.com/aida-public/AB6AXuBs23gCsVn9a9zsjn8TOFy7CVQ3uFL1EVtw9hss-w8wBpMU1zaQPPz3r-cBbLwmal1cTrJBwqZC6ZT6oPvEk-s8fEG6vuZX1-f2FIPD-tmjRZmxlJ1qVliWKhNSDPlm37JCz9RorjgpDKoQHwO1tJdtVuv3rP4Ru9ppfSf5zEjgm-qaEarUcOxAkvwsPfX3RimVSqBKz5XbzNO66l9gFiByn4Nt7aZdgj9PZ3ks4gK03vRk39hAktfx" />
+          <figcaption class="absolute inset-0 bg-gradient-to-t from-inverse-surface/90 via-inverse-surface/30 to-transparent flex items-end p-space-md">
+            <div class="flex flex-col">
+              <span class="font-label-sm text-label-sm text-primary-fixed uppercase tracking-wider font-bold">Tu Sede Principal</span>
+              <span class="font-headline-md text-headline-md text-surface-container-lowest font-bold">Sede San Justo · Salones A y B</span>
+            </div>
+          </figcaption>
+        </figure>
+        <div class="p-space-md flex items-center justify-between text-secondary font-body-sm text-body-sm border-t border-surface-container">
+          <span class="flex items-center gap-1"><span class="material-symbols-outlined text-[16px] text-tertiary" aria-hidden="true">air</span> Climatización activa</span>
+          <span class="flex items-center gap-1"><span class="material-symbols-outlined text-[16px] text-primary" aria-hidden="true">groups</span> Aforo al 65%</span>
+        </div>
+      </article>
+
+      <!-- Historial de Asistencia / Auditoría -->
+      <section aria-labelledby="heading-historial-asistencia" class="rounded-xl bg-surface-container-lowest p-space-lg shadow-sm flex flex-col gap-space-md">
+        <header class="flex items-center justify-between">
+          <div class="flex items-center gap-space-xs">
+            <span class="material-symbols-outlined text-primary text-[20px]" aria-hidden="true">fact_check</span>
+            <h3 id="heading-historial-asistencia" class="font-headline-md text-headline-md text-on-surface m-0">Historial de Asistencia</h3>
+          </div>
+          <button class="font-label-sm text-label-sm text-tertiary hover:underline bg-transparent border-0 cursor-pointer" type="button">Ver todo</button>
+        </header>
+        
+        <p class="font-body-sm text-body-sm text-secondary m-0">Registro de clases recientes auditadas por el staff:</p>
+        
+        <ul class="flex flex-col gap-space-sm m-0 p-0 list-none">
+          <li class="flex items-start justify-between gap-space-sm p-space-sm rounded-xl bg-surface-container-low">
+            <div class="flex items-start gap-space-xs">
+              <span class="material-symbols-outlined text-primary text-[20px] mt-0.5" aria-hidden="true">check_circle</span>
+              <div class="flex flex-col">
+                <span class="font-label-lg text-label-lg text-on-surface">Funcional (18:00 hs)</span>
+                <span class="font-body-sm text-body-sm text-secondary">28 de Septiembre</span>
+              </div>
+            </div>
+            <span class="font-label-sm text-label-sm bg-primary/10 text-primary px-space-xs py-0.5 rounded-full font-bold">PRESENTE</span>
+          </li>
+          <li class="flex items-start justify-between gap-space-sm p-space-sm rounded-xl bg-surface-container-low">
+            <div class="flex items-start gap-space-xs">
+              <span class="material-symbols-outlined text-secondary text-[20px] mt-0.5" aria-hidden="true">free_cancellation</span>
+              <div class="flex flex-col">
+                <span class="font-label-lg text-label-lg text-on-surface">Body Combat (19:00 hs)</span>
+                <span class="font-body-sm text-body-sm text-secondary">21 de Septiembre</span>
+              </div>
+            </div>
+            <span class="font-label-sm text-label-sm bg-surface-container text-secondary px-space-xs py-0.5 rounded-full font-bold">LIBERADA</span>
+          </li>
+        </ul>
+
+        <div class="p-space-sm rounded-xl bg-surface-container flex items-start gap-space-xs text-on-surface-variant font-body-sm text-body-sm mt-space-2xs">
+          <span class="material-symbols-outlined text-[18px] shrink-0 text-secondary mt-0.5" aria-hidden="true">info</span>
+          <span><strong>Aviso:</strong> La asistencia a clase es corroborada exclusivamente por el profesor al inicio de cada actividad, independiente del molinete.</span>
+        </div>
+      </section>
+
+      <!-- Soporte WhatsApp -->
+      <section aria-labelledby="heading-soporte" class="rounded-xl bg-surface-container-high p-space-lg flex flex-col gap-space-sm text-on-surface">
+        <header class="flex items-center gap-space-xs">
+          <span class="material-symbols-outlined text-primary-container text-[22px]" aria-hidden="true">contact_support</span>
+          <h3 id="heading-soporte" class="font-headline-sm text-headline-sm font-bold m-0">¿Problemas con tu reserva?</h3>
+        </header>
+        <p class="font-body-sm text-body-sm text-secondary leading-relaxed m-0">
+          Si tuviste un inconveniente médico imprevisto para asistir o necesitás liberar cupo fuera de término, contactá a la recepción vía WhatsApp para no afectar tu puntaje.
+        </p>
+        <a href="https://wa.me/5491112345678" target="_blank" class="w-full flex items-center justify-center gap-space-xs px-space-md py-space-sm rounded-xl font-label-lg text-label-lg bg-surface-container-lowest hover:bg-surface-container transition-colors text-on-surface mt-space-xs shadow-sm">
+          <span class="material-symbols-outlined text-[18px] text-primary" aria-hidden="true">chat</span>
+          <span>Chatear con Recepción San Justo</span>
+        </a>
+      </section>
+
+    </aside>
+
+  </div>
+</div>
+{% endblock content %}
+
+{% block extra_js %}
+<script>
+document.addEventListener('DOMContentLoaded', () => {
+  /* =========================================================================
+     JAVASCRIPT: EVENT LISTENERS & LOGICA DE CLASES
+     ========================================================================= */
+
+  const csrfToken = document.querySelector('#dashboard-clases')?.dataset?.csrf || '';
+  
+  // 1. Manejo del Toast (Notificación de sistema)
+  const toast = document.getElementById('actionToast');
+  const toastMessage = document.getElementById('toastMessage');
+  const toastIcon = document.getElementById('toastIcon');
+
+  const showToast = (message, isSuccess = true) => {
+    toastMessage.innerText = message;
+    toastIcon.innerText = isSuccess ? 'check_circle' : 'info';
+    toastIcon.className = isSuccess ? 'material-symbols-outlined text-primary-fixed' : 'material-symbols-outlined text-error';
+
+    toast.classList.remove('translate-y-20', 'opacity-0');
+    toast.classList.add('translate-y-0', 'opacity-100');
+
+    // Ocultar después de 3.5 segundos
+    setTimeout(() => {
+      toast.classList.add('translate-y-20', 'opacity-0');
+      toast.classList.remove('translate-y-0', 'opacity-100');
+    }, 3500);
+  };
+
+  // 2. Lógica para Mis Próximas Reservas (Acciones en tarjetas)
+  const botonesReserva = document.querySelectorAll('.btn-reserva');
+  
+  botonesReserva.forEach(btn => {
+    btn.addEventListener('click', async function() {
+      const accion = this.getAttribute('data-action');
+      const nombreClase = this.getAttribute('data-clase') || 'la clase';
+      const container = this.closest('.reserva-item');
+
+      // Bloquear botón para evitar doble click
+      this.disabled = true;
+
+      switch(accion) {
+        case 'confirmar':
+          container.style.transition = 'all 0.3s ease';
+          container.classList.add('scale-[0.99]', 'opacity-90');
+          setTimeout(() => {
+            container.classList.remove('scale-[0.99]', 'opacity-90');
+            // En un caso real, acá se cambiaría el DOM o se recargaría parcial
+            showToast(`¡Asistencia confirmada para ${nombreClase}! Te esperamos en el salón.`);
+            this.closest('.reserva-acciones').innerHTML = `<span class="px-space-sm py-space-xs font-label-md text-secondary">Cupo asegurado</span>`;
+          }, 200);
+          break;
+
+        case 'liberar':
+        case 'ceder':
+        case 'cancelar_anticipada':
+          let mensajeConfirmacion = `¿Seguro que deseas liberar tu lugar para ${nombreClase}?`;
+          if(accion === 'cancelar_anticipada') {
+            mensajeConfirmacion = '¿Confirmás la cancelación anticipada? Al ser con más de 6 hs de anticipación, no afecta tu puntaje de 100%.';
+          }
+
+          if (confirm(mensajeConfirmacion)) {
+            container.style.opacity = '0';
+            container.style.transform = 'scale(0.95)';
+            setTimeout(() => {
+              container.remove();
+              showToast(`Cupo liberado para ${nombreClase}. Lista de espera notificada.`, false);
+            }, 300);
+          } else {
+            this.disabled = false;
+          }
+          break;
+
+        case 'aceptar_espera':
+          showToast(`¡Cupo asegurado para ${nombreClase}! Ya podés asistir.`);
+          container.classList.add('ring-2', 'ring-primary-container');
+          this.closest('.reserva-acciones').innerHTML = `<span class="px-space-sm py-space-xs font-label-md text-primary font-bold">¡Lugar tuyo!</span>`;
+          const timerSpan = container.querySelector('#countdownTimer');
+          if(timerSpan) timerSpan.remove();
+          break;
+      }
+    });
+  });
+
+  // 3. Lógica para la Grilla de Clases
+  const botonesGrilla = document.querySelectorAll('.btn-grilla');
+  
+  botonesGrilla.forEach(btn => {
+    btn.addEventListener('click', function() {
+      const accion = this.getAttribute('data-action');
+      const nombreClase = this.getAttribute('data-clase') || 'la clase';
+
+      this.disabled = true;
+
+      if (accion === 'reservar') {
+        this.innerText = "¡Reservado!";
+        this.classList.remove('bg-primary-container', 'text-on-primary-container');
+        this.classList.add('bg-surface-container', 'text-secondary');
+        showToast(`Lugar reservado para ${nombreClase}. Recordá confirmar 24 hs antes.`);
+      } else if (accion === 'espera') {
+        this.innerText = "En espera (Pos. 3)";
+        showToast(`Te sumaste a la lista de espera para ${nombreClase}. Te avisaremos si se libera un cupo.`, false);
+      }
+    });
+  });
+
+  // 4. Timer simple para lista de espera (Cuenta regresiva)
+  const timerElement = document.getElementById('countdownTimer');
+  if (timerElement) {
+    let seconds = parseInt(timerElement.getAttribute('data-seconds')) || (24 * 60 + 15);
+    
+    const interval = setInterval(() => {
+      if (seconds <= 0) {
+        clearInterval(interval);
+        timerElement.innerHTML = `<span class="material-symbols-outlined text-[14px]">timer_off</span> Expirado`;
+        timerElement.classList.replace('text-error', 'text-secondary');
+        timerElement.classList.replace('bg-error-container', 'bg-surface-container');
+        return;
+      }
+      seconds--;
+      const mins = Math.floor(seconds / 60);
+      const secs = seconds % 60;
+      timerElement.innerHTML = `<span class="material-symbols-outlined text-[14px]">timer</span> ${mins}:${secs < 10 ? '0' : ''}${secs} min`;
+    }, 1000);
+  }
+
+});
+</script>
+{% endblock %}

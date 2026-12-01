@@ -125,18 +125,19 @@
                         <ul class="dropdown-menu">
                             <li><a href="{% url 'contacto_front' %}#ubicacion"><i class='bx bx-map-pin'></i> Dónde encontrarnos</a></li>
                             <li><a href="{% url 'contacto_front' %}#faq"><i class='bx bx-help-circle'></i> Preguntas frecuentes</a></li>
+                            <li><a href="{% url 'contacto_front' %}#form"><i class='bx bx-envelope'></i> Contactanos</a></li>
                         </ul>
                     </li>
                 </ul>
 
-                <button type="button" class="nav-cta-wa mobile-cta btn-abrir-consulta">
-                    CONSULTA DIRECTA
-                </button>
+                <a href="{% url 'login_front' %}" class="nav-cta-wa mobile-cta">
+                    INICIAR SESIÓN
+                </a>
             </div>
 
-            <button type="button" class="nav-cta-wa btn-abrir-consulta">
-                CONSULTA DIRECTA
-            </button>
+            <a href="{% url 'login_front' %}" class="nav-cta-wa">
+                INICIAR SESIÓN
+            </a>
 
             <button class="hamburger" id="hamburger" aria-label="Abrir menú de navegación">
                 <i class='bx bx-menu'></i>
@@ -163,7 +164,7 @@
                     <i class='bx bxl-whatsapp socio-wa-icon-title'></i>
                     <h2 class="modal-title">CONSULTA DIRECTA</h2>
                 </div>
-                <p class="modal-description">Completá este breve formulario para chatear directamente por WhatsApp.</p>
+                <p class="modal-description">Completá este breve formulario para enviarnos directamente por WhatsApp.</p>
             </div>
             <form id="consultaWaForm" class="socio-form-grid">
                 <div class="form-group">
@@ -174,17 +175,20 @@
                     <label for="ws_interes">¿Qué te interesa? <span class="req">*</span></label>
                     <select id="ws_interes" required>
                         <option value="">Seleccioná una opción</option>
+                        <option value="Pilates">Pilates</option>
                         <option value="Musculación">Musculación</option>
-                        <option value="Funcional">Funcional</option>
-                        <option value="Quiero conocer precios">Quiero conocer precios</option>
+                        <option value="Clases Grupales">Clases Grupales</option>
+                        <option value="Promociones">Promociones</option>
+                        <option value="Descuentos">Descuentos</option>
+                        <option value="Precios">Precios</option>
                         <option value="Otro">Otro</option>
                     </select>
                 </div>
                 <div class="form-group">
                     <label for="ws_mensaje_c">Mensaje <span class="opt">(opcional)</span></label>
-                    <textarea id="ws_mensaje_c" placeholder="Ej: Quisiera saber horarios..." rows="3"></textarea>
+                    <textarea id="ws_mensaje_c" placeholder="Ej: Quisiera saber horarios de Funcional..." rows="3"></textarea>
                 </div>
-                <button type="submit" class="btn-primary btn-wa btn-socio-submit">
+                <button type="submit" class="btn-socio-submit">
                     <i class='bx bxl-whatsapp'></i> ENVIAR
                 </button>
             </form>
@@ -205,9 +209,13 @@
                         Más salud, más energía y más comunidad en San Justo. Un gimnasio para todos.
                     </p>
                     <div class="footer-social-icons">
-                        <a href="{{ info_contacto.instagram|default:'https://instagram.com/oestefitnessclub' }}" target="_blank" aria-label="Instagram"><i class='bx bxl-instagram'></i></a>
-                        <a href="{{ info_contacto.facebook|default:'https://facebook.com/oestefitnessclub' }}" target="_blank" aria-label="Facebook"><i class='bx bxl-facebook'></i></a>
-                        <a href="{{ info_contacto.tiktok|default:'https://tiktok.com/@oestefitnessclub' }}" target="_blank" aria-label="TikTok"><i class='bx bxl-tiktok'></i></a>
+                        {% for red in info_contacto.redes.all %}
+                            <a href="{{ red.url }}" target="_blank" aria-label="{{ red.nombre }}">
+                                <i class='bx {{ red.icono }}'></i>
+                            </a>
+                        {% empty %}
+                            <a href="#" aria-label="Web"><i class='bx bx-link'></i></a>
+                        {% endfor %}
                     </div>
                 </div>
 

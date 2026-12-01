@@ -1,0 +1,392 @@
+{% extends 'base_socio.html' %}
+{% load static %}
+
+{% block title %}Centro de Soporte y WhatsApp — Panel del Socio | Oeste Fitness Club{% endblock %}
+
+{% block content %}
+<div class="flex flex-col w-full" id="dashboard-soporte" data-csrf="{{ csrf_token }}">
+
+  <!-- ENCABEZADO DE PÁGINA -->
+  <header class="w-full pt-space-md pb-space-lg flex flex-col md:flex-row md:items-end justify-between gap-space-md">
+    <div class="flex flex-col">
+      <div class="flex items-center gap-space-xs mb-space-2xs">
+        <span class="inline-flex items-center gap-1.5 px-space-xs py-space-2xs rounded-full bg-primary-container/20 text-on-primary-container font-label-sm text-label-sm font-bold uppercase tracking-wider">
+          <span class="w-2 h-2 rounded-full bg-primary-container animate-ping" aria-hidden="true"></span>
+          Atención Directa • Sin Tickets
+        </span>
+        <span class="text-secondary font-label-sm text-label-sm uppercase tracking-wider">• Sede {{ socio.sede|default:"San Justo" }}</span>
+      </div>
+      <h1 class="font-display-lg text-display-lg font-extrabold text-on-surface tracking-tight leading-tight m-0">
+        Centro de Soporte & WhatsApp
+      </h1>
+      <p class="font-body-lg text-body-lg text-secondary max-w-2xl mt-1 m-0">
+        Hablá directo con el staff de recepción, tus profesores o administración. Respuestas en tiempo real, de humano a humano.
+      </p>
+    </div>
+    
+    <div class="flex items-center gap-space-sm shrink-0">
+      <!-- Enlace WhatsApp General con datos de Django -->
+      <a class="inline-flex items-center gap-space-xs px-space-lg py-space-sm rounded-xl bg-primary-container text-on-primary-container font-label-lg text-label-lg hover:brightness-105 active:scale-95 transition-all shadow-md"
+        href="https://wa.me/5491138402910?text=Hola,%20soy%20{{ request.user.first_name|default:'Juan' }}%20(Socio%20{{ socio.numero_socio|default:'#OF-8492' }}).%20Necesito%20ayuda%20con%20mi%20cuenta%20de%20OESTE%20FITNESS."
+        rel="noopener noreferrer" target="_blank">
+        <span class="material-symbols-outlined text-[20px]" style="font-variation-settings: 'FILL' 1;" aria-hidden="true">chat</span>
+        <span>WhatsApp General Rápido</span>
+      </a>
+    </div>
+  </header>
+
+  <!-- BARRA DE ESTADO EN VIVO -->
+  <section aria-label="Estado de atención en recepción" class="w-full mb-space-xl">
+    <div class="w-full bg-surface-container-lowest rounded-xl p-space-md sm:p-space-lg shadow-sm flex flex-col lg:flex-row lg:items-center justify-between gap-space-md">
+      <div class="flex items-center gap-space-md">
+        <div class="relative shrink-0 w-12 h-12 rounded-xl bg-primary/10 flex items-center justify-center text-primary" aria-hidden="true">
+          <span class="material-symbols-outlined text-[28px]" style="font-variation-settings: 'FILL' 1;">support_agent</span>
+          <span class="absolute -top-1 -right-1 w-3.5 h-3.5 bg-primary-container rounded-full border-2 border-surface-container-lowest"></span>
+        </div>
+        <div class="flex flex-col">
+          <div class="flex items-center gap-space-xs">
+            <span class="w-2 h-2 rounded-full bg-primary-container" aria-hidden="true"></span>
+            <span class="font-headline-sm text-headline-sm text-on-surface">Recepción disponible en vivo</span>
+            <span class="px-space-xs py-0.5 rounded-full bg-surface-container-high text-primary font-label-sm text-label-sm font-bold">&lt; 5 min de espera</span>
+          </div>
+          <span class="font-body-md text-body-md text-secondary">
+            Lunes a Viernes 07:00 a 22:30 hs • Sábados 08:00 a 20:00 hs • Staff en Sede {{ socio.sede|default:"San Justo" }}
+          </span>
+        </div>
+      </div>
+      
+      <!-- Ficha rápida del socio -->
+      <div class="flex items-center gap-space-sm self-start lg:self-center bg-surface-container-low px-space-md py-space-xs rounded-xl">
+        <div class="flex flex-col text-left">
+          <span class="font-label-sm text-label-sm text-secondary uppercase tracking-wider">Tu ficha automática</span>
+          <span class="font-label-md text-label-md text-on-surface font-bold">{{ request.user.get_full_name|default:"Juan Pérez" }} • {{ socio.numero_socio|default:"#OF-8492" }}</span>
+        </div>
+        <span class="material-symbols-outlined text-[20px] text-primary" style="font-variation-settings: 'FILL' 1;" aria-hidden="true">badge</span>
+      </div>
+    </div>
+  </section>
+
+  <!-- LAYOUT PRINCIPAL (8 COLUMNAS + 4 COLUMNAS) -->
+  <div class="grid grid-cols-1 lg:grid-cols-12 gap-space-xl items-start">
+    
+    <!-- COLUMNA IZQUIERDA: Canales Directos y FAQs (Span 8) -->
+    <div class="lg:col-span-8 flex flex-col gap-space-xl">
+      
+      <!-- HEADER CANALES -->
+      <header class="flex flex-col gap-1">
+        <div class="flex items-center justify-between">
+          <h2 class="font-headline-lg text-headline-lg text-on-surface flex items-center gap-space-xs m-0">
+            <span class="material-symbols-outlined text-primary text-[24px]" aria-hidden="true">send_to_mobile</span>
+            Canales directos por área
+          </h2>
+          <span class="font-body-sm text-body-sm text-secondary">Clic para abrir chat con mensaje pre-armado</span>
+        </div>
+        <p class="font-body-md text-body-md text-secondary m-0">
+          Seleccioná el área adecuada para derivar tu mensaje directo al personal de guardia sin intermediarios.
+        </p>
+      </header>
+      
+      <!-- GRID DE CANALES WHATSAPP -->
+      <section aria-label="Lista de áreas de contacto" class="grid grid-cols-1 sm:grid-cols-2 gap-space-md">
+        
+        <!-- Canal 1: Pagos y Membresías -->
+        <article class="bg-surface-container-lowest rounded-xl p-space-lg flex flex-col justify-between shadow-sm hover:shadow-md transition-all group">
+          <div class="flex flex-col">
+            <header class="flex items-center justify-between mb-space-sm">
+              <div class="w-11 h-11 rounded-xl bg-tertiary/10 text-tertiary flex items-center justify-center group-hover:scale-105 transition-transform" aria-hidden="true">
+                <span class="material-symbols-outlined text-[24px]">payments</span>
+              </div>
+              <span class="px-space-xs py-space-2xs rounded-full bg-surface-container font-label-sm text-label-sm text-secondary">
+                Administración
+              </span>
+            </header>
+            <h3 class="font-headline-sm text-headline-sm text-on-surface mb-1 m-0">Pagos y Membresías</h3>
+            <p class="font-body-sm text-body-sm text-secondary mb-space-md m-0">
+              Dudas sobre débito automático, facturación, transferencias, promociones y renovación de pase semestral.
+            </p>
+            <div class="bg-surface-container-low rounded-lg p-space-sm mb-space-md">
+              <span class="font-label-sm text-label-sm text-secondary uppercase block mb-1">Mensaje preparado:</span>
+              <p class="font-body-sm text-body-sm text-on-surface italic line-clamp-2 m-0">
+                "Hola, soy {{ request.user.first_name|default:'Juan' }} ({{ socio.numero_socio|default:'#OF-8492' }}). Necesito asistencia con el pago o renovación de mi membresía..."
+              </p>
+            </div>
+          </div>
+          <a class="w-full flex items-center justify-center gap-space-xs py-space-sm rounded-xl bg-primary-container text-on-primary-container font-label-lg text-label-lg hover:brightness-105 transition-all"
+            href="https://wa.me/5491138402910?text=Hola,%20soy%20{{ request.user.get_full_name|default:'Juan Pérez' }}%20(Socio%20{{ socio.numero_socio|default:'#OF-8492' }}).%20Necesito%20asistencia%20con%20el%20pago%20o%20renovaci%C3%B3n%20de%20mi%20membres%C3%ADa."
+            rel="noopener noreferrer" target="_blank">
+            <span class="material-symbols-outlined text-[18px]" aria-hidden="true">chat</span>
+            <span>Abrir WhatsApp Pagos</span>
+          </a>
+        </article>
+
+        <!-- Canal 2: Reservas y Clases -->
+        <article class="bg-surface-container-lowest rounded-xl p-space-lg flex flex-col justify-between shadow-sm hover:shadow-md transition-all group">
+          <div class="flex flex-col">
+            <header class="flex items-center justify-between mb-space-sm">
+              <div class="w-11 h-11 rounded-xl bg-primary/10 text-primary flex items-center justify-center group-hover:scale-105 transition-transform" aria-hidden="true">
+                <span class="material-symbols-outlined text-[24px]">calendar_month</span>
+              </div>
+              <span class="px-space-xs py-space-2xs rounded-full bg-surface-container font-label-sm text-label-sm text-secondary">
+                Coordinación
+              </span>
+            </header>
+            <h3 class="font-headline-sm text-headline-sm text-on-surface mb-1 m-0">Reservas y Clases Grupales</h3>
+            <p class="font-body-sm text-body-sm text-secondary mb-space-md m-0">
+              Cupos para Spinning, Funcional, Yoga o Pilates, cancelación tardía justificada y lista de espera.
+            </p>
+            <div class="bg-surface-container-low rounded-lg p-space-sm mb-space-md">
+              <span class="font-label-sm text-label-sm text-secondary uppercase block mb-1">Mensaje preparado:</span>
+              <p class="font-body-sm text-body-sm text-on-surface italic line-clamp-2 m-0">
+                "Hola, soy {{ request.user.first_name|default:'Juan' }} ({{ socio.numero_socio|default:'#OF-8492' }}). Tengo una consulta sobre una reserva..."
+              </p>
+            </div>
+          </div>
+          <a class="w-full flex items-center justify-center gap-space-xs py-space-sm rounded-xl bg-primary-container text-on-primary-container font-label-lg text-label-lg hover:brightness-105 transition-all"
+            href="https://wa.me/5491138402910?text=Hola,%20soy%20{{ request.user.get_full_name|default:'Juan Pérez' }}%20(Socio%20{{ socio.numero_socio|default:'#OF-8492' }}).%20Tengo%20una%20consulta%20sobre%20una%20reserva%20o%20cupo."
+            rel="noopener noreferrer" target="_blank">
+            <span class="material-symbols-outlined text-[18px]" aria-hidden="true">chat</span>
+            <span>Abrir WhatsApp Reservas</span>
+          </a>
+        </article>
+
+        <!-- Canal 3: Rutinas y Profesores -->
+        <article class="bg-surface-container-lowest rounded-xl p-space-lg flex flex-col justify-between shadow-sm hover:shadow-md transition-all group">
+          <div class="flex flex-col">
+            <header class="flex items-center justify-between mb-space-sm">
+              <div class="w-11 h-11 rounded-xl bg-secondary-container text-on-secondary-fixed flex items-center justify-center group-hover:scale-105 transition-transform" aria-hidden="true">
+                <span class="material-symbols-outlined text-[24px]">fitness_center</span>
+              </div>
+              <span class="px-space-xs py-space-2xs rounded-full bg-surface-container font-label-sm text-label-sm text-secondary">
+                Staff Técnico
+              </span>
+            </header>
+            <h3 class="font-headline-sm text-headline-sm text-on-surface mb-1 m-0">Rutina y Entrenamiento</h3>
+            <p class="font-body-sm text-body-sm text-secondary mb-space-md m-0">
+              Ajustes de carga, molestias físicas, cambio de plan mensual o técnicas de ejecución.
+            </p>
+            <div class="bg-surface-container-low rounded-lg p-space-sm mb-space-md">
+              <span class="font-label-sm text-label-sm text-secondary uppercase block mb-1">Mensaje preparado:</span>
+              <p class="font-body-sm text-body-sm text-on-surface italic line-clamp-2 m-0">
+                "Hola, quisiera dejarle una consulta al profe sobre mi rutina ({{ socio.numero_socio|default:'#OF-8492' }})..."
+              </p>
+            </div>
+          </div>
+          <a class="w-full flex items-center justify-center gap-space-xs py-space-sm rounded-xl bg-primary-container text-on-primary-container font-label-lg text-label-lg hover:brightness-105 transition-all"
+            href="https://wa.me/5491138402910?text=Hola,%20quisiera%20dejarle%20una%20consulta%20a%20mi%20profesor%20sobre%20mi%20rutina%20({{ request.user.get_full_name|default:'Juan Pérez' }}%20-%20{{ socio.numero_socio|default:'#OF-8492' }})."
+            rel="noopener noreferrer" target="_blank">
+            <span class="material-symbols-outlined text-[18px]" aria-hidden="true">chat</span>
+            <span>Consultar con Entrenador</span>
+          </a>
+        </article>
+
+        <!-- Canal 4: Molinete y Acceso -->
+        <article class="bg-surface-container-lowest rounded-xl p-space-lg flex flex-col justify-between shadow-sm hover:shadow-md transition-all group">
+          <div class="flex flex-col">
+            <header class="flex items-center justify-between mb-space-sm">
+              <div class="w-11 h-11 rounded-xl bg-surface-container text-on-surface flex items-center justify-center group-hover:scale-105 transition-transform" aria-hidden="true">
+                <span class="material-symbols-outlined text-[24px]">sensor_door</span>
+              </div>
+              <span class="px-space-xs py-space-2xs rounded-full bg-primary/10 font-label-sm text-label-sm text-primary font-bold">
+                Respuesta Inmediata
+              </span>
+            </header>
+            <h3 class="font-headline-sm text-headline-sm text-on-surface mb-1 m-0">Acceso y Molinete</h3>
+            <p class="font-body-sm text-body-sm text-secondary mb-space-md m-0">
+              Falla de lectura de DNI, registro biométrico facial en sede o activación de app para apertura automática.
+            </p>
+            <div class="bg-surface-container-low rounded-lg p-space-sm mb-space-md">
+              <span class="font-label-sm text-label-sm text-secondary uppercase block mb-1">Mensaje preparado:</span>
+              <p class="font-body-sm text-body-sm text-on-surface italic line-clamp-2 m-0">
+                "Hola, tuve un inconveniente con el molinete (Socio {{ request.user.first_name|default:'Juan' }} {{ socio.numero_socio|default:'#OF-8492' }})..."
+              </p>
+            </div>
+          </div>
+          <a class="w-full flex items-center justify-center gap-space-xs py-space-sm rounded-xl bg-primary-container text-on-primary-container font-label-lg text-label-lg hover:brightness-105 transition-all"
+            href="https://wa.me/5491138402910?text=Hola,%20tuve%20un%20inconveniente%20con%20el%20molinete%20en%20Sede%20{{ socio.sede|default:'San Justo' }}%20({{ request.user.get_full_name|default:'Juan Pérez' }}%20-%20DNI%20{{ socio.dni|default:'38.452.190' }})."
+            rel="noopener noreferrer" target="_blank">
+            <span class="material-symbols-outlined text-[18px]" aria-hidden="true">chat</span>
+            <span>Avisar a Recepción</span>
+          </a>
+        </article>
+      </section>
+
+      <!-- SECCIÓN: PREGUNTAS FRECUENTES (Acordeón Nativo HTML5) -->
+      <section aria-labelledby="heading-faq" class="bg-surface-container-lowest rounded-xl p-space-lg shadow-sm flex flex-col gap-space-md mt-space-md">
+        <header class="flex items-center justify-between pb-space-xs">
+          <div class="flex items-center gap-space-xs">
+            <span class="material-symbols-outlined text-primary text-[22px]" aria-hidden="true">quiz</span>
+            <h2 id="heading-faq" class="font-headline-md text-headline-md text-on-surface m-0">Preguntas frecuentes con resolución rápida</h2>
+          </div>
+          <span class="font-label-sm text-label-sm text-secondary uppercase tracking-wider hidden sm:block">Respuestas al instante</span>
+        </header>
+
+        <!-- Contenedor de FAQs -->
+        <div class="flex flex-col gap-space-xs" id="faq-accordion">
+          
+          <details class="group bg-surface-container-low rounded-lg transition-colors hover:bg-surface-container outline-none open:bg-surface-container">
+            <summary class="flex items-center justify-between p-space-md cursor-pointer list-none select-none outline-none focus-visible:ring-2 focus-visible:ring-primary rounded-lg">
+              <span class="font-headline-sm text-headline-sm text-on-surface">¿Cómo funciona la regla de confirmación de clases 24 hs antes?</span>
+              <span class="material-symbols-outlined text-secondary text-[20px] transition-transform duration-200 group-open:rotate-180" aria-hidden="true">expand_more</span>
+            </summary>
+            <div class="px-space-md pb-space-md pt-0 text-secondary font-body-md text-body-md">
+              Podés reservar tu lugar en cualquier clase desde 7 días antes. A las 24 hs previas al inicio de la clase te llegará una notificación para confirmar tu asistencia. Si no confirmás hasta 3 horas antes, el sistema libera automáticamente tu lugar para el primer socio en lista de espera.
+            </div>
+          </details>
+
+          <details class="group bg-surface-container-low rounded-lg transition-colors hover:bg-surface-container outline-none open:bg-surface-container">
+            <summary class="flex items-center justify-between p-space-md cursor-pointer list-none select-none outline-none focus-visible:ring-2 focus-visible:ring-primary rounded-lg">
+              <span class="font-headline-sm text-headline-sm text-on-surface">¿Qué pasa si el molinete no lee mi DNI?</span>
+              <span class="material-symbols-outlined text-secondary text-[20px] transition-transform duration-200 group-open:rotate-180" aria-hidden="true">expand_more</span>
+            </summary>
+            <div class="px-space-md pb-space-md pt-0 text-secondary font-body-md text-body-md">
+              Asegurate de tipear tu DNI sin puntos ni espacios en el teclado numérico. Si tenés la cuota al día y el molinete muestra luz roja, comunicate por WhatsApp con Recepción o con el personal de mostrador para que te den paso manual y recalibren tu identificador.
+            </div>
+          </details>
+
+          <details class="group bg-surface-container-low rounded-lg transition-colors hover:bg-surface-container outline-none open:bg-surface-container">
+            <summary class="flex items-center justify-between p-space-md cursor-pointer list-none select-none outline-none focus-visible:ring-2 focus-visible:ring-primary rounded-lg">
+              <span class="font-headline-sm text-headline-sm text-on-surface">¿Cómo solicito un cambio o ajuste en mi rutina?</span>
+              <span class="material-symbols-outlined text-secondary text-[20px] transition-transform duration-200 group-open:rotate-180" aria-hidden="true">expand_more</span>
+            </summary>
+            <div class="px-space-md pb-space-md pt-0 text-secondary font-body-md text-body-md">
+              Las rutinas se renuevan cada 4 a 6 semanas. Podés pedir un reajuste directamente enviando un mensaje al canal "Staff Técnico" o acercándote al escritorio de profesores en sala de musculación en los turnos mañana (08 a 12 hs) o tarde (16 a 21 hs).
+            </div>
+          </details>
+
+          <details class="group bg-surface-container-low rounded-lg transition-colors hover:bg-surface-container outline-none open:bg-surface-container">
+            <summary class="flex items-center justify-between p-space-md cursor-pointer list-none select-none outline-none focus-visible:ring-2 focus-visible:ring-primary rounded-lg">
+              <span class="font-headline-sm text-headline-sm text-on-surface">¿Puedo congelar mi membresía por viaje o razones de salud?</span>
+              <span class="material-symbols-outlined text-secondary text-[20px] transition-transform duration-200 group-open:rotate-180" aria-hidden="true">expand_more</span>
+            </summary>
+            <div class="px-space-md pb-space-md pt-0 text-secondary font-body-md text-body-md">
+              Sí. Los planes Semestrales y Anuales cuentan con 15 y 30 días de congelamiento gratuito. En casos de lesión, adjuntando el certificado por el WhatsApp de Administración congelamos tu plan sin costo por el plazo indicado.
+            </div>
+          </details>
+
+        </div>
+      </section>
+
+    </div>
+
+    <!-- COLUMNA DERECHA: Ubicación, Emergencias, Staff (Span 4) -->
+    <aside class="lg:col-span-4 flex flex-col gap-space-lg" aria-label="Información de la sede y emergencias">
+      
+      <!-- Ubicación de la Sede -->
+      <address class="bg-surface-container-lowest rounded-xl p-space-lg shadow-sm flex flex-col gap-space-md not-italic">
+        <div class="flex items-center gap-space-xs text-secondary font-label-sm text-label-sm uppercase tracking-wider">
+          <span class="material-symbols-outlined text-[18px] text-tertiary" aria-hidden="true">location_on</span>
+          <span>Sede {{ socio.sede|default:"San Justo" }}</span>
+        </div>
+        <div class="flex flex-col">
+          <h3 class="font-headline-md text-headline-md text-on-surface m-0">Av. Dr. Ignacio Arieta 2800</h3>
+          <span class="font-body-sm text-body-sm text-secondary">B1754 San Justo, Provincia de Buenos Aires</span>
+          <span class="font-body-sm text-body-sm text-primary font-semibold mt-1">A 200m de Plaza San Justo</span>
+        </div>
+        
+        <!-- Mapa Simulado / Imagen de la fachada -->
+        <figure class="w-full h-44 bg-cover bg-center rounded-xl relative overflow-hidden flex items-end p-space-sm shadow-inner m-0"
+          style="background-image: url('https://lh3.googleusercontent.com/aida-public/AB6AXuBX_Px0Ov9IABoqOeIqb0yA3XZ6b460mPPxUaiwTyk103mveOdU9pYwCBDfpZ4zKRCZnMmBKhzfMXFfMxweS07V8WnKYPI99Lj_fS1QA0HFE0LU-TSxHeDnIcgW_eX8TXOaDrXzWx19LG_aYDyfdJ_xpN26Xxakq3VBj4cNPsTz3fez4T9I3VIZG47m-T72ZeGpYI_PtluV0JcH8hjIFoFp-1aNrYMnBXSw_6FMw1nzmIXzn0VSsn0b')">
+          <figcaption class="sr-only">Fachada de la Sede San Justo de Oeste Fitness Club</figcaption>
+          <div class="bg-surface-container-lowest/90 backdrop-blur-md rounded-lg px-space-sm py-space-2xs flex items-center gap-space-xs shadow-sm">
+            <span class="w-2 h-2 rounded-full bg-primary-container" aria-hidden="true"></span>
+            <span class="font-label-sm text-label-sm text-on-surface font-bold">Estacionamiento exclusivo clientes</span>
+          </div>
+        </figure>
+
+        <!-- Horarios -->
+        <div class="flex flex-col gap-space-xs pt-space-xs">
+          <span class="font-label-sm text-label-sm text-secondary uppercase tracking-wider block mb-1">Horarios de Instalación</span>
+          <div class="flex items-center justify-between text-body-sm text-body-sm">
+            <span class="text-on-surface font-medium">Lunes a Viernes</span>
+            <span class="text-secondary font-semibold">07:00 – 22:30 hs</span>
+          </div>
+          <div class="flex items-center justify-between text-body-sm text-body-sm">
+            <span class="text-on-surface font-medium">Sábados</span>
+            <span class="text-secondary font-semibold">08:00 – 20:00 hs</span>
+          </div>
+          <div class="flex items-center justify-between text-body-sm text-body-sm">
+            <span class="text-on-surface font-medium">Domingos y Feriados</span>
+            <span class="text-secondary font-semibold">09:00 – 14:00 hs</span>
+          </div>
+        </div>
+
+        <!-- Botón de Llamada Tradicional -->
+        <div class="pt-space-xs mt-1 border-t border-surface-container">
+          <a class="w-full flex items-center justify-center gap-space-xs py-space-sm rounded-xl bg-surface-container-high text-on-surface font-label-lg text-label-lg hover:bg-surface-container-highest transition-colors"
+            href="tel:+541144840000">
+            <span class="material-symbols-outlined text-[18px]" aria-hidden="true">phone_in_talk</span>
+            <span>Llamar al (011) 4484-0000</span>
+          </a>
+        </div>
+      </address>
+
+      <!-- Tarjeta de Emergencia -->
+      <article class="bg-error-container text-on-error-container rounded-xl p-space-lg shadow-sm flex flex-col gap-space-sm">
+        <header class="flex items-center gap-space-xs">
+          <span class="material-symbols-outlined text-error text-[24px]" style="font-variation-settings: 'FILL' 1;" aria-hidden="true">emergency</span>
+          <h3 class="font-headline-sm text-headline-sm text-error font-bold m-0">Línea de Emergencias Médicas</h3>
+        </header>
+        <p class="font-body-sm text-body-sm text-on-error-container m-0">
+          ¿Ocurrió un accidente o indisposición súbita dentro del club? Contamos con cobertura de área protegida y desfibrilador DEA en planta baja.
+        </p>
+        <a class="w-full flex items-center justify-center gap-space-xs py-space-sm rounded-xl bg-error text-on-error font-label-lg text-label-lg hover:brightness-110 active:scale-95 transition-all mt-space-2xs"
+          href="tel:+541144849999">
+          <span class="material-symbols-outlined text-[18px]" aria-hidden="true">medical_services</span>
+          <span>Emergencia Sede: (011) 4484-9999</span>
+        </a>
+      </article>
+
+      <!-- Badge del Equipo de Turno -->
+      <aside aria-label="Staff en turno" class="bg-surface-container-lowest rounded-xl p-space-md shadow-sm flex items-center gap-space-md">
+        <div class="relative w-12 h-12 rounded-full overflow-hidden shrink-0" aria-hidden="true">
+          <img class="w-full h-full object-cover" alt="Foto recepcionista de turno" src="https://lh3.googleusercontent.com/aida-public/AB6AXuAMTYwvdLcFg3JotMs4j1_PRZfQGZwak2JHOjeIH7zAQi_Qbk7MQiCwmsk5GZrq5vQDS-Pr3100T2COJsUswawR_zENGKle16J8ew4f431lHn9-y4h5Z1ubOK6szD176dJ7-OvY6OhH4xuhbwX5f7RC5N-fBo_lirSQpO7LcQeq2oaQUT4OxuCf1rqB1E99KkF27ojqY5gQKaFPZNdPwGW0hfJU8catfImqp-kAkoVbxj9CUjBX4PfL" />
+        </div>
+        <div class="flex flex-col min-w-0">
+          <span class="font-label-sm text-label-sm text-secondary uppercase tracking-wider">Coordinación hoy</span>
+          <span class="font-headline-sm text-headline-sm text-on-surface truncate">Micaela • Resp. de Turno</span>
+          <span class="font-body-sm text-body-sm text-primary">Conectada por WhatsApp</span>
+        </div>
+      </aside>
+
+    </aside>
+
+  </div>
+</div>
+{% endblock content %}
+
+{% block extra_js %}
+<script>
+document.addEventListener('DOMContentLoaded', () => {
+  /* =========================================================================
+     JAVASCRIPT: COMPORTAMIENTO DE ACORDEÓN (FAQ)
+     ========================================================================= */
+
+  // Funcionalidad para que solo haya un <details> abierto a la vez
+  const faqs = document.querySelectorAll('#faq-accordion details');
+  
+  faqs.forEach(faq => {
+    faq.addEventListener('toggle', (e) => {
+      if (faq.open) {
+        // Cierra los demás
+        faqs.forEach(otherFaq => {
+          if (otherFaq !== faq && otherFaq.open) {
+            otherFaq.removeAttribute('open');
+          }
+        });
+      }
+    });
+  });
+
+});
+</script>
+
+<style>
+/* Quitar la flecha nativa de los details en Safari/Chrome, ya que usamos un icono de Material */
+details > summary::-webkit-details-marker {
+  display: none;
+}
+details > summary {
+  list-style: none;
+}
+</style>
+{% endblock %}

@@ -1,0 +1,680 @@
+{% extends "base_recepcion.html" %}
+{% load static %}
+
+{% block title %}Inicio · Recepción Oeste Fitness{% endblock title %}
+
+{% block content %}
+<div class="flex flex-col w-full gap-space-lg">
+
+  <!-- 1. ENCABEZADO DE BIENVENIDA Y BUSCADOR RÁPIDO DE MOSTRADOR -->
+  <header class="flex flex-col md:flex-row md:items-center md:justify-between gap-space-md">
+    <div>
+      <div class="flex items-center gap-space-sm">
+        <h1 class="font-headline-xl text-headline-xl text-on-surface m-0">
+          ¡Hola, {{ request.user.first_name|default:"María" }}!
+        </h1>
+        <span
+          role="status"
+          class="inline-flex items-center gap-1.5 px-space-sm py-0.5 rounded-full bg-primary-fixed text-on-primary-fixed font-label-sm text-label-sm uppercase tracking-wide">
+          <span class="w-1.5 h-1.5 rounded-full bg-primary animate-pulse" aria-hidden="true"></span>
+          Turno Activo
+        </span>
+      </div>
+      <p class="font-body-md text-body-md text-on-surface-variant mt-1 m-0">
+        Panel de recepción · San Justo
+      </p>
+    </div>
+
+    <!-- Barra de Búsqueda Rápida de Mostrador (<search>) + Botón Hamburguesa -->
+    <div class="flex items-center gap-space-sm w-full md:w-auto justify-end">
+      <search class="w-full md:w-96" aria-label="Búsqueda rápida de socios en mostrador">
+        <div class="relative flex items-center">
+          <label for="memberQuickSearch" class="sr-only">Buscar socio por DNI, Nombre o Celular</label>
+          <span class="material-symbols-outlined absolute left-space-md text-[20px] text-outline" aria-hidden="true">search</span>
+          <input
+            class="w-full h-11 pl-11 pr-20 bg-surface-container-lowest text-on-surface placeholder:text-outline font-body-md text-body-md rounded-xl shadow-sm focus:outline-none focus:ring-2 focus:ring-secondary transition-all"
+            id="memberQuickSearch"
+            placeholder="Buscar por DNI, Nombre o Celular..."
+            type="search" />
+          <div class="absolute right-2.5 flex items-center" aria-hidden="true">
+            <kbd class="px-2 py-1 text-[11px] font-semibold bg-surface-container-high text-on-surface-variant rounded-lg uppercase tracking-wider">
+              Ctrl K
+            </kbd>
+          </div>
+        </div>
+      </search>
+      <button
+        id="hamburger-btn"
+        type="button"
+        class="flex items-center justify-center w-11 h-11 rounded-xl bg-surface-container-lowest hover:bg-surface-container text-on-surface hover:text-primary transition-colors shadow-sm active:scale-95 cursor-pointer shrink-0"
+        title="Abrir menú de navegación"
+        aria-label="Abrir menú lateral">
+        <span class="material-symbols-outlined text-[22px]">menu</span>
+      </button>
+    </div>
+  </header>
+
+  <!-- 2. RESUMEN DEL TURNO EN CURSO (MÉTRICAS OPERATIVAS) -->
+  <section aria-labelledby="heading-resumen-turno" class="flex flex-col gap-space-sm">
+    <header class="flex items-center justify-between">
+      <h2 id="heading-resumen-turno" class="font-label-lg text-label-lg text-on-surface uppercase tracking-wider flex items-center gap-space-xs m-0">
+        <span class="material-symbols-outlined text-secondary text-[20px]" aria-hidden="true">badge</span>
+        Resumen del Turno en Curso
+      </h2>
+      <p class="font-label-sm text-label-sm text-outline font-medium m-0">
+        Apertura: <time datetime="14:00">14:00 hs</time> · Transcurrido: <time datetime="PT2H42M">2h 42m</time>
+      </p>
+    </header>
+
+    <ul class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-space-md list-none p-0 m-0">
+      <!-- KPI 1: Cobros -->
+      <li>
+        <article class="h-full bg-surface-container-lowest rounded-xl p-space-md shadow-sm flex flex-col justify-between transition-all hover:shadow-md">
+          <header class="flex items-center justify-between mb-space-sm">
+            <h3 class="font-label-md text-label-md text-on-surface-variant m-0">Cobros del Turno</h3>
+            <div class="w-9 h-9 rounded-xl bg-surface-container flex items-center justify-center text-secondary" aria-hidden="true">
+              <span class="material-symbols-outlined text-[20px]">payments</span>
+            </div>
+          </header>
+          <div>
+            <p class="font-headline-lg text-headline-lg text-on-surface tracking-tight m-0">
+              {{ resumen.total_cobrado|default:"$320.000" }}
+            </p>
+            <p class="font-label-sm text-label-sm text-on-surface-variant mt-0.5 m-0">
+              {{ resumen.cant_transacciones|default:"14" }} transacciones registradas
+            </p>
+          </div>
+        </article>
+      </li>
+
+      <!-- KPI 2: Kiosco -->
+      <li>
+        <article class="h-full bg-surface-container-lowest rounded-xl p-space-md shadow-sm flex flex-col justify-between transition-all hover:shadow-md">
+          <header class="flex items-center justify-between mb-space-sm">
+            <h3 class="font-label-md text-label-md text-on-surface-variant m-0">Ventas de Kiosco</h3>
+            <div class="w-9 h-9 rounded-xl bg-tertiary-fixed flex items-center justify-center text-on-tertiary-container" aria-hidden="true">
+              <span class="material-symbols-outlined text-[20px]">storefront</span>
+            </div>
+          </header>
+          <div>
+            <p class="font-headline-lg text-headline-lg text-on-surface tracking-tight m-0">
+              {{ resumen.total_kiosco|default:"$48.500" }}
+            </p>
+            <p class="font-label-sm text-label-sm text-on-surface-variant mt-0.5 m-0">
+              {{ resumen.cant_kiosco|default:"9" }} ventas de mostrador
+            </p>
+          </div>
+        </article>
+      </li>
+
+      <!-- KPI 3: Reservas -->
+      <li>
+        <article class="h-full bg-surface-container-lowest rounded-xl p-space-md shadow-sm flex flex-col justify-between transition-all hover:shadow-md">
+          <header class="flex items-center justify-between mb-space-sm">
+            <h3 class="font-label-md text-label-md text-on-surface-variant m-0">Reservas Realizadas</h3>
+            <div class="w-9 h-9 rounded-xl bg-secondary-fixed flex items-center justify-center text-secondary" aria-hidden="true">
+              <span class="material-symbols-outlined text-[20px]">event_available</span>
+            </div>
+          </header>
+          <div>
+            <p class="font-headline-lg text-headline-lg text-on-surface tracking-tight m-0">
+              {{ resumen.total_reservas|default:"18" }}
+            </p>
+            <p class="font-label-sm text-label-sm text-on-surface-variant mt-0.5 m-0">Clases hoy / mañana</p>
+          </div>
+        </article>
+      </li>
+
+      <!-- KPI 4: Estado de Caja -->
+      <li>
+        <article class="h-full bg-surface-container-lowest rounded-xl p-space-md shadow-sm flex flex-col justify-between transition-all hover:shadow-md">
+          <header class="flex items-center justify-between mb-space-sm">
+            <h3 class="font-label-md text-label-md text-on-surface-variant m-0">Estado de Caja</h3>
+            <div class="w-9 h-9 rounded-xl bg-primary-fixed flex items-center justify-center text-primary" aria-hidden="true">
+              <span class="material-symbols-outlined text-[20px]">lock_open</span>
+            </div>
+          </header>
+          <div>
+            <div class="flex items-center gap-1.5">
+              <span class="inline-block w-2.5 h-2.5 rounded-full bg-primary-container" aria-hidden="true"></span>
+              <span class="font-headline-sm text-headline-sm text-primary">Abierta</span>
+            </div>
+            <p class="font-label-sm text-label-sm text-on-surface-variant mt-0.5 truncate m-0">
+              Por {{ request.user.first_name|default:"María" }} · <time datetime="14:00">14:00 hs</time>
+            </p>
+          </div>
+        </article>
+      </li>
+
+      <!-- KPI 5: Tiempo de Turno -->
+      <li>
+        <article class="h-full bg-surface-container-lowest rounded-xl p-space-md shadow-sm flex flex-col justify-between transition-all hover:shadow-md">
+          <header class="flex items-center justify-between mb-space-sm">
+            <h3 class="font-label-md text-label-md text-on-surface-variant m-0">Turno Tarde</h3>
+            <div class="w-9 h-9 rounded-xl bg-surface-container-high flex items-center justify-center text-on-surface-variant" aria-hidden="true">
+              <span class="material-symbols-outlined text-[20px]">timelapse</span>
+            </div>
+          </header>
+          <div>
+            <p class="font-headline-lg text-headline-lg text-on-surface tracking-tight m-0">
+              <time datetime="PT2H42M">2h 42m</time>
+            </p>
+            <p class="font-label-sm text-label-sm text-on-surface-variant mt-0.5 m-0">
+              Cierre programado <time datetime="22:00">22:00 hs</time>
+            </p>
+          </div>
+        </article>
+      </li>
+    </ul>
+  </section>
+
+  <!-- 3. ACCIONES RÁPIDAS DE MOSTRADOR -->
+  <section aria-labelledby="heading-acciones-rapidas" class="flex flex-col gap-space-sm">
+    <header class="flex items-center justify-between">
+      <h2 id="heading-acciones-rapidas" class="font-label-lg text-label-lg text-on-surface uppercase tracking-wider flex items-center gap-space-xs m-0">
+        <span class="material-symbols-outlined text-secondary text-[20px]" aria-hidden="true">bolt</span>
+        Acciones Rápidas
+      </h2>
+      <span class="font-label-sm text-label-sm text-outline">Operaciones frecuentes de mostrador</span>
+    </header>
+
+    <nav aria-label="Atajos operativos de mostrador">
+      <ul class="grid grid-cols-2 md:grid-cols-3 xl:grid-cols-5 gap-space-md list-none p-0 m-0">
+        <!-- + Nuevo Cliente -->
+        <li>
+          <button
+            class="w-full h-20 bg-surface-container-lowest hover:bg-surface-container-low rounded-xl p-space-md shadow-sm flex items-center gap-space-md text-left transition-all hover:scale-[1.01] active:scale-[0.98] group cursor-pointer"
+            onclick="abrirAltaSocio()"
+            type="button">
+            <div class="w-12 h-12 rounded-xl bg-primary-container text-on-primary-container flex items-center justify-center flex-shrink-0 group-hover:shadow-[0_4px_12px_rgba(16,185,129,0.35)] transition-shadow" aria-hidden="true">
+              <span class="material-symbols-outlined text-[26px]">person_add</span>
+            </div>
+            <div class="min-w-0">
+              <span class="font-label-lg text-label-lg text-on-surface block leading-tight">+ Nuevo cliente</span>
+              <span class="font-body-sm text-body-sm text-on-surface-variant truncate block">Ficha y biometría</span>
+            </div>
+          </button>
+        </li>
+
+        <!-- Registrar Pago -->
+        <li>
+          <button
+            class="w-full h-20 bg-surface-container-lowest hover:bg-surface-container-low rounded-xl p-space-md shadow-sm flex items-center gap-space-md text-left transition-all hover:scale-[1.01] active:scale-[0.98] group cursor-pointer"
+            onclick="abrirCobroCuota()"
+            type="button">
+            <div class="w-12 h-12 rounded-xl bg-tertiary text-on-tertiary flex items-center justify-center flex-shrink-0 group-hover:shadow-[0_4px_12px_rgba(109,59,215,0.35)] transition-shadow" aria-hidden="true">
+              <span class="material-symbols-outlined text-[26px]">credit_card</span>
+            </div>
+            <div class="min-w-0">
+              <span class="font-label-lg text-label-lg text-on-surface block leading-tight">Registrar pago</span>
+              <span class="font-body-sm text-body-sm text-on-surface-variant truncate block">Cuotas y matrículas</span>
+            </div>
+          </button>
+        </li>
+
+        <!-- Generar QR de Pago -->
+        <li>
+          <button
+            class="w-full h-20 bg-surface-container-lowest hover:bg-surface-container-low rounded-xl p-space-md shadow-sm flex items-center gap-space-md text-left transition-all hover:scale-[1.01] active:scale-[0.98] group cursor-pointer"
+            onclick="generarQRCobro()"
+            type="button">
+            <div class="w-12 h-12 rounded-xl bg-secondary text-on-secondary flex items-center justify-center flex-shrink-0 group-hover:shadow-[0_4px_12px_rgba(0,99,152,0.35)] transition-shadow" aria-hidden="true">
+              <span class="material-symbols-outlined text-[26px]">qr_code_2</span>
+            </div>
+            <div class="min-w-0">
+              <span class="font-label-lg text-label-lg text-on-surface block leading-tight">Generar QR de pago</span>
+              <span class="font-body-sm text-body-sm text-on-surface-variant truncate block">Mercado Pago / Transf.</span>
+            </div>
+          </button>
+        </li>
+
+        <!-- Reservar Clase -->
+        <li>
+          <button
+            class="w-full h-20 bg-surface-container-lowest hover:bg-surface-container-low rounded-xl p-space-md shadow-sm flex items-center gap-space-md text-left transition-all hover:scale-[1.01] active:scale-[0.98] group cursor-pointer"
+            onclick="abrirReservaClase()"
+            type="button">
+            <div class="w-12 h-12 rounded-xl bg-secondary-container text-on-secondary-container flex items-center justify-center flex-shrink-0 group-hover:shadow-[0_4px_12px_rgba(91,184,254,0.35)] transition-shadow" aria-hidden="true">
+              <span class="material-symbols-outlined text-[26px]">event_seat</span>
+            </div>
+            <div class="min-w-0">
+              <span class="font-label-lg text-label-lg text-on-surface block leading-tight">Reservar clase</span>
+              <span class="font-body-sm text-body-sm text-on-surface-variant truncate block">Asignar cupo inmediato</span>
+            </div>
+          </button>
+        </li>
+
+        <!-- Nueva Venta Kiosco -->
+        <li class="col-span-2 md:col-span-1">
+          <button
+            class="w-full h-20 bg-surface-container-lowest hover:bg-surface-container-low rounded-xl p-space-md shadow-sm flex items-center gap-space-md text-left transition-all hover:scale-[1.01] active:scale-[0.98] group cursor-pointer"
+            onclick="abrirVentaKiosco()"
+            type="button">
+            <div class="w-12 h-12 rounded-xl bg-on-tertiary-container text-surface flex items-center justify-center flex-shrink-0 group-hover:shadow-[0_4px_12px_rgba(70,0,167,0.35)] transition-shadow" aria-hidden="true">
+              <span class="material-symbols-outlined text-[26px]">shopping_bag</span>
+            </div>
+            <div class="min-w-0">
+              <span class="font-label-lg text-label-lg text-on-surface block leading-tight">Venta Kiosco</span>
+              <span class="font-body-sm text-body-sm text-on-surface-variant truncate block">Bebidas y suplementos</span>
+            </div>
+          </button>
+        </li>
+      </ul>
+    </nav>
+  </section>
+
+  <!-- 4. GRID PRINCIPAL DIVIDIDO: 60% CLASES PRÓXIMAS | 40% ÚLTIMAS OPERACIONES -->
+  <div class="grid grid-cols-1 lg:grid-cols-12 gap-space-lg items-start">
+
+    <!-- COLUMNA IZQUIERDA (60% ~ 7 cols): Próximas Clases y Estado del Molinete -->
+    <div class="lg:col-span-7 flex flex-col gap-space-sm">
+
+      <section aria-labelledby="heading-proximas-clases" class="bg-surface-container-lowest rounded-xl p-space-lg shadow-sm flex flex-col gap-space-md">
+        <header class="flex items-center justify-between">
+          <div class="flex items-center gap-space-sm">
+            <div class="w-9 h-9 rounded-xl bg-surface-container flex items-center justify-center text-secondary" aria-hidden="true">
+              <span class="material-symbols-outlined text-[20px]">fitness_center</span>
+            </div>
+            <div>
+              <h2 id="heading-proximas-clases" class="font-headline-sm text-headline-sm text-on-surface m-0">
+                Próximas Clases en Sala
+              </h2>
+              <p class="font-body-sm text-body-sm text-on-surface-variant m-0">
+                Grilla para las próximas horas del turno tarde
+              </p>
+            </div>
+          </div>
+          <time datetime="{% now 'Y-m-d' %}" class="px-space-sm py-1 rounded-md bg-surface-container-high text-on-surface-variant font-label-sm text-label-sm uppercase tracking-wider capitalize">
+            Hoy {% now "d M" %}
+          </time>
+        </header>
+
+        <!-- Tabla Operativa de Clases -->
+        <div class="overflow-x-auto">
+          <table class="w-full text-left border-collapse">
+            <thead>
+              <tr class="bg-surface-container-low text-outline font-label-sm text-label-sm uppercase tracking-wider">
+                <th scope="col" class="py-space-sm px-space-md rounded-l-lg">Hora</th>
+                <th scope="col" class="py-space-sm px-space-md">Actividad</th>
+                <th scope="col" class="py-space-sm px-space-md">Profesor</th>
+                <th scope="col" class="py-space-sm px-space-md">Cupos</th>
+                <th scope="col" class="py-space-sm px-space-md text-right rounded-r-lg">Estado</th>
+              </tr>
+            </thead>
+            <tbody class="divide-y divide-surface-container-low">
+              <!-- Clase 1 -->
+              <tr class="hover:bg-surface-container-low/60 transition-colors">
+                <td class="py-space-md px-space-md">
+                  <div class="flex items-center gap-2">
+                    <span class="w-2 h-2 rounded-full bg-primary-container" aria-hidden="true"></span>
+                    <time datetime="17:00" class="font-label-lg text-label-lg text-on-surface">17:00</time>
+                  </div>
+                </td>
+                <td class="py-space-md px-space-md">
+                  <span class="font-label-lg text-label-lg text-on-surface">Funcional</span>
+                  <span class="block font-body-sm text-body-sm text-on-surface-variant">Sala 1 · PB</span>
+                </td>
+                <td class="py-space-md px-space-md">
+                  <span class="font-body-md text-body-md text-on-surface">Martina López</span>
+                </td>
+                <td class="py-space-md px-space-md">
+                  <span class="font-label-md text-label-md text-on-surface font-semibold">16 / 20</span>
+                  <div
+                    class="w-20 h-1.5 bg-surface-container-high rounded-full mt-1 overflow-hidden"
+                    role="progressbar"
+                    aria-label="Ocupación Funcional 17:00"
+                    aria-valuenow="16"
+                    aria-valuemin="0"
+                    aria-valuemax="20">
+                    <div class="h-full bg-primary-container" style="width: 80%;"></div>
+                  </div>
+                </td>
+                <td class="py-space-md px-space-md text-right">
+                  <span class="inline-flex items-center px-space-sm py-0.5 rounded-full bg-primary-fixed text-on-primary-fixed font-label-sm text-label-sm font-semibold">
+                    Disponible
+                  </span>
+                </td>
+              </tr>
+
+              <!-- Clase 2 -->
+              <tr class="hover:bg-surface-container-low/60 transition-colors">
+                <td class="py-space-md px-space-md">
+                  <div class="flex items-center gap-2">
+                    <span class="w-2 h-2 rounded-full bg-secondary" aria-hidden="true"></span>
+                    <time datetime="18:00" class="font-label-lg text-label-lg text-on-surface">18:00</time>
+                  </div>
+                </td>
+                <td class="py-space-md px-space-md">
+                  <span class="font-label-lg text-label-lg text-on-surface">Spinning</span>
+                  <span class="block font-body-sm text-body-sm text-on-surface-variant">Sala Ciclo · 1° Piso</span>
+                </td>
+                <td class="py-space-md px-space-md">
+                  <span class="font-body-md text-body-md text-on-surface">Diego Ramírez</span>
+                </td>
+                <td class="py-space-md px-space-md">
+                  <span class="font-label-md text-label-md text-on-surface font-semibold">18 / 20</span>
+                  <div
+                    class="w-20 h-1.5 bg-surface-container-high rounded-full mt-1 overflow-hidden"
+                    role="progressbar"
+                    aria-label="Ocupación Spinning 18:00"
+                    aria-valuenow="18"
+                    aria-valuemin="0"
+                    aria-valuemax="20">
+                    <div class="h-full bg-secondary-container" style="width: 90%;"></div>
+                  </div>
+                </td>
+                <td class="py-space-md px-space-md text-right">
+                  <span class="inline-flex items-center px-space-sm py-0.5 rounded-full bg-secondary-fixed text-on-secondary-fixed-variant font-label-sm text-label-sm font-semibold">
+                    Últimos 2 cupos
+                  </span>
+                </td>
+              </tr>
+
+              <!-- Clase 3 -->
+              <tr class="hover:bg-surface-container-low/60 transition-colors">
+                <td class="py-space-md px-space-md">
+                  <div class="flex items-center gap-2">
+                    <span class="w-2 h-2 rounded-full bg-tertiary" aria-hidden="true"></span>
+                    <time datetime="19:00" class="font-label-lg text-label-lg text-on-surface">19:00</time>
+                  </div>
+                </td>
+                <td class="py-space-md px-space-md">
+                  <span class="font-label-lg text-label-lg text-on-surface">Musculación asistida</span>
+                  <span class="block font-body-sm text-body-sm text-on-surface-variant">Gimnasio Central</span>
+                </td>
+                <td class="py-space-md px-space-md">
+                  <span class="font-body-md text-body-md text-on-surface">Lucas Fernández</span>
+                </td>
+                <td class="py-space-md px-space-md">
+                  <span class="font-label-md text-label-md text-on-surface font-semibold">8 / 12</span>
+                  <div
+                    class="w-20 h-1.5 bg-surface-container-high rounded-full mt-1 overflow-hidden"
+                    role="progressbar"
+                    aria-label="Ocupación Musculación asistida 19:00"
+                    aria-valuenow="8"
+                    aria-valuemin="0"
+                    aria-valuemax="12">
+                    <div class="h-full bg-primary-container" style="width: 66%;"></div>
+                  </div>
+                </td>
+                <td class="py-space-md px-space-md text-right">
+                  <span class="inline-flex items-center px-space-sm py-0.5 rounded-full bg-primary-fixed text-on-primary-fixed font-label-sm text-label-sm font-semibold">
+                    Disponible
+                  </span>
+                </td>
+              </tr>
+
+              <!-- Clase 4 -->
+              <tr class="hover:bg-surface-container-low/60 transition-colors">
+                <td class="py-space-md px-space-md">
+                  <div class="flex items-center gap-2">
+                    <span class="w-2 h-2 rounded-full bg-tertiary-container" aria-hidden="true"></span>
+                    <time datetime="20:00" class="font-label-lg text-label-lg text-on-surface">20:00</time>
+                  </div>
+                </td>
+                <td class="py-space-md px-space-md">
+                  <span class="font-label-lg text-label-lg text-on-surface">Body Combat</span>
+                  <span class="block font-body-sm text-body-sm text-on-surface-variant">Sala 2 · 1° Piso</span>
+                </td>
+                <td class="py-space-md px-space-md">
+                  <span class="font-body-md text-body-md text-on-surface">Agustina Pérez</span>
+                </td>
+                <td class="py-space-md px-space-md">
+                  <span class="font-label-md text-label-md text-on-surface font-semibold">15 / 18</span>
+                  <div
+                    class="w-20 h-1.5 bg-surface-container-high rounded-full mt-1 overflow-hidden"
+                    role="progressbar"
+                    aria-label="Ocupación Body Combat 20:00"
+                    aria-valuenow="15"
+                    aria-valuemin="0"
+                    aria-valuemax="18">
+                    <div class="h-full bg-primary-container" style="width: 83%;"></div>
+                  </div>
+                </td>
+                <td class="py-space-md px-space-md text-right">
+                  <span class="inline-flex items-center px-space-sm py-0.5 rounded-full bg-primary-fixed text-on-primary-fixed font-label-sm text-label-sm font-semibold">
+                    Disponible
+                  </span>
+                </td>
+              </tr>
+
+              <!-- Clase 5 -->
+              <tr class="hover:bg-surface-container-low/60 transition-colors">
+                <td class="py-space-md px-space-md">
+                  <div class="flex items-center gap-2">
+                    <span class="w-2 h-2 rounded-full bg-error" aria-hidden="true"></span>
+                    <time datetime="21:00" class="font-label-lg text-label-lg text-on-surface">21:00</time>
+                  </div>
+                </td>
+                <td class="py-space-md px-space-md">
+                  <span class="font-label-lg text-label-lg text-on-surface">Funcional</span>
+                  <span class="block font-body-sm text-body-sm text-on-surface-variant">Sala 1 · PB</span>
+                </td>
+                <td class="py-space-md px-space-md">
+                  <span class="font-body-md text-body-md text-on-surface">Martina López</span>
+                </td>
+                <td class="py-space-md px-space-md">
+                  <span class="font-label-md text-label-md text-on-surface font-semibold">20 / 20</span>
+                  <div
+                    class="w-20 h-1.5 bg-surface-container-high rounded-full mt-1 overflow-hidden"
+                    role="progressbar"
+                    aria-label="Ocupación Funcional 21:00"
+                    aria-valuenow="20"
+                    aria-valuemin="0"
+                    aria-valuemax="20">
+                    <div class="h-full bg-error" style="width: 100%;"></div>
+                  </div>
+                </td>
+                <td class="py-space-md px-space-md text-right">
+                  <span class="inline-flex items-center px-space-sm py-0.5 rounded-full bg-error-container text-on-error-container font-label-sm text-label-sm font-semibold">
+                    Clase Completa
+                  </span>
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <!-- Nota explícita operativa en el pie de la sección -->
+        <footer class="bg-surface-container-low rounded-lg p-space-md flex items-center gap-space-sm mt-space-xs text-on-surface-variant">
+          <span class="material-symbols-outlined text-[20px] text-secondary flex-shrink-0" aria-hidden="true">info</span>
+          <p class="font-body-sm text-body-sm leading-tight m-0">
+            La asistencia a clases se valida automáticamente mediante el molinete biométrico de acceso al registrar el ingreso del socio.
+          </p>
+        </footer>
+      </section>
+
+      <!-- Turnstile Status Banner de Rápida Consulta (<aside>) -->
+      <aside
+        aria-label="Estado y control del molinete principal"
+        class="bg-inverse-surface text-inverse-on-surface rounded-xl p-space-md shadow-md flex items-center justify-between">
+        <div class="flex items-center gap-space-md">
+          <div class="w-10 h-10 rounded-xl bg-primary-container text-on-primary-container flex items-center justify-center" aria-hidden="true">
+            <span class="material-symbols-outlined text-[24px]">sensor_door</span>
+          </div>
+          <div>
+            <div class="flex items-center gap-2">
+              <h3 class="font-headline-sm text-headline-sm m-0">Molinete Principal: Operativo</h3>
+              <span class="w-2 h-2 rounded-full bg-primary-container" aria-hidden="true"></span>
+            </div>
+            <p class="font-body-sm text-body-sm text-outline-variant m-0">
+              Lector biométrico y código QR sincronizados en tiempo real
+            </p>
+          </div>
+        </div>
+        <button
+          class="px-space-md py-2 bg-surface-variant/20 hover:bg-surface-variant/30 text-inverse-on-surface font-label-md text-label-md rounded-lg flex items-center gap-1.5 transition-colors cursor-pointer"
+          onclick="autorizarAperturaManualMolinete('{{ request.user.get_full_name|default:"María González" }}')"
+          type="button">
+          <span class="material-symbols-outlined text-[18px]" aria-hidden="true">key</span>
+          <span>Apertura Manual</span>
+        </button>
+      </aside>
+    </div>
+
+    <!-- COLUMNA DERECHA (40% ~ 5 cols): Últimas Operaciones del Turno -->
+    <section aria-labelledby="heading-ultimas-operaciones" class="lg:col-span-5 flex flex-col gap-space-sm">
+      <article class="bg-surface-container-lowest rounded-xl p-space-lg shadow-sm flex flex-col gap-space-md">
+        <header class="flex items-center justify-between">
+          <div class="flex items-center gap-space-sm">
+            <div class="w-9 h-9 rounded-xl bg-surface-container flex items-center justify-center text-secondary" aria-hidden="true">
+              <span class="material-symbols-outlined text-[20px]">history</span>
+            </div>
+            <div>
+              <h2 id="heading-ultimas-operaciones" class="font-headline-sm text-headline-sm text-on-surface m-0">
+                Últimas Operaciones
+              </h2>
+              <p class="font-body-sm text-body-sm text-on-surface-variant m-0">
+                Bitácora en vivo del turno tarde
+              </p>
+            </div>
+          </div>
+          <span
+            class="w-2.5 h-2.5 rounded-full bg-primary-container animate-pulse"
+            role="status"
+            aria-label="Feed en vivo activo"
+            title="Feed en vivo activo"></span>
+        </header>
+
+        <!-- Lista Cronológica Operativa (<ol>) -->
+        <ol class="flex flex-col gap-space-xs list-none p-0 m-0">
+          <!-- Operación 1: Venta Kiosco -->
+          <li>
+            <article class="p-space-md bg-surface-container-low rounded-xl flex items-start gap-space-md transition-all hover:bg-surface-container">
+              <time datetime="16:35" class="font-label-md text-label-md font-semibold text-on-surface-variant pt-0.5">16:35</time>
+              <div class="flex-1 min-w-0">
+                <header class="flex items-center justify-between gap-1 mb-0.5">
+                  <h3 class="inline-flex items-center px-2 py-0.5 rounded-md bg-tertiary-fixed text-on-tertiary-container font-label-sm text-label-sm font-semibold m-0">
+                    Venta Kiosco #1827
+                  </h3>
+                  <span class="font-label-lg text-label-lg font-bold text-on-surface">$8.500</span>
+                </header>
+                <p class="font-body-md text-body-md text-on-surface truncate m-0">2 Gatorade + 1 Barrita proteica</p>
+                <footer class="flex items-center gap-1.5 mt-1 font-body-sm text-body-sm text-outline">
+                  <span class="material-symbols-outlined text-[14px]" aria-hidden="true">local_atm</span>
+                  <span>Efectivo cobrado en caja</span>
+                </footer>
+              </div>
+            </article>
+          </li>
+
+          <!-- Operación 2: Generación QR -->
+          <li>
+            <article class="p-space-md bg-surface-container-low rounded-xl flex items-start gap-space-md transition-all hover:bg-surface-container">
+              <time datetime="16:12" class="font-label-md text-label-md font-semibold text-on-surface-variant pt-0.5">16:12</time>
+              <div class="flex-1 min-w-0">
+                <header class="flex items-center justify-between gap-1 mb-0.5">
+                  <h3 class="inline-flex items-center px-2 py-0.5 rounded-md bg-secondary-fixed text-secondary font-label-sm text-label-sm font-semibold m-0">
+                    QR de Pago Generado
+                  </h3>
+                  <span class="font-label-lg text-label-lg font-bold text-on-surface">$45.000</span>
+                </header>
+                <p class="font-body-md text-body-md text-on-surface truncate m-0">Juan Pérez · Plan Pase Libre Mensual</p>
+                <footer class="flex items-center gap-1.5 mt-1 font-body-sm text-body-sm text-outline">
+                  <span class="material-symbols-outlined text-[14px]" aria-hidden="true">qr_code</span>
+                  <span>Pendiente de acreditación</span>
+                </footer>
+              </div>
+            </article>
+          </li>
+
+          <!-- Operación 3: Pago Registrado -->
+          <li>
+            <article class="p-space-md bg-surface-container-low rounded-xl flex items-start gap-space-md transition-all hover:bg-surface-container">
+              <time datetime="15:48" class="font-label-md text-label-md font-semibold text-on-surface-variant pt-0.5">15:48</time>
+              <div class="flex-1 min-w-0">
+                <header class="flex items-center justify-between gap-1 mb-0.5">
+                  <h3 class="inline-flex items-center px-2 py-0.5 rounded-md bg-primary-fixed text-on-primary-fixed font-label-sm text-label-sm font-semibold m-0">
+                    Pago Registrado
+                  </h3>
+                  <span class="font-label-lg text-label-lg font-bold text-on-surface">$110.000</span>
+                </header>
+                <p class="font-body-md text-body-md text-on-surface truncate m-0">Carla Gómez · Plan Musculación Trimestral</p>
+                <footer class="flex items-center gap-1.5 mt-1 font-body-sm text-body-sm text-outline">
+                  <span class="material-symbols-outlined text-[14px]" aria-hidden="true">credit_card</span>
+                  <span>Tarjeta Débito (Posnet 1)</span>
+                </footer>
+              </div>
+            </article>
+          </li>
+
+          <!-- Operación 4: Reserva de Clase -->
+          <li>
+            <article class="p-space-md bg-surface-container-low rounded-xl flex items-start gap-space-md transition-all hover:bg-surface-container">
+              <time datetime="15:32" class="font-label-md text-label-md font-semibold text-on-surface-variant pt-0.5">15:32</time>
+              <div class="flex-1 min-w-0">
+                <header class="flex items-center justify-between gap-1 mb-0.5">
+                  <h3 class="inline-flex items-center px-2 py-0.5 rounded-md bg-surface-container-high text-on-surface font-label-sm text-label-sm font-semibold m-0">
+                    Reserva de Clase
+                  </h3>
+                  <span class="font-label-sm text-label-sm text-outline">Sin costo</span>
+                </header>
+                <p class="font-body-md text-body-md text-on-surface truncate m-0">Lucía Fernández · Spinning 18:00 hs</p>
+                <footer class="flex items-center gap-1.5 mt-1 font-body-sm text-body-sm text-outline">
+                  <span class="material-symbols-outlined text-[14px]" aria-hidden="true">event</span>
+                  <span>Cupo confirmado #18</span>
+                </footer>
+              </div>
+            </article>
+          </li>
+
+          <!-- Operación 5: Asignación de Plan -->
+          <li>
+            <article class="p-space-md bg-surface-container-low rounded-xl flex items-start gap-space-md transition-all hover:bg-surface-container">
+              <time datetime="14:56" class="font-label-md text-label-md font-semibold text-on-surface-variant pt-0.5">14:56</time>
+              <div class="flex-1 min-w-0">
+                <header class="flex items-center justify-between gap-1 mb-0.5">
+                  <h3 class="inline-flex items-center px-2 py-0.5 rounded-md bg-secondary-fixed text-on-secondary-fixed-variant font-label-sm text-label-sm font-semibold m-0">
+                    Asignación de Plan
+                  </h3>
+                  <span class="font-label-sm text-label-sm text-primary font-medium">Activo</span>
+                </header>
+                <p class="font-body-md text-body-md text-on-surface truncate m-0">Roberto Díaz · Plan Pase Libre</p>
+                <footer class="flex items-center gap-1.5 mt-1 font-body-sm text-body-sm text-outline">
+                  <span class="material-symbols-outlined text-[14px]" aria-hidden="true">verified</span>
+                  <span>Apto médico presentado</span>
+                </footer>
+              </div>
+            </article>
+          </li>
+
+          <!-- Operación 6: Alta de Nuevo Socio -->
+          <li>
+            <article class="p-space-md bg-surface-container-low rounded-xl flex items-start gap-space-md transition-all hover:bg-surface-container">
+              <time datetime="14:35" class="font-label-md text-label-md font-semibold text-on-surface-variant pt-0.5">14:35</time>
+              <div class="flex-1 min-w-0">
+                <header class="flex items-center justify-between gap-1 mb-0.5">
+                  <h3 class="inline-flex items-center px-2 py-0.5 rounded-md bg-primary-fixed text-on-primary-fixed font-label-sm text-label-sm font-semibold m-0">
+                    Alta Nuevo Socio
+                  </h3>
+                  <span class="font-label-sm text-label-sm text-secondary font-medium">Socio #4129</span>
+                </header>
+                <p class="font-body-md text-body-md text-on-surface truncate m-0">Damián Benítez (DNI 38.124.908)</p>
+                <footer class="flex items-center gap-1.5 mt-1 font-body-sm text-body-sm text-outline">
+                  <span class="material-symbols-outlined text-[14px]" aria-hidden="true">fingerprint</span>
+                  <span>Huella y rostro enrolados</span>
+                </footer>
+              </div>
+            </article>
+          </li>
+        </ol>
+
+        <footer class="mt-space-xs">
+          <button
+            class="w-full py-2.5 bg-surface-container-high hover:bg-surface-container text-on-surface font-label-md text-label-md rounded-lg flex items-center justify-center gap-2 transition-colors cursor-pointer"
+            onclick="descargarArqueoTurno()"
+            type="button">
+            <span class="material-symbols-outlined text-[18px]" aria-hidden="true">receipt_long</span>
+            <span>Ver Arqueo Completo del Turno</span>
+          </button>
+        </footer>
+      </article>
+    </section>
+
+  </div>
+</div>
+{% endblock content %}
+
+{% block extra_js %}
+  <script src="{% static 'js/inicio.js' %}"></script>
+{% endblock extra_js %}

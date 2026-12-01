@@ -1,0 +1,63 @@
+/* static/recepcion/css/common.css */
+
+/* Reset base del panel operativo */
+html,
+body {
+  margin: 0;
+  padding: 0;
+}
+
+body {
+  overscroll-behavior: none;
+  font-family: 'Inter', sans-serif;
+}
+
+main > :first-child {
+  margin-top: 0 !important;
+}
+
+main > :last-child {
+  margin-bottom: 0 !important;
+}
+
+/* Ocultar scrollbars globales y en contenedores con .no-scrollbar */
+::-webkit-scrollbar {
+  display: none;
+}
+
+* {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+
+/* Animaciones para modales operativos (Clientes, Pagos, Caja, Reservas) */
+@keyframes scaleIn {
+  from {
+    opacity: 0;
+    transform: scale(0.95);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+.animate-scaleIn,
+.animate-in.zoom-in-95 {
+  animation: scaleIn 0.15s ease-out forwards;
+}
+
+/* Alineación óptica de íconos Material Symbols */
+.material-symbols-outlined {
+  user-select: none;
+  vertical-align: middle;
+}

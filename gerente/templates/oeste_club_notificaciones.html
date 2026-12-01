@@ -207,6 +207,9 @@
           <!-- Filtros por Categoría Chips -->
           <div class="flex flex-wrap items-center gap-1.5" id="categoria-chips">
             <button class="cat-btn px-3 py-1 rounded-full font-label-sm text-label-sm bg-primary text-on-primary font-bold shadow-sm transition-all" data-cat="todas" onclick="setCategoriaFiltro('todas')">Todas</button>
+            <button class="cat-btn px-3 py-1 rounded-full font-label-sm text-label-sm bg-surface-container-low text-on-surface hover:bg-surface-container transition-all flex items-center gap-1.5" data-cat="kiosco" onclick="setCategoriaFiltro('kiosco')">
+              <span class="w-2 h-2 rounded-full bg-emerald-500"></span><span>Kiosco / Recepción</span>
+            </button>
             <button class="cat-btn px-3 py-1 rounded-full font-label-sm text-label-sm bg-surface-container-low text-on-surface hover:bg-surface-container transition-all flex items-center gap-1.5" data-cat="finanzas" onclick="setCategoriaFiltro('finanzas')">
               <span class="w-2 h-2 rounded-full bg-error"></span><span>Finanzas</span>
             </button>
@@ -252,11 +255,76 @@
           <div class="flex flex-col gap-3 seccion-cronologica" data-seccion="hoy">
             <div class="flex items-center justify-between px-1">
               <div class="flex items-center gap-2">
-                <span class="font-headline-sm text-headline-sm text-on-surface">Hoy</span>
+                <span class="font-headline-sm text-headline-sm text-on-surface">Hoy y Recientes</span>
                 <span class="px-2 py-0.5 rounded-full bg-surface-container-high text-primary font-label-sm text-label-sm font-bold count-seccion">4</span>
               </div>
-              <span class="font-label-sm text-label-sm text-on-surface-variant uppercase tracking-wider font-bold">24 de Mayo 2025</span>
+              <span class="font-label-sm text-label-sm text-on-surface-variant uppercase tracking-wider font-bold">Tiempo Real + Demo</span>
             </div>
+
+            <!-- NOTIFICACIONES REALES ENVIADAS DESDE RECEPCIÓN / KIOSCO (MYSQL) -->
+            {% for n in notificaciones_db %}
+              <div class="noti-card p-space-lg rounded-lg bg-surface-container-lowest {% if n.leida %}opacity-90{% endif %} shadow-sm flex flex-col md:flex-row md:items-center justify-between gap-4 transition-all relative overflow-hidden"
+                   data-cat="{{ n.tipo|default:'kiosco' }}"
+                   data-periodo="hoy"
+                   data-severidad="{% if n.prioridad == 'Urgente' or n.prioridad == 'Alta' %}urgente{% else %}informativa{% endif %}"
+                   data-unread="{{ n.leida|yesno:'false,true' }}"
+                   data-db-id="{{ n.id }}"
+                   id="card-noti-db-{{ n.id }}">
+                <div class="absolute left-0 top-0 bottom-0 w-1.5 {% if n.prioridad == 'Urgente' %}bg-error{% elif n.prioridad == 'Alta' %}bg-amber-500{% else %}bg-primary{% endif %}"></div>
+                <div class="flex items-start gap-4 flex-1 pl-2">
+                  <div class="w-12 h-12 rounded-xl {% if n.prioridad == 'Urgente' %}bg-error-container text-on-error-container{% elif n.prioridad == 'Alta' %}bg-amber-100 text-amber-800{% else %}bg-primary-fixed text-on-primary-fixed{% endif %} flex items-center justify-center shrink-0 shadow-sm">
+                    <span class="material-symbols-outlined text-[24px]">storefront</span>
+                  </div>
+                  <div class="flex flex-col min-w-0 flex-1">
+                    <div class="flex flex-wrap items-center gap-2">
+                      <span class="px-2.5 py-0.5 rounded-full {% if n.prioridad == 'Urgente' %}bg-error-container text-on-error-container{% elif n.prioridad == 'Alta' %}bg-amber-100 text-amber-900{% else %}bg-primary-fixed text-on-primary-fixed-variant{% endif %} font-label-sm text-label-sm font-bold uppercase tracking-wider">
+                        Kiosco • {{ n.prioridad }}
+                      </span>
+                      <span class="w-1.5 h-1.5 rounded-full bg-on-surface-variant/40"></span>
+                      <span class="font-label-sm text-label-sm text-on-surface-variant flex items-center gap-1">
+                        <span class="material-symbols-outlined text-[14px]">schedule</span>
+                        {{ n.fecha_creacion|date:"d/m H:i" }} hs ({% if n.usuario_remitente %}{{ n.usuario_remitente.get_full_name|default:n.usuario_remitente.username }}{% else %}Recepción{% endif %})
+                      </span>
+                      {% if not n.leida %}
+                        <span class="unread-dot w-2 h-2 rounded-full bg-error" title="No leída"></span>
+                      {% else %}
+                        <span class="status-read-badge px-2 py-0.5 rounded-full bg-surface-container-low text-on-surface-variant font-label-sm text-label-sm font-medium">Leída</span>
+                      {% endif %}
+                    </div>
+                    <h3 class="font-headline-sm text-headline-sm text-on-surface mt-1">{{ n.titulo }} · <span class="text-primary">{{ n.producto_relacionado }}</span></h3>
+                    <p class="font-body-md text-body-md text-on-surface-variant mt-0.5">{{ n.mensaje }}</p>
+
+                    <!-- Caja de Respuesta del Dueño -->
+                    <div id="reply-box-card-noti-db-{{ n.id }}" class="{% if not n.respuesta_dueno %}hidden{% endif %} mt-2.5 p-3 rounded-lg bg-primary-fixed/40 border border-primary/20 text-xs flex flex-col gap-1">
+                      <div class="flex items-center gap-1.5 text-primary font-bold">
+                        <span class="material-symbols-outlined text-[16px]">reply</span>
+                        <span>Tu respuesta a Recepción {% if n.fecha_respuesta %}({{ n.fecha_respuesta|date:"H:i" }} hs){% endif %}:</span>
+                      </div>
+                      <p id="reply-text-card-noti-db-{{ n.id }}" class="text-on-surface font-medium m-0">{{ n.respuesta_dueno|default:"" }}</p>
+                    </div>
+                  </div>
+                </div>
+
+                <div class="flex items-center gap-2.5 self-end md:self-center shrink-0">
+                  <button type="button"
+                          onclick="abrirModalResponderNoti('card-noti-db-{{ n.id }}', '{{ n.id }}', '{{ n.titulo|escapejs }}', '{{ n.producto_relacionado|escapejs }}', '{{ n.mensaje|escapejs }}', '{{ n.respuesta_dueno|default:''|escapejs }}')"
+                          class="flex items-center gap-1.5 px-3.5 py-2 rounded-lg bg-primary text-on-primary font-label-md text-label-md font-bold shadow-sm hover:bg-primary-container transition-all cursor-pointer">
+                    <span class="material-symbols-outlined text-[16px]">reply</span>
+                    <span>{% if n.respuesta_dueno %}Editar respuesta{% else %}Responder{% endif %}</span>
+                  </button>
+                  <a class="flex items-center gap-1.5 px-3.5 py-2 rounded-lg bg-surface-container text-on-surface font-label-md text-label-md font-bold shadow-sm hover:bg-surface-container-high transition-all" href="{% url 'kiosco' %}">
+                    <span>Ir a Kiosco</span>
+                    <span class="material-symbols-outlined text-[16px]">arrow_forward</span>
+                  </a>
+                  <button class="p-2 rounded-lg text-on-surface-variant hover:bg-surface-container hover:text-on-surface transition-colors cursor-pointer" onclick="toggleLeido('card-noti-db-{{ n.id }}')" title="Alternar leída">
+                    <span class="material-symbols-outlined text-[20px]">{% if n.leida %}mark_email_unread{% else %}mark_email_read{% endif %}</span>
+                  </button>
+                  <button class="p-2 rounded-lg text-on-surface-variant hover:bg-surface-container hover:text-error transition-colors cursor-pointer" onclick="eliminarNoti('card-noti-db-{{ n.id }}')" title="Descartar">
+                    <span class="material-symbols-outlined text-[20px]">close</span>
+                  </button>
+                </div>
+              </div>
+            {% endfor %}
 
             <!-- NOTIFICACIÓN DE EGRESO/REPARACIÓN PENDIENTE DE TRANSFERENCIA -->
             <div class="noti-card p-space-lg rounded-lg bg-surface-container-lowest shadow-sm flex flex-col md:flex-row md:items-center justify-between gap-4 transition-all relative overflow-hidden" data-cat="finanzas" data-periodo="hoy" data-severidad="urgente" data-unread="true" id="card-egreso-caminadora">
@@ -754,6 +822,55 @@
           </div>
         </div>
 
+        <!-- Modal Interactivo: Responder Notificación a Recepción / Staff -->
+        <div class="hidden fixed inset-0 z-50 items-center justify-center bg-inverse-surface/50 backdrop-blur-sm p-4" id="modal-responder-noti">
+          <form onsubmit="guardarRespuestaNotificacion(event)" class="w-full max-w-lg bg-surface-container-lowest rounded-2xl shadow-2xl overflow-hidden flex flex-col">
+            <input type="hidden" id="reply-card-id" />
+            <input type="hidden" id="reply-db-id" />
+            <div class="p-5 bg-surface-container-low flex items-center justify-between border-b border-surface-container">
+              <div class="flex items-center gap-2.5">
+                <span class="material-symbols-outlined text-primary text-[24px]">reply</span>
+                <div>
+                  <h2 class="font-headline-sm text-headline-sm text-on-surface m-0" id="reply-modal-title">Responder a Recepción</h2>
+                  <span class="font-label-sm text-label-sm text-on-surface-variant" id="reply-modal-subtitle">El recepcionista verá esta respuesta en su panel</span>
+                </div>
+              </div>
+              <button type="button" class="w-8 h-8 rounded-lg flex items-center justify-center text-on-surface-variant hover:bg-surface-container cursor-pointer" onclick="cerrarModalResponderNoti()">
+                <span class="material-symbols-outlined text-[20px]">close</span>
+              </button>
+            </div>
+
+            <div class="p-6 flex flex-col gap-4">
+              <div class="p-3.5 rounded-xl bg-surface-container-low text-body-sm text-on-surface-variant border-l-4 border-primary" id="reply-original-msg"></div>
+
+              <div class="flex flex-col gap-1.5">
+                <span class="font-label-sm text-label-sm text-on-surface-variant uppercase font-bold">Respuestas rápidas sugeridas:</span>
+                <div class="flex flex-wrap gap-1.5">
+                  <button type="button" onclick="usarRespuestaRapida('Recibido. Ya gestioné el pedido de reposición con el proveedor.')" class="px-2.5 py-1 rounded-lg bg-surface-container hover:bg-primary-fixed text-on-surface text-xs font-semibold transition cursor-pointer">📦 Pedido ya solicitado</button>
+                  <button type="button" onclick="usarRespuestaRapida('Enterado. Retiralo del mostrador y registralo como merma.')" class="px-2.5 py-1 rounded-lg bg-surface-container hover:bg-primary-fixed text-on-surface text-xs font-semibold transition cursor-pointer">⚠️ Pasar a merma</button>
+                  <button type="button" onclick="usarRespuestaRapida('Gracias por el aviso. Ya llamé al servicio técnico.')" class="px-2.5 py-1 rounded-lg bg-surface-container hover:bg-primary-fixed text-on-surface text-xs font-semibold transition cursor-pointer">❄️ Técnico avisado</button>
+                  <button type="button" onclick="usarRespuestaRapida('Cierre de caja verificado y aprobado. ¡Buen descanso!')" class="px-2.5 py-1 rounded-lg bg-surface-container hover:bg-primary-fixed text-on-surface text-xs font-semibold transition cursor-pointer">✅ Cierre aprobado</button>
+                </div>
+              </div>
+
+              <div class="flex flex-col gap-1.5">
+                <label for="reply-textarea" class="font-label-md text-label-md text-on-surface font-bold">Tu respuesta / instrucción *</label>
+                <textarea id="reply-textarea" rows="3" required placeholder="Escribí la indicación para recepción..." class="w-full rounded-xl bg-surface-container-low p-3.5 text-body-md text-on-surface focus:outline-none focus:ring-2 focus:ring-primary resize-none"></textarea>
+              </div>
+            </div>
+
+            <div class="p-4 bg-surface-container-low flex justify-between items-center border-t border-surface-container">
+              <button type="button" class="px-4 py-2.5 rounded-xl bg-surface-container text-on-surface font-label-md text-label-md hover:bg-surface-container-high transition-colors cursor-pointer" onclick="cerrarModalResponderNoti()">
+                Volver atrás
+              </button>
+              <button type="submit" class="px-5 py-2.5 rounded-xl bg-primary text-on-primary font-label-md text-label-md font-bold hover:bg-primary-container transition-colors shadow-sm flex items-center gap-1.5 cursor-pointer">
+                <span class="material-symbols-outlined text-[18px]">send</span>
+                <span>Enviar respuesta</span>
+              </button>
+            </div>
+          </form>
+        </div>
+
         <!-- Toast Flotante de Notificación / Acción Exitosa -->
         <div class="fixed bottom-6 right-6 z-50 transform translate-y-20 opacity-0 transition-all duration-300 pointer-events-none flex items-center gap-3 px-4 py-3 rounded-xl bg-inverse-surface text-inverse-on-surface shadow-xl" id="toast-feedback">
           <span class="material-symbols-outlined text-primary-fixed-dim text-[20px]" id="toast-icon">check_circle</span>
@@ -768,19 +885,340 @@
 {% block extra_js %}
 <script src="{% static 'js/oeste_club_notificaciones.js' %}"></script>
 <script>
-    // SCRIPT PARA ILUMINAR LA PESTAÑA "NOTIFICACIONES" EN EL MENÚ LATERAL
-    document.addEventListener('DOMContentLoaded', () => {
-        const activeMenu = document.querySelector('aside nav a[data-menu="notificaciones"]');
-        if (activeMenu) {
-            activeMenu.classList.remove('text-slate-700', 'hover:bg-slate-50');
-            activeMenu.classList.add('bg-emerald-50', 'text-emerald-700', 'font-bold');
-            
-            const iconContainer = activeMenu.querySelector('svg') || activeMenu.querySelector('.material-symbols-outlined');
-            if(iconContainer) {
-                iconContainer.classList.remove('text-slate-700');
-                iconContainer.classList.add('text-emerald-600');
-            }
-        }
+  let estadoFiltroActual = 'todos';
+  let categoriaFiltroActual = 'todas';
+
+  function mostrarToastNoti(msg) {
+    const toast = document.getElementById('toast-feedback');
+    const txt = document.getElementById('toast-msg');
+    if (!toast || !txt) return;
+    txt.textContent = msg;
+    toast.classList.remove('translate-y-20', 'opacity-0');
+    setTimeout(() => toast.classList.add('translate-y-20', 'opacity-0'), 3000);
+  }
+
+  function recalcularContadoresNotificaciones() {
+    const cards = Array.from(document.querySelectorAll('.noti-card'));
+    const unreadCards = cards.filter(c => c.getAttribute('data-unread') === 'true');
+    const readCards = cards.filter(c => c.getAttribute('data-unread') === 'false');
+
+    const kpiTotal = document.getElementById('kpi-total-alertas');
+    const kpiUnread = document.getElementById('kpi-no-leidas');
+    const badgeUnread = document.getElementById('badge-tab-unread');
+    const popBadge = document.getElementById('popover-badge-count');
+
+    if (kpiTotal) kpiTotal.textContent = cards.length;
+    if (kpiUnread) kpiUnread.textContent = unreadCards.length;
+    if (badgeUnread) badgeUnread.textContent = unreadCards.length;
+    if (popBadge) popBadge.textContent = unreadCards.length;
+
+    const tabTodos = document.getElementById('tab-estado-todos');
+    const tabRead = document.getElementById('tab-estado-read');
+    if (tabTodos) tabTodos.innerHTML = `Todas <span class="ml-1 text-xs opacity-80">(${cards.length})</span>`;
+    if (tabRead) tabRead.innerHTML = `Leídas <span class="ml-1 text-xs opacity-80">(${readCards.length})</span>`;
+
+    document.querySelectorAll('.seccion-cronologica').forEach(sec => {
+      const visibles = Array.from(sec.querySelectorAll('.noti-card')).filter(c => !c.classList.contains('hidden'));
+      const badgeSec = sec.querySelector('.count-seccion');
+      if (badgeSec) badgeSec.textContent = visibles.length;
+      sec.classList.toggle('hidden', visibles.length === 0);
     });
+
+    const totalVisibles = cards.filter(c => !c.classList.contains('hidden')).length;
+    const emptyState = document.getElementById('empty-state-alertas');
+    if (emptyState) {
+      emptyState.classList.toggle('hidden', totalVisibles > 0);
+      emptyState.classList.toggle('flex', totalVisibles === 0);
+    }
+  }
+
+  function aplicarFiltros() {
+    const q = (document.getElementById('filtro-busqueda')?.value || '').trim().toLowerCase();
+    const periodo = document.getElementById('filtro-periodo')?.value || 'todos';
+    const severidad = document.getElementById('filtro-severidad')?.value || 'todas';
+
+    document.querySelectorAll('.noti-card').forEach(card => {
+      const texto = card.textContent.toLowerCase();
+      const cat = card.getAttribute('data-cat') || '';
+      const per = card.getAttribute('data-periodo') || 'hoy';
+      const sev = card.getAttribute('data-severidad') || 'informativa';
+      const unread = card.getAttribute('data-unread') === 'true';
+
+      const matchQ = !q || texto.includes(q);
+      const matchCat = (categoriaFiltroActual === 'todas') || (cat === categoriaFiltroActual);
+      const matchEst = (estadoFiltroActual === 'todos') ||
+                       (estadoFiltroActual === 'unread' && unread) ||
+                       (estadoFiltroActual === 'read' && !unread);
+      const matchPer = (periodo === 'todos') || (per === periodo) || (periodo === 'semana' && (per === 'hoy' || per === 'ayer' || per === 'semana')) || (periodo === 'mes');
+      const matchSev = (severidad === 'todas') || (sev === severidad);
+
+      card.classList.toggle('hidden', !(matchQ && matchCat && matchEst && matchPer && matchSev));
+    });
+
+    recalcularContadoresNotificaciones();
+  }
+
+  function setEstadoFiltro(estado) {
+    estadoFiltroActual = estado;
+    const ids = { todos: 'tab-estado-todos', unread: 'tab-estado-unread', read: 'tab-estado-read' };
+    Object.keys(ids).forEach(k => {
+      const btn = document.getElementById(ids[k]);
+      if (!btn) return;
+      btn.className = (k === estado)
+        ? 'estado-tab px-3.5 py-1.5 rounded-lg bg-surface-container-lowest text-primary font-label-md text-label-md font-bold shadow-sm transition-all cursor-pointer'
+        : 'estado-tab px-3.5 py-1.5 rounded-lg text-on-surface-variant hover:text-on-surface font-label-md text-label-md transition-all cursor-pointer';
+    });
+    aplicarFiltros();
+  }
+
+  function setCategoriaFiltro(cat) {
+    categoriaFiltroActual = cat;
+    document.querySelectorAll('#categoria-chips .cat-btn').forEach(btn => {
+      const activa = btn.getAttribute('data-cat') === cat;
+      if (activa) {
+        btn.classList.add('bg-primary', 'text-on-primary', 'font-bold', 'shadow-sm');
+        btn.classList.remove('bg-surface-container-low', 'text-on-surface');
+      } else {
+        btn.classList.remove('bg-primary', 'text-on-primary', 'font-bold', 'shadow-sm');
+        btn.classList.add('bg-surface-container-low', 'text-on-surface');
+      }
+    });
+    aplicarFiltros();
+  }
+
+  function resetearFiltros() {
+    if (document.getElementById('filtro-busqueda')) document.getElementById('filtro-busqueda').value = '';
+    if (document.getElementById('filtro-periodo')) document.getElementById('filtro-periodo').value = 'todos';
+    if (document.getElementById('filtro-severidad')) document.getElementById('filtro-severidad').value = 'todas';
+    setEstadoFiltro('todos');
+    setCategoriaFiltro('todas');
+  }
+
+  function toggleLeido(cardId, forzarLeida = null) {
+    const card = document.getElementById(cardId);
+    if (!card) return;
+    const eraUnread = card.getAttribute('data-unread') === 'true';
+    const nuevoUnread = (forzarLeida !== null) ? !forzarLeida : !eraUnread;
+
+    card.setAttribute('data-unread', nuevoUnread ? 'true' : 'false');
+    card.classList.toggle('opacity-90', !nuevoUnread);
+    const dot = card.querySelector('.unread-dot');
+    if (dot) dot.classList.toggle('hidden', !nuevoUnread);
+
+    const dbId = card.getAttribute('data-db-id');
+    if (dbId) {
+      fetch("{% url 'api_kiosco_operacion' %}", {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', 'X-CSRFToken': '{{ csrf_token }}' },
+        body: JSON.stringify({ operacion: 'marcar_notificacion_leida', id: dbId, leida: !nuevoUnread })
+      }).catch(() => {});
+    }
+
+    aplicarFiltros();
+    mostrarToastNoti(nuevoUnread ? 'Marcada como no leída' : 'Notificación marcada como leída');
+  }
+
+  function marcarTodasLeidas() {
+    document.querySelectorAll('.noti-card').forEach(card => {
+      card.setAttribute('data-unread', 'false');
+      card.classList.add('opacity-90');
+      const dot = card.querySelector('.unread-dot');
+      if (dot) dot.classList.add('hidden');
+    });
+
+    fetch("{% url 'api_kiosco_operacion' %}", {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', 'X-CSRFToken': '{{ csrf_token }}' },
+      body: JSON.stringify({ operacion: 'marcar_notificacion_leida', todas: true })
+    }).catch(() => {});
+
+    aplicarFiltros();
+    mostrarToastNoti('Todas las notificaciones fueron marcadas como leídas');
+  }
+
+  function eliminarNoti(cardId) {
+    const card = document.getElementById(cardId);
+    if (!card) return;
+    const dbId = card.getAttribute('data-db-id');
+    if (dbId) {
+      fetch("{% url 'api_kiosco_operacion' %}", {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', 'X-CSRFToken': '{{ csrf_token }}' },
+        body: JSON.stringify({ operacion: 'eliminar_notificacion', id: dbId })
+      }).catch(() => {});
+    }
+    card.remove();
+    aplicarFiltros();
+    mostrarToastNoti('Notificación descartada');
+  }
+
+  function abrirModalResponderNoti(cardId, dbId, titulo, producto, mensaje, respuestaActual = '') {
+    document.getElementById('reply-card-id').value = cardId;
+    document.getElementById('reply-db-id').value = dbId || '';
+    document.getElementById('reply-modal-title').textContent = `Responder: ${titulo}`;
+    document.getElementById('reply-modal-subtitle').textContent = `Producto / Ref: ${producto}`;
+    document.getElementById('reply-original-msg').textContent = `"${mensaje}"`;
+    document.getElementById('reply-textarea').value = respuestaActual || '';
+
+    const modal = document.getElementById('modal-responder-noti');
+    modal.classList.remove('hidden');
+    modal.classList.add('flex');
+    document.getElementById('reply-textarea').focus();
+  }
+
+  function cerrarModalResponderNoti() {
+    const modal = document.getElementById('modal-responder-noti');
+    if (modal) {
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+  }
+
+  function usarRespuestaRapida(texto) {
+    const area = document.getElementById('reply-textarea');
+    if (area) {
+      area.value = texto;
+      area.focus();
+    }
+  }
+
+  async function guardarRespuestaNotificacion(e) {
+    e.preventDefault();
+    const cardId = document.getElementById('modal-reply-card-id')?.value;
+    const texto = (document.getElementById('modal-reply-text')?.value || '').trim();
+    if (!cardId || !texto) return;
+
+    const dbId = String(cardId).replace('notif-db-', '').replace('db-', '').trim();
+
+    try {
+      await fetch("{% url 'recepcionista:api_kiosco_sync' %}", {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          'X-CSRFToken': (document.cookie.match(/csrftoken=([^;]+)/) || [])[1] || '{{ csrf_token }}'
+        },
+        body: JSON.stringify({
+          operacion: 'responder_notificacion',
+          id: dbId,
+          respuesta: texto
+        })
+      });
+    } catch (err) {
+      console.warn('Error guardando respuesta en MySQL:', err);
+    }
+
+    // Actualizar visualmente la tarjeta sin disparar un segundo fetch que pise el estado
+    const card = document.getElementById(cardId) || document.querySelector(`[data-id="${cardId}"]`);
+    if (card) {
+      card.dataset.leida = 'true';
+      card.dataset.respondida = 'true';
+
+      // Quitar punto rojo de no leída
+      const dot = card.querySelector('.bg-rose-500, .bg-red-500, [data-unread-dot]');
+      if (dot) dot.classList.add('hidden');
+
+      // Insertar o actualizar el cuadro verde con la respuesta enviada
+      let replyBox = card.querySelector('.owner-reply-box');
+      if (!replyBox) {
+        replyBox = document.createElement('div');
+        replyBox.className = 'owner-reply-box mt-2.5 p-3 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-900 text-xs sm:text-sm font-medium';
+        const msgContainer = card.querySelector('p') || card;
+        msgContainer.insertAdjacentElement('afterend', replyBox);
+      }
+      replyBox.innerHTML = `<strong class="font-bold text-emerald-800">Respuesta enviada a Recepción:</strong> ${texto}`;
+
+      // Cambiar el botón "Responder" por "Respondida"
+      const btnResponder = card.querySelector('button[onclick*="abrirModalRespuesta"], button[onclick*="Responder"]');
+      if (btnResponder) {
+        btnResponder.innerHTML = `<span class="material-symbols-outlined text-[16px]">check_circle</span> <span>Respondida</span>`;
+        btnResponder.className = 'px-3.5 py-2 rounded-xl bg-emerald-100 text-emerald-800 font-bold text-xs flex items-center gap-1.5 cursor-pointer';
+      }
+    }
+
+    if (typeof cerrarModalRespuesta === 'function') cerrarModalRespuesta();
+    if (typeof actualizarContadoresNotificaciones === 'function') actualizarContadoresNotificaciones();
+  }
+
+  document.addEventListener('DOMContentLoaded', () => {
+    const activeMenu = document.querySelector('aside nav a[data-menu="notificaciones"]');
+    if (activeMenu) {
+      activeMenu.classList.remove('text-slate-700', 'hover:bg-slate-50');
+      activeMenu.classList.add('bg-emerald-50', 'text-emerald-700', 'font-bold');
+      const iconContainer = activeMenu.querySelector('svg') || activeMenu.querySelector('.material-symbols-outlined');
+      if (iconContainer) {
+        iconContainer.classList.remove('text-slate-700');
+        iconContainer.classList.add('text-emerald-600');
+      }
+    }
+
+    // Mostrar por defecto todas las fechas para que convivan las estáticas y las de hoy
+    if (document.getElementById('filtro-periodo')) {
+      document.getElementById('filtro-periodo').value = 'todos';
+    }
+    aplicarFiltros();
+  });
+
+  document.addEventListener('DOMContentLoaded', async () => {
+    try {
+      const resp = await fetch("{% url 'recepcionista:api_kiosco_sync' %}", {
+        method: 'GET',
+        headers: { 'Accept': 'application/json' }
+      });
+      if (!resp.ok) return;
+      const data = await resp.json();
+      if (!data.ok || !Array.isArray(data.notificaciones)) return;
+
+      data.notificaciones.forEach(n => {
+        if (!n.respuesta) return;
+        // Buscar la tarjeta por ID de base de datos o por coincidencia de texto
+        const posiblesSelectores = [
+          `#notif-db-${n.id}`,
+          `#notif-${n.id}`,
+          `[data-id="db-${n.id}"]`,
+          `[data-id="${n.id}"]`
+        ];
+        let card = null;
+        for (const sel of posiblesSelectores) {
+          card = document.querySelector(sel);
+          if (card) break;
+        }
+        if (!card) {
+          const todas = Array.from(document.querySelectorAll('article, .notif-card, [data-categoria]'));
+          card = todas.find(el => el.textContent.includes(n.mensaje) && el.textContent.includes(n.producto));
+        }
+        if (!card) return;
+
+        card.dataset.leida = 'true';
+        card.dataset.respondida = 'true';
+
+        // Ocultar punto rojo de alerta no leída
+        card.querySelectorAll('.bg-rose-500, .bg-red-500, .bg-error').forEach(dot => {
+          if (dot.offsetWidth <= 12) dot.classList.add('hidden');
+        });
+
+        // Mostrar recuadro con la respuesta del dueño si aún no figura
+        if (!card.querySelector('.owner-reply-box')) {
+          const replyBox = document.createElement('div');
+          replyBox.className = 'owner-reply-box mt-2.5 p-3 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-900 text-xs sm:text-sm font-medium';
+          replyBox.innerHTML = `<strong class="font-bold text-emerald-800">Respuesta enviada a Recepción:</strong> ${n.respuesta}`;
+          const pMsg = Array.from(card.querySelectorAll('p')).find(p => p.textContent.includes(n.mensaje));
+          if (pMsg) pMsg.insertAdjacentElement('afterend', replyBox);
+        }
+
+        // Actualizar el botón "Responder" a "Respondida"
+        const btn = Array.from(card.querySelectorAll('button')).find(b => b.textContent.trim().includes('Responder'));
+        if (btn) {
+          btn.innerHTML = `<span class="material-symbols-outlined text-[16px]">check_circle</span> <span>Respondida</span>`;
+          btn.className = 'px-3.5 py-2 rounded-xl bg-emerald-100 text-emerald-800 font-bold text-xs flex items-center gap-1.5 cursor-pointer';
+        }
+      });
+
+      if (typeof actualizarContadoresNotificaciones === 'function') {
+        actualizarContadoresNotificaciones();
+      }
+    } catch (err) {
+      console.warn('Error sincronizando respuestas en panel del dueño:', err);
+    }
+  });
 </script>
 {% endblock %}

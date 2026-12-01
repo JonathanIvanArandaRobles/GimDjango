@@ -475,6 +475,10 @@
  .about-cta {
      margin-top: 32px;
      /* Espacio hacia el botón (antes: 24px) */
+     display: flex;
+     align-items: center;
+     gap: 16px;
+     flex-wrap: wrap;
  }
 
  /* Efecto exclusivo: se eleva 4px verticalmente sin agrandarse */
@@ -795,6 +799,13 @@
      color: var(--green-hover, #8bc34a);
      font-size: 22px;
      flex-shrink: 0;
+ }
+
+ .contact-wa-cta {
+     margin-top: auto;
+     padding-top: 24px;
+     display: flex;
+     align-items: flex-end;
  }
 
  /* --- COLUMNA DERECHA (FORMULARIO) --- */
@@ -1131,3 +1142,217 @@
 
 
 
+/* ══════════════════════════════════════════════════════════════ */
+/* ─── MODAL GLASSMORPHISM DE CONFIRMACIÓN ───────────────────── */
+/* ══════════════════════════════════════════════════════════════ */
+
+/* Fondo oscuro desenfocado que cubre toda la pantalla */
+.modal-overlay {
+    position: fixed;
+    inset: 0;
+    background: rgba(0, 0, 0, 0.75);
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    z-index: 99999;
+    padding: 20px;
+    opacity: 0;
+    visibility: hidden;
+    transition: opacity 0.3s ease, visibility 0.3s ease;
+}
+
+/* Estado activo cuando se envía el formulario */
+.modal-overlay.active {
+    opacity: 1;
+    visibility: visible;
+}
+
+/* Tarjeta Glassmorphism */
+.modal-glass-card {
+    position: relative;
+    background: rgba(18, 22, 28, 0.85);
+    backdrop-filter: blur(16px);
+    -webkit-backdrop-filter: blur(16px);
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.7),
+                0 0 30px rgba(168, 255, 53, 0.08); /* Resplandor sutil */
+    border-radius: 20px;
+    padding: 36px 32px;
+    max-width: 460px;
+    width: 100%;
+    text-align: center;
+    box-sizing: border-box;
+    transform: scale(0.95);
+    transition: transform 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.modal-overlay.active .modal-glass-card {
+    transform: scale(1);
+}
+
+/* Botón cerrar (cruz en la esquina) */
+.modal-close-btn {
+    position: absolute;
+    top: 18px;
+    right: 18px;
+    background: rgba(255, 255, 255, 0.06);
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    color: #e5e7eb;
+    border-radius: 50%;
+    width: 36px;
+    height: 36px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    font-size: 20px;
+    transition: all 0.2s ease;
+}
+
+.modal-close-btn:hover {
+    background: rgba(255, 255, 255, 0.15);
+    color: #fff;
+    transform: scale(1.05);
+}
+
+/* Ícono de Check verde con resplandor */
+.modal-icon-wrapper {
+    width: 64px;
+    height: 64px;
+    border-radius: 50%;
+    background: rgba(168, 255, 53, 0.12);
+    border: 1px solid rgba(168, 255, 53, 0.3);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin: 0 auto 20px;
+}
+
+.modal-icon-wrapper i {
+    font-size: 38px;
+    color: #a8ff35;
+}
+
+/* Tipografías del modal */
+.modal-title {
+    font-family: inherit;
+    font-size: clamp(1.8rem, 5vw, 2.2rem);
+    font-weight: 900;
+    text-transform: uppercase;
+    color: #fff;
+    margin: 0 0 12px;
+    letter-spacing: 0.5px;
+    line-height: 1.1;
+}
+
+.modal-description {
+    color: #9ca3af;
+    font-size: 14.5px;
+    line-height: 1.6;
+    margin: 0 0 10px;
+}
+
+.modal-subnote {
+    color: #6b7280;
+    font-size: 13px;
+    line-height: 1.5;
+    margin: 0 0 24px;
+}
+
+.modal-subnote strong {
+    color: #d1d5db;
+}
+
+/* Contenedor de acciones / botones */
+.modal-actions {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    margin-bottom: 20px;
+}
+
+/* Botón principal: Volver al inicio */
+.btn-modal-primary {
+    background: #a8ff35;
+    color: #0b0f14;
+    font-weight: 800;
+    font-size: 14px;
+    letter-spacing: 0.5px;
+    padding: 14px 20px;
+    border-radius: 10px;
+    text-decoration: none;
+    display: block;
+    width: 100%;
+    box-sizing: border-box;
+    transition: transform 0.2s ease, box-shadow 0.2s ease, background-color 0.2s ease;
+}
+
+.btn-modal-primary:hover {
+    background: #96ea2a;
+    transform: translateY(-2px);
+    box-shadow: 0 6px 16px rgba(168, 255, 53, 0.25);
+}
+
+/* Separador con texto */
+.modal-divider {
+    display: flex;
+    align-items: center;
+    text-align: center;
+    color: #6b7280;
+    font-size: 12px;
+    margin: 4px 0;
+}
+
+.modal-divider::before,
+.modal-divider::after {
+    content: '';
+    flex: 1;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+.modal-divider span {
+    padding: 0 10px;
+}
+
+/* Botón secundario: WhatsApp */
+.btn-modal-wa {
+    background: rgba(37, 211, 102, 0.1);
+    color: #25d366;
+    border: 1px solid rgba(37, 211, 102, 0.35);
+    font-weight: 700;
+    font-size: 13.5px;
+    padding: 12px 20px;
+    border-radius: 10px;
+    text-decoration: none;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    width: 100%;
+    box-sizing: border-box;
+    transition: all 0.2s ease;
+}
+
+.btn-modal-wa i {
+    font-size: 18px;
+}
+
+.btn-modal-wa:hover {
+    background: #25d366;
+    color: #0b0f14;
+    transform: translateY(-2px);
+    box-shadow: 0 6px 16px rgba(37, 211, 102, 0.25);
+}
+
+/* Firma footer */
+.modal-brand-footer {
+    color: #6b7280;
+    font-size: 12px;
+    margin: 0;
+}
+
+.modal-brand-footer strong {
+    color: #9ca3af;
+}

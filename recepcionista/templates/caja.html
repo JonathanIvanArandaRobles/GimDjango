@@ -1,0 +1,922 @@
+{% extends "base_recepcion.html" %}
+{% load static %}
+
+{% block title %}Caja de Recepción · Oeste Fitness{% endblock title %}
+
+{% block content %}
+<div class="flex flex-col w-full">
+
+  <!-- 1. ENCABEZADO DE CONTROL DE CAJA -->
+  <header class="flex flex-col lg:flex-row lg:items-center justify-between gap-space-md mb-space-lg">
+    <div>
+      <div class="flex items-center gap-space-sm mb-1">
+        <span class="font-label-sm text-label-sm tracking-wider uppercase px-2.5 py-0.5 rounded-full bg-surface-container text-on-surface-variant font-bold">
+          Auditoría Operativa
+        </span>
+        <span class="flex items-center gap-1 font-label-sm text-label-sm text-outline font-semibold">
+          <span class="w-1.5 h-1.5 rounded-full bg-primary-container" aria-hidden="true"></span>
+          Terminal #01 · Mostrador Central
+        </span>
+      </div>
+      <h1 class="font-headline-xl text-headline-xl text-on-surface tracking-tight m-0">Caja de Recepción</h1>
+      <p class="font-body-md text-body-md text-on-surface-variant m-0">
+        Control de apertura, movimientos en tiempo real y arqueo de cierre de turno.
+      </p>
+    </div>
+
+    <div class="flex flex-wrap items-center gap-space-sm self-end lg:self-auto" role="group" aria-label="Acciones principales de caja">
+      <button
+        id="btn-abrir-egreso"
+        class="h-11 px-space-md bg-surface-container-lowest hover:bg-surface-container text-on-surface font-label-lg text-label-lg rounded-xl shadow-sm transition-colors flex items-center gap-2 cursor-pointer"
+        onclick="abrirModalEgreso()"
+        type="button">
+        <span class="material-symbols-outlined text-error text-[20px]" aria-hidden="true">remove_circle_outline</span>
+        <span>Registrar Egreso Autorizado</span>
+      </button>
+      <button
+        id="btn-ir-cierre"
+        class="h-11 px-space-lg bg-error hover:opacity-95 text-on-error font-label-lg text-label-lg rounded-xl shadow-md transition-all flex items-center gap-2 cursor-pointer"
+        onclick="irAFormularioArqueo()"
+        type="button">
+        <span class="material-symbols-outlined text-[20px]" aria-hidden="true">lock_clock</span>
+        <span>Cerrar Caja del Turno</span>
+      </button>
+      <button
+        id="hamburger-btn"
+        type="button"
+        class="flex items-center justify-center w-11 h-11 rounded-xl bg-surface-container-lowest hover:bg-surface-container text-on-surface hover:text-primary transition-colors shadow-sm active:scale-95 cursor-pointer shrink-0"
+        title="Abrir menú de navegación"
+        aria-label="Abrir menú lateral">
+        <span class="material-symbols-outlined text-[22px]">menu</span>
+      </button>
+    </div>
+  </header>
+
+  <!-- 2. BANNER SUPERIOR DE ESTADO OPERATIVO DE CAJA (<section> + <dl>) -->
+  <section
+    id="banner-estado-caja"
+    aria-label="Estado operativo de la caja"
+    class="bg-primary/10 rounded-2xl p-space-lg mb-space-lg shadow-sm transition-colors duration-300">
+    <div class="flex flex-col xl:flex-row xl:items-center justify-between gap-space-md">
+      <div class="flex items-start sm:items-center gap-space-md">
+        <div
+          id="icono-banner-caja"
+          class="w-14 h-14 rounded-2xl bg-primary-container flex items-center justify-center text-on-primary-container shadow-md flex-shrink-0"
+          aria-hidden="true">
+          <span class="material-symbols-outlined text-[32px]">point_of_sale</span>
+        </div>
+        <div>
+          <div class="flex flex-wrap items-center gap-space-sm mb-1">
+            <span
+              id="badge-estado-caja"
+              role="status"
+              class="inline-flex items-center gap-1.5 bg-primary-container text-on-primary-container px-3 py-1 rounded-full font-label-md text-label-md font-bold tracking-wide shadow-sm">
+              <span class="w-2 h-2 rounded-full bg-on-primary-container animate-pulse" aria-hidden="true"></span>
+              CAJA ABIERTA
+            </span>
+            <span
+              id="subbadge-estado-caja"
+              class="font-label-md text-label-md text-on-primary-fixed-variant bg-surface-container-lowest/80 px-2.5 py-0.5 rounded-lg">
+              Operativa &amp; Auditada
+            </span>
+          </div>
+          <div class="flex flex-wrap items-center gap-x-space-md gap-y-1 font-body-md text-body-md text-on-surface">
+            <span class="font-semibold text-on-surface">
+              Responsable: <strong class="text-primary font-bold">{{ request.user.get_full_name|default:"María González" }}</strong>
+            </span>
+            <span class="text-outline-variant" aria-hidden="true">•</span>
+            <time datetime="2025-05-21">Miércoles 21 de Mayo de 2025</time>
+            <span class="text-outline-variant" aria-hidden="true">•</span>
+            <span class="inline-flex items-center gap-1 font-medium text-on-surface-variant">
+              <span class="material-symbols-outlined text-[16px] text-secondary" aria-hidden="true">wb_twilight</span>
+              Turno Tarde (<time datetime="14:00">14:00</time> - <time datetime="22:00">22:00</time>)
+            </span>
+          </div>
+        </div>
+      </div>
+
+      <dl class="flex items-center gap-space-lg bg-surface-container-lowest/90 px-space-lg py-space-sm rounded-xl self-start xl:self-auto shadow-sm m-0">
+        <div class="flex flex-col">
+          <dt class="font-label-sm text-label-sm text-outline uppercase tracking-wider">Apertura</dt>
+          <dd class="font-headline-sm text-headline-sm text-on-surface font-bold m-0">
+            <time datetime="14:00">14:00 hs</time>
+          </dd>
+        </div>
+        <div class="w-px h-8 bg-surface-variant" aria-hidden="true"></div>
+        <div class="flex flex-col">
+          <dt class="font-label-sm text-label-sm text-outline uppercase tracking-wider">Fondo de Cambio</dt>
+          <dd class="font-headline-sm text-headline-sm text-primary font-bold m-0">$30.000</dd>
+        </div>
+        <div class="w-px h-8 bg-surface-variant" aria-hidden="true"></div>
+        <div class="flex flex-col">
+          <dt class="font-label-sm text-label-sm text-outline uppercase tracking-wider">Molinete Sync</dt>
+          <dd class="font-label-md text-label-md text-primary font-semibold flex items-center gap-1 m-0">
+            <span class="material-symbols-outlined text-[16px]" aria-hidden="true">check_circle</span> En Línea
+          </dd>
+        </div>
+      </dl>
+    </div>
+  </section>
+
+  <!-- 3. MÉTRICAS OPERATIVAS DEL TURNO (<section> + <ol> + <article>) -->
+  <section aria-label="Métricas financieras de la caja" class="mb-space-lg">
+    <ol class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-space-md list-none p-0 m-0">
+      <!-- Card 1: Fondo Inicial -->
+      <li>
+        <article class="h-full bg-surface-container-lowest rounded-2xl p-space-md shadow-sm flex flex-col justify-between">
+          <header class="flex items-center justify-between text-outline mb-2">
+            <h2 class="font-label-sm text-label-sm uppercase tracking-wider font-bold m-0">1. Fondo Inicial</h2>
+            <span class="material-symbols-outlined text-secondary text-[20px]" aria-hidden="true">wallet</span>
+          </header>
+          <div>
+            <p class="font-headline-lg text-headline-lg text-on-surface font-bold tracking-tight m-0">$30.000</p>
+            <span class="font-body-sm text-body-sm text-on-surface-variant">Efectivo base entregado</span>
+          </div>
+        </article>
+      </li>
+
+      <!-- Card 2: Cobrado Efectivo -->
+      <li>
+        <article class="h-full bg-surface-container-lowest rounded-2xl p-space-md shadow-sm flex flex-col justify-between">
+          <header class="flex items-center justify-between text-outline mb-2">
+            <h2 class="font-label-sm text-label-sm uppercase tracking-wider font-bold m-0">2. Cobrado Efectivo</h2>
+            <span class="material-symbols-outlined text-primary text-[20px]" aria-hidden="true">payments</span>
+          </header>
+          <div>
+            <p id="kpi-cobrado-efectivo" class="font-headline-lg text-headline-lg text-primary font-bold tracking-tight m-0">$128.500</p>
+            <span class="font-body-sm text-body-sm text-on-surface-variant">Membresías + Kiosco</span>
+          </div>
+        </article>
+      </li>
+
+      <!-- Card 3: Cobros Digitales -->
+      <li>
+        <article class="h-full bg-surface-container-lowest rounded-2xl p-space-md shadow-sm flex flex-col justify-between">
+          <header class="flex items-center justify-between text-outline mb-2">
+            <h2 class="font-label-sm text-label-sm uppercase tracking-wider font-bold m-0">3. Cobros Digitales</h2>
+            <span class="material-symbols-outlined text-secondary text-[20px]" aria-hidden="true">qr_code_2</span>
+          </header>
+          <div>
+            <p id="kpi-cobrado-digital" class="font-headline-lg text-headline-lg text-secondary font-bold tracking-tight m-0">$240.000</p>
+            <span class="font-body-sm text-body-sm text-on-surface-variant">QR MP / MODO / Posnet</span>
+          </div>
+        </article>
+      </li>
+
+      <!-- Card 4: Egresos de Caja -->
+      <li>
+        <article class="h-full bg-surface-container-lowest rounded-2xl p-space-md shadow-sm flex flex-col justify-between">
+          <header class="flex items-center justify-between text-outline mb-2">
+            <h2 class="font-label-sm text-label-sm uppercase tracking-wider font-bold m-0">4. Egresos de Caja</h2>
+            <span class="material-symbols-outlined text-error text-[20px]" aria-hidden="true">receipt_long</span>
+          </header>
+          <div>
+            <p id="kpi-egresos-total" class="font-headline-lg text-headline-lg text-error font-bold tracking-tight m-0">-$5.000</p>
+            <span id="kpi-egresos-count" class="font-body-sm text-body-sm text-on-surface-variant">1 Vale con firma digital</span>
+          </div>
+        </article>
+      </li>
+
+      <!-- Card 5: Efectivo Esperado en Cajón -->
+      <li>
+        <article class="h-full bg-surface-container-high rounded-2xl p-space-md shadow-md flex flex-col justify-between relative overflow-hidden">
+          <div class="absolute -right-4 -bottom-4 text-primary/10" aria-hidden="true">
+            <span class="material-symbols-outlined text-[90px]">lock_reset</span>
+          </div>
+          <header class="flex items-center justify-between text-on-secondary-container mb-2 relative z-10">
+            <h2 class="font-label-sm text-label-sm uppercase tracking-wider font-bold m-0">5. Físico en Cajón</h2>
+            <span class="px-2 py-0.5 rounded-full bg-primary-container text-on-primary-container font-label-sm text-label-sm font-bold">
+              Esperado
+            </span>
+          </header>
+          <div class="relative z-10">
+            <p id="kpi-fisico-esperado" class="font-headline-xl text-headline-xl text-on-surface font-black tracking-tight leading-none mb-1 m-0">
+              $153.500
+            </p>
+            <span class="font-body-sm text-body-sm text-on-surface-variant">Fondo + Efvo - Egresos</span>
+          </div>
+        </article>
+      </li>
+    </ol>
+  </section>
+
+  <!-- 4. GRILLA CENTRAL DIVIDIDA: BITÁCORA DE MOVIMIENTOS (65%) | ARQUEO Y CIERRE (35%) -->
+  <div class="grid grid-cols-1 lg:grid-cols-12 gap-space-lg items-start">
+
+    <!-- COLUMNA 1 (8/12): Bitácora Inmutable de Movimientos -->
+    <section aria-labelledby="heading-movimientos-turno" class="lg:col-span-8 flex flex-col gap-space-md">
+      <article class="bg-surface-container-lowest rounded-2xl shadow-sm p-space-lg flex flex-col">
+        
+        <!-- Header de la tabla y filtros -->
+        <header class="flex flex-col md:flex-row md:items-center justify-between gap-space-md mb-space-md">
+          <div>
+            <div class="flex items-center gap-2">
+              <h2 id="heading-movimientos-turno" class="font-headline-md text-headline-md text-on-surface font-bold m-0">
+                Movimientos del Turno
+              </h2>
+              <span class="bg-surface-container px-2 py-0.5 rounded-full font-label-sm text-label-sm font-semibold text-on-surface-variant">
+                Bitácora Inmutable
+              </span>
+            </div>
+            <p class="font-body-sm text-body-sm text-on-surface-variant m-0">
+              Registro cronológico de entradas y salidas auditadas de la terminal.
+            </p>
+          </div>
+
+          <!-- Filtros de píldora (<nav>) -->
+          <nav aria-label="Filtrar movimientos de caja por tipo" class="flex items-center bg-surface-container-low p-1 rounded-xl self-start md:self-auto">
+            <button
+              id="filter-btn-all"
+              class="filter-btn px-3 py-1.5 rounded-lg font-label-md text-label-md font-semibold bg-surface-container-lowest text-on-surface shadow-sm cursor-pointer transition-all"
+              onclick="filterTable('all', this)"
+              aria-pressed="true"
+              type="button">
+              Todos (<span id="count-mov-all">7</span>)
+            </button>
+            <button
+              class="filter-btn px-3 py-1.5 rounded-lg font-label-md text-label-md font-medium text-outline hover:text-on-surface cursor-pointer transition-all"
+              onclick="filterTable('efectivo', this)"
+              aria-pressed="false"
+              type="button">
+              Efectivo
+            </button>
+            <button
+              class="filter-btn px-3 py-1.5 rounded-lg font-label-md text-label-md font-medium text-outline hover:text-on-surface cursor-pointer transition-all"
+              onclick="filterTable('digital', this)"
+              aria-pressed="false"
+              type="button">
+              Digital/QR
+            </button>
+            <button
+              class="filter-btn px-3 py-1.5 rounded-lg font-label-md text-label-md font-medium text-outline hover:text-on-surface cursor-pointer transition-all"
+              onclick="filterTable('egreso', this)"
+              aria-pressed="false"
+              type="button">
+              Egresos
+            </button>
+          </nav>
+        </header>
+
+        <!-- Buscador rápido en bitácora (<search>) -->
+        <search aria-label="Buscar movimiento en la bitácora del turno" class="relative w-full mb-space-md">
+          <label for="log-search" class="sr-only">Buscar por socio, ticket, concepto o medio de cobro</label>
+          <span class="material-symbols-outlined absolute left-3.5 top-1/2 -translate-y-1/2 text-outline text-[20px]" aria-hidden="true">search</span>
+          <input
+            class="w-full h-11 pl-11 pr-space-md bg-surface-container-low rounded-xl font-body-md text-body-md text-on-surface placeholder:text-outline focus:outline-none focus:bg-surface-container-lowest focus:ring-2 focus:ring-secondary transition-all"
+            id="log-search"
+            oninput="searchLog()"
+            placeholder="Buscar por socio, ticket, concepto o medio de cobro..."
+            type="search" />
+        </search>
+
+        <!-- Tabla Operativa de Movimientos -->
+        <div class="overflow-x-auto">
+          <table class="w-full text-left border-collapse" id="movimientos-table">
+            <thead>
+              <tr class="bg-surface-container-low text-outline font-label-sm text-label-sm uppercase tracking-wider">
+                <th scope="col" class="py-3 px-space-md rounded-l-xl">Hora</th>
+                <th scope="col" class="py-3 px-space-md">Concepto / Detalle</th>
+                <th scope="col" class="py-3 px-space-md">Medio de Pago</th>
+                <th scope="col" class="py-3 px-space-md text-right">Importe</th>
+                <th scope="col" class="py-3 px-space-md">Usuario</th>
+                <th scope="col" class="py-3 px-space-md rounded-r-xl text-center">Estado</th>
+              </tr>
+            </thead>
+            <tbody id="tbody-movimientos-caja" class="divide-y divide-surface-container-low font-body-md text-body-md text-on-surface">
+              <!-- Fila 1 -->
+              <tr class="row-item hover:bg-surface-container-low/60 transition-colors" data-type="efectivo">
+                <td class="py-3.5 px-space-md font-label-md text-label-md font-bold text-on-surface">
+                  <time datetime="16:35">16:35</time>
+                </td>
+                <td class="py-3.5 px-space-md">
+                  <div class="flex flex-col">
+                    <span class="font-semibold text-on-surface">Venta Kiosco #1827</span>
+                    <span class="font-body-sm text-body-sm text-outline">2 Bebidas Isotónicas + 1 Barra Proteica</span>
+                  </div>
+                </td>
+                <td class="py-3.5 px-space-md">
+                  <span class="inline-flex items-center gap-1 font-label-sm text-label-sm text-primary font-semibold bg-primary/10 px-2 py-0.5 rounded">
+                    <span class="material-symbols-outlined text-[14px]" aria-hidden="true">payments</span> Efectivo
+                  </span>
+                </td>
+                <td class="py-3.5 px-space-md text-right font-headline-sm text-headline-sm font-bold text-primary">
+                  +$8.500
+                </td>
+                <td class="py-3.5 px-space-md font-label-sm text-label-sm text-on-surface-variant">
+                  {{ request.user.get_full_name|default:"María González" }}
+                </td>
+                <td class="py-3.5 px-space-md text-center">
+                  <span class="inline-flex items-center gap-1 bg-primary-container/20 text-on-primary-container px-2 py-0.5 rounded-full font-label-sm text-label-sm font-semibold">
+                    <span class="w-1.5 h-1.5 rounded-full bg-primary-container" aria-hidden="true"></span> Confirmado
+                  </span>
+                </td>
+              </tr>
+
+              <!-- Fila 2 -->
+              <tr class="row-item hover:bg-surface-container-low/60 transition-colors" data-type="digital">
+                <td class="py-3.5 px-space-md font-label-md text-label-md font-bold text-on-surface">
+                  <time datetime="16:15">16:15</time>
+                </td>
+                <td class="py-3.5 px-space-md">
+                  <div class="flex flex-col">
+                    <span class="font-semibold text-on-surface">Pase Libre Trimestral</span>
+                    <span class="font-body-sm text-body-sm text-secondary font-medium">Socia: Carla Gómez · DNI 38.992.112</span>
+                  </div>
+                </td>
+                <td class="py-3.5 px-space-md">
+                  <span class="inline-flex items-center gap-1 font-label-sm text-label-sm text-secondary font-semibold bg-secondary-fixed px-2 py-0.5 rounded">
+                    <span class="material-symbols-outlined text-[14px]" aria-hidden="true">credit_card</span> Débito POS
+                  </span>
+                </td>
+                <td class="py-3.5 px-space-md text-right font-headline-sm text-headline-sm font-bold text-secondary">
+                  +$110.000
+                </td>
+                <td class="py-3.5 px-space-md font-label-sm text-label-sm text-on-surface-variant">
+                  {{ request.user.get_full_name|default:"María González" }}
+                </td>
+                <td class="py-3.5 px-space-md text-center">
+                  <span class="inline-flex items-center gap-1 bg-primary-container/20 text-on-primary-container px-2 py-0.5 rounded-full font-label-sm text-label-sm font-semibold">
+                    <span class="w-1.5 h-1.5 rounded-full bg-primary-container" aria-hidden="true"></span> Confirmado
+                  </span>
+                </td>
+              </tr>
+
+              <!-- Fila 3: Egreso -->
+              <tr class="row-item bg-error-container/20 hover:bg-error-container/40 transition-colors" data-type="egreso">
+                <td class="py-3.5 px-space-md font-label-md text-label-md font-bold text-error">
+                  <time datetime="15:50">15:50</time>
+                </td>
+                <td class="py-3.5 px-space-md">
+                  <div class="flex flex-col">
+                    <span class="font-semibold text-error">Egreso Autorizado: Hielo y Botiquín Mostrador</span>
+                    <span class="font-body-sm text-body-sm text-on-surface-variant">Comprobante / Vale de Caja #42</span>
+                  </div>
+                </td>
+                <td class="py-3.5 px-space-md">
+                  <span class="inline-flex items-center gap-1 font-label-sm text-label-sm text-error font-semibold bg-error/10 px-2 py-0.5 rounded">
+                    <span class="material-symbols-outlined text-[14px]" aria-hidden="true">arrow_outward</span> Egreso Efvo.
+                  </span>
+                </td>
+                <td class="py-3.5 px-space-md text-right font-headline-sm text-headline-sm font-bold text-error">
+                  -$5.000
+                </td>
+                <td class="py-3.5 px-space-md font-label-sm text-label-sm text-on-surface-variant">
+                  {{ request.user.get_full_name|default:"María González" }}
+                </td>
+                <td class="py-3.5 px-space-md text-center">
+                  <span class="inline-flex items-center gap-1 bg-surface-container text-on-surface-variant px-2 py-0.5 rounded-full font-label-sm text-label-sm font-semibold">
+                    <span class="material-symbols-outlined text-[14px] text-primary" aria-hidden="true">verified_user</span> Firmado Admin
+                  </span>
+                </td>
+              </tr>
+
+              <!-- Fila 4 -->
+              <tr class="row-item hover:bg-surface-container-low/60 transition-colors" data-type="digital">
+                <td class="py-3.5 px-space-md font-label-md text-label-md font-bold text-on-surface">
+                  <time datetime="15:40">15:40</time>
+                </td>
+                <td class="py-3.5 px-space-md">
+                  <div class="flex flex-col">
+                    <span class="font-semibold text-on-surface">Musculación Mensual</span>
+                    <span class="font-body-sm text-body-sm text-secondary font-medium">Socio: Rodrigo Ramos · DNI 33.102.845</span>
+                  </div>
+                </td>
+                <td class="py-3.5 px-space-md">
+                  <span class="inline-flex items-center gap-1 font-label-sm text-label-sm text-secondary font-semibold bg-secondary-fixed px-2 py-0.5 rounded">
+                    <span class="material-symbols-outlined text-[14px]" aria-hidden="true">qr_code</span> Mercado Pago QR
+                  </span>
+                </td>
+                <td class="py-3.5 px-space-md text-right font-headline-sm text-headline-sm font-bold text-secondary">
+                  +$38.000
+                </td>
+                <td class="py-3.5 px-space-md font-label-sm text-label-sm text-on-surface-variant">
+                  {{ request.user.get_full_name|default:"María González" }}
+                </td>
+                <td class="py-3.5 px-space-md text-center">
+                  <span class="inline-flex items-center gap-1 bg-primary-container/20 text-on-primary-container px-2 py-0.5 rounded-full font-label-sm text-label-sm font-semibold">
+                    <span class="w-1.5 h-1.5 rounded-full bg-primary-container" aria-hidden="true"></span> Confirmado
+                  </span>
+                </td>
+              </tr>
+
+              <!-- Fila 5 -->
+              <tr class="row-item hover:bg-surface-container-low/60 transition-colors" data-type="efectivo">
+                <td class="py-3.5 px-space-md font-label-md text-label-md font-bold text-on-surface">
+                  <time datetime="15:10">15:10</time>
+                </td>
+                <td class="py-3.5 px-space-md">
+                  <div class="flex flex-col">
+                    <span class="font-semibold text-on-surface">Pase Libre Mensual</span>
+                    <span class="font-body-sm text-body-sm text-secondary font-medium">Socia: Lucía Benítez · DNI 41.229.400</span>
+                  </div>
+                </td>
+                <td class="py-3.5 px-space-md">
+                  <span class="inline-flex items-center gap-1 font-label-sm text-label-sm text-primary font-semibold bg-primary/10 px-2 py-0.5 rounded">
+                    <span class="material-symbols-outlined text-[14px]" aria-hidden="true">payments</span> Efectivo
+                  </span>
+                </td>
+                <td class="py-3.5 px-space-md text-right font-headline-sm text-headline-sm font-bold text-primary">
+                  +$45.000
+                </td>
+                <td class="py-3.5 px-space-md font-label-sm text-label-sm text-on-surface-variant">
+                  {{ request.user.get_full_name|default:"María González" }}
+                </td>
+                <td class="py-3.5 px-space-md text-center">
+                  <span class="inline-flex items-center gap-1 bg-primary-container/20 text-on-primary-container px-2 py-0.5 rounded-full font-label-sm text-label-sm font-semibold">
+                    <span class="w-1.5 h-1.5 rounded-full bg-primary-container" aria-hidden="true"></span> Confirmado
+                  </span>
+                </td>
+              </tr>
+
+              <!-- Fila 6 -->
+              <tr class="row-item hover:bg-surface-container-low/60 transition-colors" data-type="digital">
+                <td class="py-3.5 px-space-md font-label-md text-label-md font-bold text-on-surface">
+                  <time datetime="14:30">14:30</time>
+                </td>
+                <td class="py-3.5 px-space-md">
+                  <div class="flex flex-col">
+                    <span class="font-semibold text-on-surface">Musculación Mensual</span>
+                    <span class="font-body-sm text-body-sm text-secondary font-medium">Socio: Walter Medina · DNI 29.884.221</span>
+                  </div>
+                </td>
+                <td class="py-3.5 px-space-md">
+                  <span class="inline-flex items-center gap-1 font-label-sm text-label-sm text-secondary font-semibold bg-secondary-fixed px-2 py-0.5 rounded">
+                    <span class="material-symbols-outlined text-[14px]" aria-hidden="true">qr_code</span> QR MODO
+                  </span>
+                </td>
+                <td class="py-3.5 px-space-md text-right font-headline-sm text-headline-sm font-bold text-secondary">
+                  +$38.000
+                </td>
+                <td class="py-3.5 px-space-md font-label-sm text-label-sm text-on-surface-variant">
+                  {{ request.user.get_full_name|default:"María González" }}
+                </td>
+                <td class="py-3.5 px-space-md text-center">
+                  <span class="inline-flex items-center gap-1 bg-primary-container/20 text-on-primary-container px-2 py-0.5 rounded-full font-label-sm text-label-sm font-semibold">
+                    <span class="w-1.5 h-1.5 rounded-full bg-primary-container" aria-hidden="true"></span> Confirmado
+                  </span>
+                </td>
+              </tr>
+
+              <!-- Fila 7: Apertura -->
+              <tr class="row-item hover:bg-surface-container-low/60 transition-colors" data-type="efectivo">
+                <td class="py-3.5 px-space-md font-label-md text-label-md font-bold text-on-surface">
+                  <time datetime="14:00">14:00</time>
+                </td>
+                <td class="py-3.5 px-space-md">
+                  <div class="flex flex-col">
+                    <span class="font-semibold text-on-surface">Apertura de Caja Turno Tarde</span>
+                    <span class="font-body-sm text-body-sm text-outline">Fondo fijo de cambio recibido</span>
+                  </div>
+                </td>
+                <td class="py-3.5 px-space-md">
+                  <span class="inline-flex items-center gap-1 font-label-sm text-label-sm text-on-surface-variant font-semibold bg-surface-container px-2 py-0.5 rounded">
+                    <span class="material-symbols-outlined text-[14px]" aria-hidden="true">savings</span> Fondo Efectivo
+                  </span>
+                </td>
+                <td class="py-3.5 px-space-md text-right font-headline-sm text-headline-sm font-bold text-on-surface">
+                  +$30.000
+                </td>
+                <td class="py-3.5 px-space-md font-label-sm text-label-sm text-on-surface-variant">
+                  {{ request.user.get_full_name|default:"María González" }}
+                </td>
+                <td class="py-3.5 px-space-md text-center">
+                  <span class="inline-flex items-center gap-1 bg-primary-container/20 text-on-primary-container px-2 py-0.5 rounded-full font-label-sm text-label-sm font-semibold">
+                    <span class="w-1.5 h-1.5 rounded-full bg-primary-container" aria-hidden="true"></span> Confirmado
+                  </span>
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <!-- Alerta de Política Inmutable (<aside>) -->
+        <aside
+          aria-label="Política de inmutabilidad de movimientos"
+          class="mt-space-md p-space-md rounded-xl bg-surface-container-low flex items-start gap-space-sm text-on-surface-variant">
+          <span class="material-symbols-outlined text-secondary text-[20px] flex-shrink-0 mt-0.5" aria-hidden="true">policy</span>
+          <p class="font-body-sm text-body-sm leading-relaxed m-0">
+            <strong class="font-semibold text-on-surface">Aviso de Seguridad y Auditoría OESTE FITNESS:</strong>
+            Por normativa estricta, los movimientos no pueden borrarse físicamente de la terminal. Cualquier corrección o anulación requiere autorización del supervisor de sede y genera una contrapartida auditada con firma digital.
+          </p>
+        </aside>
+      </article>
+    </section>
+
+    <!-- COLUMNA 2 (4/12): Panel de Arqueo y Cierre de Turno (<aside>) -->
+    <aside aria-labelledby="heading-arqueo-cierre" class="lg:col-span-4 flex flex-col gap-space-md">
+      <article class="bg-surface-container-lowest rounded-2xl shadow-sm p-space-lg flex flex-col justify-between">
+        <div>
+          <!-- Header de Arqueo -->
+          <header class="flex items-center justify-between pb-space-sm mb-space-md">
+            <div>
+              <h2 id="heading-arqueo-cierre" class="font-headline-sm text-headline-sm text-on-surface font-bold m-0">
+                Arqueo de Efectivo al Cierre
+              </h2>
+              <span class="font-label-sm text-label-sm text-outline">Conciliación obligatoria de turno</span>
+            </div>
+            <span class="w-8 h-8 rounded-full bg-secondary-fixed flex items-center justify-center text-secondary" aria-hidden="true">
+              <span class="material-symbols-outlined text-[18px]">balance</span>
+            </span>
+          </header>
+
+          <!-- Desglose de Dinero Físico (<dl>) -->
+          <dl class="bg-surface-container-low rounded-xl p-space-md mb-space-md space-y-2.5 m-0">
+            <div class="flex items-center justify-between font-body-sm text-body-sm">
+              <dt class="text-on-surface-variant flex items-center gap-1.5">
+                <span class="material-symbols-outlined text-[16px] text-outline" aria-hidden="true">wallet</span> Dinero inicial (Fondo)
+              </dt>
+              <dd class="font-semibold text-on-surface m-0">$30.000</dd>
+            </div>
+            <div class="flex items-center justify-between font-body-sm text-body-sm">
+              <dt class="text-on-surface-variant flex items-center gap-1.5">
+                <span class="material-symbols-outlined text-[16px] text-primary" aria-hidden="true">fitness_center</span> Efectivo por membresías
+              </dt>
+              <dd class="font-semibold text-primary m-0">+$90.000</dd>
+            </div>
+            <div class="flex items-center justify-between font-body-sm text-body-sm">
+              <dt class="text-on-surface-variant flex items-center gap-1.5">
+                <span class="material-symbols-outlined text-[16px] text-primary" aria-hidden="true">storefront</span> Efectivo por kiosco
+              </dt>
+              <dd class="font-semibold text-primary m-0">+$38.500</dd>
+            </div>
+            <div class="flex items-center justify-between font-body-sm text-body-sm">
+              <dt class="text-on-surface-variant flex items-center gap-1.5">
+                <span class="material-symbols-outlined text-[16px] text-error" aria-hidden="true">remove_circle</span> Egresos autorizados
+              </dt>
+              <dd id="arqueo-desglose-egresos" class="font-semibold text-error m-0">-$5.000</dd>
+            </div>
+            <div class="pt-2 mt-2 bg-surface-container-high/60 -mx-space-md px-space-md py-2 rounded-lg flex items-center justify-between">
+              <dt class="font-label-md text-label-md text-on-surface font-bold">Total Efectivo Esperado:</dt>
+              <dd id="arqueo-desglose-esperado" class="font-headline-sm text-headline-sm font-black text-on-surface m-0">$153.500</dd>
+            </div>
+          </dl>
+
+          <!-- Input Interactivo de Recuento de Billetes -->
+          <div class="mb-space-md">
+            <div class="flex items-center justify-between mb-1.5">
+              <label class="font-label-md text-label-md text-on-surface font-bold" for="arqueo-input">
+                Efectivo físico contado en mano ($)
+              </label>
+              <button
+                type="button"
+                onclick="abrirContadorBilletes()"
+                class="text-secondary hover:underline font-label-sm text-label-sm flex items-center gap-1 cursor-pointer">
+                <span class="material-symbols-outlined text-[15px]" aria-hidden="true">calculate</span>
+                <span>Contar billetes</span>
+              </button>
+            </div>
+            <div class="relative">
+              <span class="absolute left-3.5 top-1/2 -translate-y-1/2 font-headline-sm text-headline-sm text-outline font-bold" aria-hidden="true">$</span>
+              <input
+                class="w-full h-12 pl-9 pr-space-md bg-surface-container rounded-xl font-headline-sm text-headline-sm text-on-surface font-bold focus:outline-none focus:ring-2 focus:ring-secondary transition-all"
+                id="arqueo-input"
+                oninput="calculateDifference()"
+                type="number"
+                value="153500" />
+            </div>
+
+            <!-- Botones de prueba rápida para simulación de arqueo -->
+            <div class="flex items-center gap-2 mt-2">
+              <button class="text-left font-label-sm text-label-sm text-secondary hover:underline cursor-pointer" onclick="setRecuentoEsperado()" type="button">
+                Probar Cuadre Exacto
+              </button>
+              <span class="text-outline-variant" aria-hidden="true">•</span>
+              <button class="text-left font-label-sm text-label-sm text-error hover:underline cursor-pointer" onclick="setRecuentoFaltante()" type="button">
+                Probar Diferencia -$2.000
+              </button>
+            </div>
+          </div>
+
+          <!-- Estado de Diferencia / Cuadre Dinámico (<output>) -->
+          <div class="p-space-md rounded-xl bg-primary/10 mb-space-md transition-all" id="box-cuadre" role="status" aria-live="polite">
+            <div class="flex items-center justify-between">
+              <span class="font-label-md text-label-md font-semibold text-on-surface">Resultado del Cuadre:</span>
+              <output for="arqueo-input" class="font-headline-sm text-headline-sm font-black text-primary" id="diff-badge">
+                Diferencia: $0
+              </output>
+            </div>
+            <p class="font-body-sm text-body-sm text-primary font-medium mt-1 flex items-center gap-1 m-0" id="diff-msg">
+              <span class="material-symbols-outlined text-[16px]" aria-hidden="true">task_alt</span>
+              Cuadre perfecto. Los valores coinciden exactamente.
+            </p>
+          </div>
+
+          <!-- Campo OBLIGATORIO si hay diferencia -->
+          <div class="hidden mb-space-md p-space-md rounded-xl bg-error-container/30" id="motivo-box">
+            <label class="block font-label-sm text-label-sm text-error font-bold mb-1 flex items-center gap-1" for="motivo-diferencia">
+              <span class="material-symbols-outlined text-[16px]" aria-hidden="true">error</span>
+              Motivo obligatorio de la discrepancia:
+            </label>
+            <textarea
+              class="w-full p-2.5 bg-surface-container-lowest rounded-lg font-body-sm text-body-sm text-on-surface placeholder:text-outline focus:outline-none focus:ring-1 focus:ring-error resize-none"
+              id="motivo-diferencia"
+              placeholder="Ej: Se entregó vuelto incorrecto en ticket de kiosco #1820..."
+              rows="2"></textarea>
+          </div>
+
+          <!-- Campo Notas de Relevo / Entrega de Turno -->
+          <div class="mb-space-lg">
+            <label class="block font-label-sm text-label-sm text-on-surface-variant font-bold mb-1" for="notas-turno">
+              Notas de entrega a recepcionista Turno Noche:
+            </label>
+            <textarea
+              class="w-full p-space-sm bg-surface-container-low rounded-xl font-body-sm text-body-sm text-on-surface placeholder:text-outline focus:outline-none focus:ring-2 focus:ring-secondary resize-none"
+              id="notas-turno"
+              placeholder="Observaciones sobre socios, cobros pendientes o vouchers de cambio..."
+              rows="2"></textarea>
+          </div>
+        </div>
+
+        <!-- Botón de Cierre de Caja -->
+        <footer>
+          <button
+            id="btn-confirmar-cierre-final"
+            class="w-full h-12 bg-primary-container hover:bg-primary-fixed-dim text-on-primary-container font-label-lg text-label-lg font-bold rounded-xl shadow-md transition-all flex items-center justify-center gap-2 cursor-pointer"
+            onclick="confirmarCierre()"
+            type="button">
+            <span class="material-symbols-outlined text-[20px]" aria-hidden="true">assignment_turned_in</span>
+            <span>Confirmar Arqueo y Cerrar Caja</span>
+          </button>
+          <p class="text-center font-label-sm text-label-sm text-outline mt-2 m-0">
+            Genera comprobante PDF de arqueo con firma digital
+          </p>
+        </footer>
+      </article>
+
+      <!-- Resumen Compacto de Auditoría de Pasarelas Digitales (<section> + <dl>) -->
+      <section aria-labelledby="heading-auditoria-pasarelas" class="bg-surface-container-low rounded-2xl p-space-md">
+        <h3 id="heading-auditoria-pasarelas" class="font-label-sm text-label-sm text-outline uppercase tracking-wider font-bold block mb-2 m-0">
+          Auditoría Pasarelas (No Efectivo)
+        </h3>
+        <dl class="space-y-2 m-0">
+          <div class="flex items-center justify-between text-body-sm">
+            <dt class="text-on-surface">Terminal POS LaPos #04</dt>
+            <dd class="font-semibold text-secondary m-0">$110.000 (1 op)</dd>
+          </div>
+          <div class="flex items-center justify-between text-body-sm">
+            <dt class="text-on-surface">Mercado Pago QR Dinámico</dt>
+            <dd class="font-semibold text-secondary m-0">$38.000 (1 op)</dd>
+          </div>
+          <div class="flex items-center justify-between text-body-sm">
+            <dt class="text-on-surface">MODO Interoperable Bapro</dt>
+            <dd class="font-semibold text-secondary m-0">$38.000 (1 op)</dd>
+          </div>
+          <div class="pt-1.5 flex items-center justify-between font-label-md text-label-md font-bold text-on-surface border-t border-surface-container">
+            <dt>Total Digital Conciliado:</dt>
+            <dd class="text-secondary m-0">$240.000</dd>
+          </div>
+        </dl>
+      </section>
+    </aside>
+
+  </div>
+</div>
+{% endblock content %}
+
+{% block modals %}
+<!-- =========================================================================
+     MODAL 1: REGISTRAR EGRESO DE CAJA AUTORIZADO
+     ========================================================================= -->
+<div
+  class="fixed inset-0 z-50 bg-inverse-surface/60 backdrop-blur-sm hidden flex items-center justify-center p-space-md"
+  id="modal-egreso"
+  role="dialog"
+  aria-modal="true"
+  aria-labelledby="modal-egreso-title">
+  <article class="bg-surface-container-lowest rounded-2xl max-w-lg w-full p-space-xl shadow-xl flex flex-col gap-space-md animate-scaleIn">
+    <header class="flex items-center justify-between">
+      <div class="flex items-center gap-space-sm">
+        <div class="w-10 h-10 rounded-xl bg-error-container text-on-error-container flex items-center justify-center" aria-hidden="true">
+          <span class="material-symbols-outlined text-[24px]">receipt_long</span>
+        </div>
+        <div>
+          <h2 id="modal-egreso-title" class="font-headline-md text-headline-md text-on-surface font-bold m-0">Egreso de Caja</h2>
+          <span class="font-label-sm text-label-sm text-outline">Requiere comprobante físico firmado</span>
+        </div>
+      </div>
+      <button
+        class="w-8 h-8 rounded-full hover:bg-surface-container flex items-center justify-center text-outline cursor-pointer"
+        onclick="cerrarModalEgreso()"
+        aria-label="Cerrar modal de egreso"
+        type="button">
+        <span class="material-symbols-outlined text-[20px]" aria-hidden="true">close</span>
+      </button>
+    </header>
+
+    <form id="form-egreso-caja" onsubmit="registrarNuevoEgreso(event)" class="space-y-space-md py-space-xs">
+      <div>
+        <label for="egreso-importe" class="block font-label-sm text-label-sm text-on-surface font-bold mb-1">
+          Importe en Efectivo a Retirar ($) *
+        </label>
+        <input
+          id="egreso-importe"
+          required
+          min="100"
+          class="w-full h-11 px-space-md bg-surface-container rounded-xl font-body-md text-body-md text-on-surface focus:outline-none focus:ring-2 focus:ring-error"
+          placeholder="Ej: 3500"
+          type="number" />
+      </div>
+      <div>
+        <label for="egreso-concepto" class="block font-label-sm text-label-sm text-on-surface font-bold mb-1">
+          Concepto / Motivo del Gasto *
+        </label>
+        <input
+          id="egreso-concepto"
+          required
+          class="w-full h-11 px-space-md bg-surface-container rounded-xl font-body-md text-body-md text-on-surface focus:outline-none focus:ring-2 focus:ring-error"
+          placeholder="Ej: Compra bidones de agua de urgencia para sala 2"
+          type="text" />
+      </div>
+      <div>
+        <label for="egreso-vale" class="block font-label-sm text-label-sm text-on-surface font-bold mb-1">
+          Número de Vale / Factura *
+        </label>
+        <input
+          id="egreso-vale"
+          required
+          class="w-full h-11 px-space-md bg-surface-container rounded-xl font-body-md text-body-md text-on-surface focus:outline-none focus:ring-2 focus:ring-error"
+          placeholder="Ej: Vale N° 043 o Factura B 0001-00045"
+          type="text" />
+      </div>
+      <div>
+        <label for="egreso-supervisor" class="block font-label-sm text-label-sm text-on-surface font-bold mb-1">
+          Autorizado por (Supervisor) *
+        </label>
+        <select
+          id="egreso-supervisor"
+          class="w-full h-11 px-space-md bg-surface-container rounded-xl font-body-md text-body-md text-on-surface focus:outline-none focus:ring-2 focus:ring-error">
+          <option value="Germán Rossi">Germán Rossi (Coordinador General Sede San Justo)</option>
+          <option value="Luciano Castro">Luciano Castro (Jefe Operativo Oeste Fitness)</option>
+        </select>
+      </div>
+
+      <footer class="flex items-center justify-end gap-space-sm pt-2">
+        <button
+          class="px-space-md py-2.5 rounded-xl font-label-md text-label-md font-semibold text-on-surface-variant hover:bg-surface-container cursor-pointer"
+          onclick="cerrarModalEgreso()"
+          type="button">
+          Cancelar
+        </button>
+        <button
+          class="px-space-lg py-2.5 rounded-xl font-label-md text-label-md font-bold bg-error text-on-error shadow-md hover:opacity-95 cursor-pointer"
+          type="submit">
+          Confirmar y Emitir Vale
+        </button>
+      </footer>
+    </form>
+  </article>
+</div>
+
+<!-- =========================================================================
+     MODAL 2 (NUEVO): ASISTENTE CONTADOR DE BILLETES FÍSICOS
+     ========================================================================= -->
+<div
+  class="fixed inset-0 z-50 bg-inverse-surface/60 backdrop-blur-sm hidden flex items-center justify-center p-space-md"
+  id="modal-contador-billetes"
+  role="dialog"
+  aria-modal="true"
+  aria-labelledby="modal-billetes-title">
+  <article class="bg-surface-container-lowest rounded-2xl max-w-md w-full p-space-lg shadow-xl flex flex-col gap-space-md animate-scaleIn">
+    <header class="flex items-center justify-between pb-2 border-b border-surface-container">
+      <div class="flex items-center gap-2 text-secondary">
+        <span class="material-symbols-outlined text-[24px]" aria-hidden="true">calculate</span>
+        <h2 id="modal-billetes-title" class="font-headline-sm text-headline-sm text-on-surface m-0">Contador de Billetes en Cajón</h2>
+      </div>
+      <button class="text-outline hover:text-on-surface cursor-pointer" onclick="cerrarContadorBilletes()" aria-label="Cerrar calculadora" type="button">
+        <span class="material-symbols-outlined text-[20px]" aria-hidden="true">close</span>
+      </button>
+    </header>
+
+    <div class="flex flex-col gap-2">
+      <div class="grid grid-cols-3 items-center gap-2 bg-surface-container-low p-2 rounded-xl">
+        <span class="font-label-md font-bold text-on-surface">$ 20.000</span>
+        <input type="number" min="0" value="4" data-denom="20000" oninput="recalcularTotalBilletes()" class="bill-input px-2.5 py-1.5 bg-surface-container-lowest rounded-lg text-center font-bold text-on-surface" />
+        <span class="text-right font-mono text-body-sm text-outline" id="sub-20000">$ 80.000</span>
+      </div>
+      <div class="grid grid-cols-3 items-center gap-2 bg-surface-container-low p-2 rounded-xl">
+        <span class="font-label-md font-bold text-on-surface">$ 10.000</span>
+        <input type="number" min="0" value="6" data-denom="10000" oninput="recalcularTotalBilletes()" class="bill-input px-2.5 py-1.5 bg-surface-container-lowest rounded-lg text-center font-bold text-on-surface" />
+        <span class="text-right font-mono text-body-sm text-outline" id="sub-10000">$ 60.000</span>
+      </div>
+      <div class="grid grid-cols-3 items-center gap-2 bg-surface-container-low p-2 rounded-xl">
+        <span class="font-label-md font-bold text-on-surface">$ 2.000</span>
+        <input type="number" min="0" value="5" data-denom="2000" oninput="recalcularTotalBilletes()" class="bill-input px-2.5 py-1.5 bg-surface-container-lowest rounded-lg text-center font-bold text-on-surface" />
+        <span class="text-right font-mono text-body-sm text-outline" id="sub-2000">$ 10.000</span>
+      </div>
+      <div class="grid grid-cols-3 items-center gap-2 bg-surface-container-low p-2 rounded-xl">
+        <span class="font-label-md font-bold text-on-surface">$ 1.000</span>
+        <input type="number" min="0" value="3" data-denom="1000" oninput="recalcularTotalBilletes()" class="bill-input px-2.5 py-1.5 bg-surface-container-lowest rounded-lg text-center font-bold text-on-surface" />
+        <span class="text-right font-mono text-body-sm text-outline" id="sub-1000">$ 3.000</span>
+      </div>
+      <div class="grid grid-cols-3 items-center gap-2 bg-surface-container-low p-2 rounded-xl">
+        <span class="font-label-md font-bold text-on-surface">$ 500</span>
+        <input type="number" min="0" value="1" data-denom="500" oninput="recalcularTotalBilletes()" class="bill-input px-2.5 py-1.5 bg-surface-container-lowest rounded-lg text-center font-bold text-on-surface" />
+        <span class="text-right font-mono text-body-sm text-outline" id="sub-500">$ 500</span>
+      </div>
+
+      <div class="flex items-center justify-between p-3 rounded-xl bg-primary/10 mt-1">
+        <span class="font-label-md font-bold text-on-surface">Total Contado:</span>
+        <output id="total-billetes-calculado" class="font-headline-md font-black text-primary">$ 153.500</output>
+      </div>
+    </div>
+
+    <footer class="flex items-center justify-end gap-2 pt-2 border-t border-surface-container-low">
+      <button type="button" onclick="cerrarContadorBilletes()" class="px-4 py-2 rounded-xl bg-surface-container text-on-surface font-label-md cursor-pointer">
+        Cancelar
+      </button>
+      <button type="button" onclick="aplicarTotalBilletesAlArqueo()" class="px-4 py-2 rounded-xl bg-primary text-on-primary font-label-md font-bold shadow-md cursor-pointer">
+        Trasladar al Arqueo
+      </button>
+    </footer>
+  </article>
+</div>
+
+<!-- =========================================================================
+     MODAL 3 (NUEVO): ACTA DIGITAL DE CIERRE DE CAJA Y ENTREGA DE TURNO
+     ========================================================================= -->
+<div
+  class="fixed inset-0 z-50 bg-inverse-surface/60 backdrop-blur-sm hidden flex items-center justify-center p-space-md"
+  id="modal-acta-cierre"
+  role="dialog"
+  aria-modal="true"
+  aria-labelledby="modal-acta-title">
+  <article class="bg-surface-container-lowest rounded-2xl max-w-lg w-full p-space-xl shadow-2xl flex flex-col gap-space-md animate-scaleIn">
+    <header class="flex items-center justify-between pb-3 border-b border-surface-container">
+      <div class="flex items-center gap-2.5 text-primary">
+        <span class="material-symbols-outlined text-[28px]" aria-hidden="true">verified</span>
+        <div>
+          <h2 id="modal-acta-title" class="font-headline-md text-headline-md text-on-surface font-bold m-0">Acta de Cierre de Caja #SJ-01</h2>
+          <span class="font-label-sm text-outline">Turno Tarde · Sede San Justo</span>
+        </div>
+      </div>
+      <button class="text-outline hover:text-on-surface cursor-pointer" onclick="cerrarModalActaCierre()" aria-label="Cerrar acta" type="button">
+        <span class="material-symbols-outlined text-[20px]" aria-hidden="true">close</span>
+      </button>
+    </header>
+
+    <dl class="bg-surface-container-low p-space-md rounded-xl space-y-2 font-body-sm m-0">
+      <div class="flex justify-between">
+        <dt class="text-outline">Operadora Responsable:</dt>
+        <dd class="font-bold text-on-surface m-0">{{ request.user.get_full_name|default:"María González" }}</dd>
+      </div>
+      <div class="flex justify-between">
+        <dt class="text-outline">Efectivo Esperado en Sistema:</dt>
+        <dd id="acta-esperado" class="font-bold text-on-surface m-0">$153.500</dd>
+      </div>
+      <div class="flex justify-between">
+        <dt class="text-outline">Efectivo Físico Declarado:</dt>
+        <dd id="acta-contado" class="font-bold text-primary m-0">$153.500</dd>
+      </div>
+      <div class="flex justify-between">
+        <dt class="text-outline">Resultado de Conciliación:</dt>
+        <dd id="acta-diferencia" class="font-bold text-primary m-0">Cuadre Exacto ($0)</dd>
+      </div>
+      <div class="flex justify-between border-t border-surface-container pt-2">
+        <dt class="text-outline">Total Digital (POS + QR):</dt>
+        <dd class="font-bold text-secondary m-0">$240.000</dd>
+      </div>
+      <div class="flex justify-between">
+        <dt class="text-outline">Hash de Auditoría:</dt>
+        <dd class="font-mono text-[11px] text-on-surface m-0">SHA256-OF-SJ01-20250521-T2</dd>
+      </div>
+    </dl>
+
+    <footer class="flex items-center justify-end gap-2 pt-2">
+      <button
+        type="button"
+        onclick="window.print()"
+        class="px-4 py-2.5 rounded-xl bg-surface-container hover:bg-surface-container-high text-on-surface font-label-md flex items-center gap-1.5 cursor-pointer">
+        <span class="material-symbols-outlined text-[18px]" aria-hidden="true">print</span>
+        <span>Imprimir / PDF</span>
+      </button>
+      <button
+        type="button"
+        onclick="cerrarModalActaCierre()"
+        class="px-5 py-2.5 rounded-xl bg-primary text-on-primary font-label-md font-bold shadow-md cursor-pointer">
+        Finalizar Turno
+      </button>
+    </footer>
+  </article>
+</div>
+
+<!-- =========================================================================
+     TOAST OPERATIVO DE CAJA
+     ========================================================================= -->
+<div
+  id="toast-caja"
+  role="status"
+  aria-live="polite"
+  class="fixed bottom-6 right-6 z-50 transform translate-y-24 opacity-0 pointer-events-none transition-all duration-300 flex items-center gap-space-md px-space-lg py-space-md bg-inverse-surface text-inverse-on-surface rounded-xl shadow-xl">
+  <div class="w-8 h-8 rounded-full bg-primary-container flex items-center justify-center text-on-primary-container" aria-hidden="true">
+    <span class="material-symbols-outlined text-[20px]">point_of_sale</span>
+  </div>
+  <div class="flex flex-col">
+    <span id="toast-caja-title" class="font-headline-sm text-body-md font-semibold">Caja actualizada</span>
+    <span id="toast-caja-msg" class="font-body-sm text-inverse-on-surface/80">Movimiento registrado en bitácora.</span>
+  </div>
+</div>
+{% endblock modals %}
+
+{% block extra_js %}
+  <script src="{% static 'js/caja.js' %}"></script>
+{% endblock extra_js %}

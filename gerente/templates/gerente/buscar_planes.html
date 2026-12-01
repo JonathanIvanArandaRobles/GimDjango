@@ -1,0 +1,102 @@
+{% extends 'gerente/base_crud.html' %}
+
+{% block title %}Planes Operativos — Gestión | Oeste Fitness Club{% endblock %}
+
+{% block content %}
+<div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6">
+  <div>
+    <h1 class="text-2xl font-extrabold text-slate-900">Planes Operativos</h1>
+    <p class="text-sm text-slate-500">Buscá, creá, editá o eliminá planes registrados en MySQL.</p>
+  </div>
+  <a href="{% url 'gerente_crear_plan' %}" class="inline-flex items-center justify-center gap-1.5 px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-bold shadow-sm">
+    <span class="material-symbols-outlined text-[20px]">add</span>
+    <span>Nuevo Plan</span>
+  </a>
+</div>
+
+<form method="get" action="{% url 'gerente_buscar_planes' %}" class="bg-white border border-slate-200 rounded-2xl p-4 mb-6 flex flex-col sm:flex-row gap-3">
+  <div class="relative flex-1">
+    <span class="material-symbols-outlined absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 text-[20px]">search</span>
+    <input
+      type="search"
+      name="q"
+      value="{{ q }}"
+      placeholder="Buscar plan por nombre (ej: Libre, Clases, 3 veces)..."
+      class="w-full pl-10 pr-4 py-2.5 rounded-xl bg-slate-50 border border-slate-300 text-sm focus:bg-white focus:outline-none focus:ring-2 focus:ring-emerald-500"
+    />
+  </div>
+  <select name="estado" class="px-3.5 py-2.5 rounded-xl bg-slate-50 border border-slate-300 text-sm font-semibold text-slate-700 focus:bg-white focus:outline-none focus:ring-2 focus:ring-emerald-500">
+    <option value="" {% if not estado %}selected{% endif %}>Todos los estados</option>
+    <option value="activos" {% if estado == 'activos' %}selected{% endif %}>Solo activos</option>
+    <option value="inactivos" {% if estado == 'inactivos' %}selected{% endif %}>Solo inactivos</option>
+  </select>
+  <button type="submit" class="px-5 py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-sm font-bold">
+    Buscar
+  </button>
+  {% if q or estado %}
+  <a href="{% url 'gerente_buscar_planes' %}" class="px-4 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-sm font-semibold text-center">
+    Limpiar
+  </a>
+  {% endif %}
+</form>
+
+{% if hay_resultados %}
+<div class="bg-white border border-slate-200 rounded-2xl overflow-hidden shadow-sm">
+  <div class="overflow-x-auto">
+    <table class="w-full text-left border-collapse">
+      <thead>
+        <tr class="bg-slate-100 text-slate-600 text-xs uppercase tracking-wider">
+          <th class="py-3 px-4 font-bold">ID</th>
+          <th class="py-3 px-4 font-bold">Plan</th>
+          <th class="py-3 px-4 font-bold">Precio</th>
+          <th class="py-3 px-4 font-bold">Duración</th>
+          <th class="py-3 px-4 font-bold">Estado</th>
+          <th class="py-3 px-4 font-bold text-right">Acciones</th>
+        </tr>
+      </thead>
+      <tbody class="divide-y divide-slate-100 text-sm">
+        {% for plan in planes %}
+        <tr class="hover:bg-slate-50">
+          <td class="py-3.5 px-4 font-mono text-slate-500">#{{ plan.id }}</td>
+          <td class="py-3.5 px-4 font-bold text-slate-900">{{ plan.nombre_plan }}</td>
+          <td class="py-3.5 px-4 font-mono font-bold text-emerald-700">$ {{ plan.precio|floatformat:2 }}</td>
+          <td class="py-3.5 px-4 text-slate-600">{{ plan.duracion_dias }} días</td>
+          <td class="py-3.5 px-4">
+            {% if plan.activo %}
+            <span class="px-2.5 py-1 rounded-full bg-emerald-100 text-emerald-800 text-xs font-bold">Activo</span>
+            {% else %}
+            <span class="px-2.5 py-1 rounded-full bg-slate-200 text-slate-700 text-xs font-bold">Inactivo</span>
+            {% endif %}
+          </td>
+          <td class="py-3.5 px-4 text-right whitespace-nowrap">
+            <div class="inline-flex items-center gap-2">
+              <a href="{% url 'gerente_actualizar_plan' plan.id %}" class="px-3 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs font-bold">
+                Editar
+              </a>
+              <a href="{% url 'gerente_eliminar_plan' plan.id %}" class="px-3 py-1.5 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-700 text-xs font-bold">
+                Eliminar
+              </a>
+            </div>
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  <div class="px-4 py-3 bg-slate-50 border-t border-slate-100 text-xs text-slate-500">
+    Mostrando {{ total_resultados }} resultado(s){% if q %} para "{{ q }}"{% endif %}.
+  </div>
+</div>
+{% else %}
+<div class="bg-white border border-slate-200 rounded-2xl p-10 text-center">
+  <span class="material-symbols-outlined text-[40px] text-slate-400">search_off</span>
+  <h2 class="text-lg font-bold text-slate-800 mt-2">No se encontraron planes</h2>
+  <p class="text-sm text-slate-500 mt-1">
+    {% if q %}No existen registros que coincidan con "{{ q }}".{% else %}Todavía no hay planes cargados con ese filtro.{% endif %}
+  </p>
+  <a href="{% url 'gerente_buscar_planes' %}" class="inline-block mt-4 px-4 py-2 rounded-xl bg-slate-900 text-white text-xs font-bold">
+    Ver todos los planes
+  </a>
+</div>
+{% endif %}
+{% endblock %}

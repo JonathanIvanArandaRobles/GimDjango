@@ -1,0 +1,29 @@
+{% extends 'gerente/base_crud.html' %}
+
+{% block title %}Eliminar Plan #{{ plan.id }} — Oeste Fitness Club{% endblock %}
+
+{% block content %}
+<div class="max-w-lg mx-auto bg-white border border-rose-200 rounded-2xl p-6 shadow-sm">
+  <div class="flex items-center gap-3 text-rose-700 mb-4">
+    <span class="material-symbols-outlined text-[28px]">warning</span>
+    <h1 class="text-xl font-extrabold text-slate-900">Confirmar Eliminación</h1>
+  </div>
+
+  <p class="text-sm text-slate-600 leading-relaxed">
+    ¿Estás seguro de que querés eliminar definitivamente el plan
+    <strong class="text-slate-900">"{{ plan.nombre_plan }}"</strong>
+    (<span class="font-mono">$ {{ plan.precio|floatformat:2 }}</span> · {{ plan.duracion_dias }} días)?
+    Esta acción no se puede deshacer.
+  </p>
+
+  <form method="post" class="flex items-center justify-end gap-3 pt-6 mt-6 border-t border-slate-100">
+    {% csrf_token %}
+    <a href="{% url 'gerente_buscar_planes' %}" class="px-4 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-sm font-bold">
+      Cancelar
+    </a>
+    <button type="submit" class="px-5 py-2.5 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-sm font-bold">
+      Sí, eliminar definitivamente
+    </button>
+  </form>
+</div>
+{% endblock %}

@@ -1,713 +1,1091 @@
 {% extends 'base_gerente.html' %}
 {% load static %}
+{% load custom_filters %}
 
-{% block title %}Oeste Club - Personal{% endblock %}
+{% block title %}
+  Oeste Club - Personal
+{% endblock %}
 
 {% block content %}
-<div class="flex-1 flex flex-col min-w-0 h-full overflow-hidden bg-background w-full">
+  <div class="flex-1 flex flex-col min-w-0 h-full overflow-hidden bg-background w-full">
+    <main class="w-full flex-1 overflow-y-auto bg-background p-4 md:p-8">
+      <div class="flex flex-col w-full">
 
-  <main class="w-full flex-1 overflow-y-auto bg-background p-4 md:p-8">
-    <div class="flex flex-col w-full">
-      
-      <!-- Barra Superior de Título y Acciones con Botón Hamburguesa Fijo -->
-      <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 pb-6">
-        <div class="flex flex-col gap-1">
-          <div class="flex items-center gap-2">
-            <h1 class="font-headline-lg text-headline-lg text-on-surface font-extrabold tracking-tight">Personal &amp; Staff</h1>
-            <span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-surface-container-high text-primary font-label-sm text-label-sm font-bold">
-              <span class="w-1.5 h-1.5 rounded-full bg-primary-container animate-pulse"></span>
-              SEDE CENTRAL SAN JUSTO
-            </span>
-          </div>
-          <p class="font-body-md text-body-md text-on-surface-variant">Gestión operativa de profesores, recepcionistas y coordinadores de sala del club.</p>
-        </div>
+        <!-- ALERTAS DE ÉXITO O ERROR -->
+          {% if messages %}
+            <div class="mb-6 space-y-2">
+              {% for message in messages %}
+                <div class="flex items-center gap-2 px-4 py-3 rounded-xl {% if message.tags == 'error' %}
+                    bg-error-container text-on-error-container
+                  {% else %}
+                    bg-primary-container text-on-primary-container
+                  {% endif %} text-sm font-bold shadow-sm w-full">
+                  <span class="material-symbols-outlined text-lg">
+                    {% if message.tags == 'error' %}
+                      error
+                    {% else %}
+                      check_circle
+                    {% endif %}
+                  </span>
+                  {{ message }}
+                </div>
+              {% endfor %}
+            </div>
+          {% endif %}
 
-        <div class="flex items-center gap-3 shrink-0 flex-wrap">
-          <button class="inline-flex items-center gap-2 px-4 py-2.5 rounded-lg bg-surface-container-lowest text-on-surface font-label-md text-label-md shadow-sm hover:bg-surface-container transition-all" type="button">
-            <span class="material-symbols-outlined text-[18px] text-tertiary">assignment_turned_in</span>
-            <span>Asignar Turnos</span>
-          </button>
-          <button class="inline-flex items-center gap-2 px-4 py-2.5 rounded-lg bg-surface-container-lowest text-on-surface font-label-md text-label-md shadow-sm hover:bg-surface-container transition-all" type="button">
-            <span class="material-symbols-outlined text-[18px] text-tertiary">file_download</span>
-            <span>Exportar Nómina</span>
-          </button>
-          <button class="inline-flex items-center gap-2 px-4 py-2.5 rounded-lg bg-primary text-on-primary font-label-md text-label-md shadow-sm hover:bg-primary-container hover:text-on-primary-container transition-all" type="button">
-            <span class="material-symbols-outlined text-[20px]">person_add</span>
-            <span>+ Agregar Personal</span>
-          </button>
-
-          <!-- BOTÓN HAMBURGUESA FIJO -->
-          <button id="hamburger-btn" class="flex items-center justify-center w-10 h-10 bg-surface-container-lowest hover:bg-surface-container border border-surface-container-high/60 rounded-xl text-on-surface hover:text-primary shadow-sm transition active:scale-95 cursor-pointer shrink-0" type="button" title="Abrir menú lateral">
-            <svg id="hamburger-icon" class="w-5 h-5 transition-transform duration-200" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
-              <path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16"></path>
-            </svg>
-          </button>
-        </div>
-      </div>
-
-      <!-- KPI Cards Operativas -->
-      <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4 mb-6">
-        <!-- Card 1: Total Personal -->
-        <div class="p-5 rounded-xl bg-surface-container-lowest shadow-[0_1px_3px_0_rgba(15,23,42,0.04),0_4px_12px_0_rgba(15,23,42,0.03)] flex flex-col justify-between">
-          <div class="flex items-center justify-between mb-3">
-            <span class="font-label-sm text-label-sm uppercase tracking-wider text-on-surface-variant font-bold">Total Colaboradores</span>
-            <div class="w-8 h-8 rounded-lg bg-surface-container flex items-center justify-center text-primary">
-              <span class="material-symbols-outlined text-[18px]">badge</span>
-            </div>
-          </div>
-          <div>
-            <div class="flex items-baseline gap-2">
-              <span class="font-display-lg text-display-lg text-on-surface font-black tracking-tight">24</span>
-              <span class="font-label-md text-label-md text-primary font-semibold">activos en nómina</span>
-            </div>
-            <div class="mt-3 pt-3 flex items-center justify-between text-on-surface-variant font-label-sm text-label-sm">
-              <span>16 Profes</span>
-              <span class="w-1 h-1 rounded-full bg-outline-variant"></span>
-              <span>5 Recepción</span>
-              <span class="w-1 h-1 rounded-full bg-outline-variant"></span>
-              <span>3 Admin</span>
-            </div>
-          </div>
-        </div>
-        <!-- Card 2: En Turno Ahora -->
-        <div class="p-5 rounded-xl bg-surface-container-lowest shadow-[0_1px_3px_0_rgba(15,23,42,0.04),0_4px_12px_0_rgba(15,23,42,0.03)] flex flex-col justify-between">
-          <div class="flex items-center justify-between mb-3">
-            <span class="font-label-sm text-label-sm uppercase tracking-wider text-on-surface-variant font-bold">En Turno Ahora</span>
-            <span class="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full bg-surface-container-low text-primary font-label-sm text-label-sm font-semibold">
-              <span class="w-2 h-2 rounded-full bg-primary-container animate-ping"></span>
-              Turno Tarde
-            </span>
-          </div>
-          <div>
-            <div class="flex items-baseline gap-2">
-              <span class="font-display-lg text-display-lg text-primary font-black tracking-tight">9</span>
-              <span class="font-label-md text-label-md text-on-surface-variant">en funciones activas</span>
-            </div>
-            <div class="mt-3 pt-3 flex items-center gap-2">
-              <div class="flex -space-x-2 overflow-hidden">
-                <div class="w-6 h-6 rounded-full bg-primary text-on-primary flex items-center justify-center font-label-sm text-[10px] font-bold">LB</div>
-                <div class="w-6 h-6 rounded-full bg-secondary text-on-secondary flex items-center justify-center font-label-sm text-[10px] font-bold">CM</div>
-                <div class="w-6 h-6 rounded-full bg-surface-container-high text-on-surface flex items-center justify-center font-label-sm text-[10px] font-bold">FR</div>
-                <div class="w-6 h-6 rounded-full bg-inverse-primary text-on-primary-container flex items-center justify-center font-label-sm text-[10px] font-bold">+6</div>
-              </div>
-              <span class="font-label-sm text-label-sm text-on-surface-variant">Check-in de huella al 100%</span>
-            </div>
-          </div>
-        </div>
-        <!-- Card 3: Entrenadores de Guardia -->
-        <div class="p-5 rounded-xl bg-surface-container-lowest shadow-[0_1px_3px_0_rgba(15,23,42,0.04),0_4px_12px_0_rgba(15,23,42,0.03)] flex flex-col justify-between">
-          <div class="flex items-center justify-between mb-3">
-            <span class="font-label-sm text-label-sm uppercase tracking-wider text-on-surface-variant font-bold">Guardia de Sala / Head</span>
-            <span class="p-1 rounded-md bg-secondary-fixed text-on-secondary-fixed flex items-center justify-center">
-              <span class="material-symbols-outlined text-[16px]">verified</span>
-            </span>
-          </div>
-          <div>
-            <div class="flex items-baseline gap-2">
-              <span class="font-display-lg text-display-lg text-on-surface font-black tracking-tight">3</span>
-              <span class="font-label-md text-label-md text-secondary font-semibold">Salas cubiertas</span>
-            </div>
-            <div class="mt-3 pt-3 flex items-center justify-between text-on-surface-variant font-label-sm text-label-sm">
-              <span class="text-on-surface font-semibold">Musculación</span>
-              <span>•</span>
-              <span class="text-on-surface font-semibold">Funcional</span>
-              <span>•</span>
-              <span class="text-on-surface font-semibold">Cardio</span>
-            </div>
-          </div>
-        </div>
-        <!-- Card 4: Estado de Disponibilidad -->
-        <div class="p-5 rounded-xl bg-surface-container-lowest shadow-[0_1px_3px_0_rgba(15,23,42,0.04),0_4px_12px_0_rgba(15,23,42,0.03)] flex flex-col justify-between">
-          <div class="flex items-center justify-between mb-3">
-            <span class="font-label-sm text-label-sm uppercase tracking-wider text-on-surface-variant font-bold">Estado de Disponibilidad</span>
-            <div class="w-8 h-8 rounded-lg bg-surface-container-low flex items-center justify-center text-tertiary">
-              <span class="material-symbols-outlined text-[18px]">health_and_safety</span>
-            </div>
-          </div>
-          <div>
-            <div class="flex items-baseline gap-2">
-              <span class="font-display-lg text-display-lg text-on-surface font-black tracking-tight">22</span>
-              <span class="font-label-md text-label-md text-on-surface-variant">operativos hoy</span>
-            </div>
-            <div class="mt-3 pt-3 flex items-center gap-2 text-on-surface-variant font-label-sm text-label-sm">
-              <span class="inline-flex items-center gap-1 px-1.5 py-0.5 rounded bg-amber-50 text-amber-800 font-bold">
-                <span class="w-1.5 h-1.5 rounded-full bg-amber-500"></span> 2 con Licencia
+        <!-- Barra Superior de Título y Acciones con Botón Hamburguesa Fijo -->
+        <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 pb-6">
+          <div class="flex flex-col gap-1">
+            <div class="flex items-center gap-2">
+              <h1 class="font-headline-lg text-headline-lg text-on-surface font-extrabold tracking-tight">Personal &amp; Staff</h1>
+              <span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-surface-container-high text-primary font-label-sm text-label-sm font-bold">
+                <span class="w-1.5 h-1.5 rounded-full bg-primary-container animate-pulse"></span>
+                SEDE CENTRAL SAN JUSTO
               </span>
-              <span>• Retorno próx. lunes</span>
             </div>
+            <p class="font-body-md text-body-md text-on-surface-variant">Gestión operativa de profesores, recepcionistas y coordinadores de sala del club.</p>
           </div>
-        </div>
-      </div>
 
-      <!-- Barra de Filtros y Controles -->
-      <div class="bg-surface-container-lowest p-4 rounded-xl shadow-[0_1px_3px_0_rgba(15,23,42,0.04)] mb-6 flex flex-col lg:flex-row items-center justify-between gap-4">
-        <!-- Buscador -->
-        <div class="relative w-full lg:w-96 flex items-center">
-          <span class="material-symbols-outlined absolute left-3 text-on-surface-variant text-[20px]">search</span>
-          <input class="pl-10 pr-4 py-2 w-full rounded-lg bg-surface-container-low text-on-surface font-body-sm text-body-sm focus:outline-none focus:ring-2 focus:ring-primary placeholder:text-on-surface-variant/70 transition-all" id="filterSearch" placeholder="Buscar profesor, recepcionista, actividad..." type="text" />
-        </div>
-        <!-- Segmentos de Filtros -->
-        <div class="flex flex-wrap items-center gap-2 w-full lg:w-auto">
-          <!-- Filtro Rol -->
-          <div class="flex items-center bg-surface-container-low p-1 rounded-lg">
-            <button class="px-3 py-1.5 rounded-md font-label-sm text-label-sm font-bold bg-surface-container-lowest text-primary shadow-sm" type="button">Todos (24)</button>
-            <button class="px-3 py-1.5 rounded-md font-label-sm text-label-sm font-semibold text-on-surface-variant hover:text-on-surface transition-colors" type="button">Profes (16)</button>
-            <button class="px-3 py-1.5 rounded-md font-label-sm text-label-sm font-semibold text-on-surface-variant hover:text-on-surface transition-colors" type="button">Recepción (5)</button>
-            <button class="px-3 py-1.5 rounded-md font-label-sm text-label-sm font-semibold text-on-surface-variant hover:text-on-surface transition-colors" type="button">Admin (3)</button>
-          </div>
-          <!-- Filtro Turnos -->
-          <div class="relative">
-            <button class="flex items-center gap-2 px-3 py-2 rounded-lg bg-surface-container-low text-on-surface font-label-md text-label-md hover:bg-surface-container transition-all" type="button">
-              <span class="material-symbols-outlined text-[18px] text-tertiary">schedule</span>
-              <span>Turno: Todos</span>
-              <span class="material-symbols-outlined text-[16px] text-on-surface-variant">expand_more</span>
+          <div class="flex items-center gap-3 shrink-0 flex-wrap">
+            <button onclick="abrirModalTurnos()" class="inline-flex items-center gap-2 px-4 py-2.5 rounded-lg bg-surface-container-lowest text-on-surface font-label-md text-label-md shadow-sm hover:bg-surface-container transition-all" type="button">
+              <span class="material-symbols-outlined text-[18px] text-tertiary">assignment_turned_in</span>
+              <span>Asignar Turnos</span>
             </button>
-          </div>
-          <!-- Filtro Estado -->
-          <div class="relative">
-            <button class="flex items-center gap-2 px-3 py-2 rounded-lg bg-surface-container-low text-on-surface font-label-md text-label-md hover:bg-surface-container transition-all" type="button">
-              <span class="material-symbols-outlined text-[18px] text-tertiary">tune</span>
-              <span>Estado: Activos &amp; Turno</span>
-              <span class="material-symbols-outlined text-[16px] text-on-surface-variant">expand_more</span>
+            <button class="inline-flex items-center gap-2 px-4 py-2.5 rounded-lg bg-surface-container-lowest text-on-surface font-label-md text-label-md shadow-sm hover:bg-surface-container transition-all" type="button">
+              <span class="material-symbols-outlined text-[18px] text-tertiary">file_download</span>
+              <span>Exportar Nómina</span>
             </button>
-          </div>
-          <!-- Switch de Vista -->
-          <div class="flex items-center bg-surface-container-low p-1 rounded-lg ml-auto">
-            <button class="w-8 h-8 rounded-md bg-surface-container-lowest text-primary flex items-center justify-center shadow-sm" title="Vista Tabla" type="button">
-              <span class="material-symbols-outlined text-[18px]">table_rows</span>
+            <button onclick="abrirModalEmpleadoCrear()" class="inline-flex items-center gap-2 px-4 py-2.5 rounded-lg bg-primary text-on-primary font-label-md text-label-md shadow-sm hover:bg-primary-container hover:text-on-primary-container transition-all" type="button">
+              <span class="material-symbols-outlined text-[20px]">person_add</span>
+              <span>+ Agregar Personal</span>
             </button>
-            <button class="w-8 h-8 rounded-md text-on-surface-variant flex items-center justify-center hover:text-on-surface transition-colors" title="Vista Mosaico" type="button">
-              <span class="material-symbols-outlined text-[18px]">grid_view</span>
-            </button>
-          </div>
-        </div>
-      </div>
 
-      <!-- Layout Principal: Tabla de Personal + Panel Lateral de Expediente Interactivo -->
-      <div class="grid grid-cols-12 gap-6 items-start">
-        <!-- Columna Izquierda: Tabla Enriquecida de Staff (8 de 12 col) -->
-        <div class="col-span-12 xl:col-span-7 2xl:col-span-8 flex flex-col gap-4">
-          <div class="bg-surface-container-lowest rounded-xl shadow-[0_1px_3px_0_rgba(15,23,42,0.04),0_4px_12px_0_rgba(15,23,42,0.03)] overflow-hidden">
-            <div class="px-6 py-4 flex items-center justify-between bg-surface-container-lowest">
-              <div class="flex items-center gap-2">
-                <span class="font-headline-sm text-headline-sm text-on-surface font-bold">Colaboradores de la Sede</span>
-                <span class="px-2 py-0.5 rounded-full bg-surface-container text-on-surface-variant font-label-sm text-label-sm font-semibold">24 registros</span>
+            <!-- BOTÓN HAMBURGUESA FIJO -->
+            <button id="hamburger-btn" class="flex items-center justify-center w-10 h-10 bg-surface-container-lowest hover:bg-surface-container border border-surface-container-high/60 rounded-xl text-on-surface hover:text-primary shadow-sm transition active:scale-95 cursor-pointer shrink-0" type="button" title="Abrir menú lateral">
+              <svg id="hamburger-icon" class="w-5 h-5 transition-transform duration-200" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16"></path>
+              </svg>
+            </button>
+          </div>
+
+          
+        </div>
+
+        <!-- KPI Cards Operativas -->
+        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4 mb-6">
+          <!-- Card 1: Total Personal -->
+          <div class="p-5 rounded-xl bg-surface-container-lowest shadow-[0_1px_3px_0_rgba(15,23,42,0.04),0_4px_12px_0_rgba(15,23,42,0.03)] flex flex-col justify-between">
+            <div class="flex items-center justify-between mb-3">
+              <span class="font-label-sm text-label-sm uppercase tracking-wider text-on-surface-variant font-bold">Total Colaboradores</span>
+              <div class="w-8 h-8 rounded-lg bg-surface-container flex items-center justify-center text-primary">
+                <span class="material-symbols-outlined text-[18px]">badge</span>
               </div>
-              <span class="font-label-sm text-label-sm text-on-surface-variant">Clickeá en una fila para ver el expediente</span>
             </div>
-            <div class="overflow-x-auto">
-              <table class="w-full text-left border-collapse">
-                <thead>
-                  <tr class="bg-surface-container-low text-on-surface-variant font-label-sm text-label-sm uppercase tracking-wider">
-                    <th class="py-3.5 px-5 font-bold">Colaborador</th>
-                    <th class="py-3.5 px-4 font-bold">Rol &amp; Estado</th>
-                    <th class="py-3.5 px-4 font-bold">Actividades / Disciplinas</th>
-                    <th class="py-3.5 px-4 font-bold">Turno Habitual</th>
-                    <th class="py-3.5 px-4 font-bold text-right">Acciones</th>
-                  </tr>
-                </thead>
-                <tbody class="divide-y divide-surface-container-low">
-                  <!-- Registro 1 -->
-                  <tr class="bg-surface-container/50 hover:bg-surface-container transition-all cursor-pointer group" onclick="selectStaff('lucas')">
-                    <td class="py-3.5 px-5">
-                      <div class="flex items-center gap-3">
-                        <div class="relative shrink-0">
-                          <div class="w-10 h-10 rounded-full bg-primary text-on-primary flex items-center justify-center font-headline-sm text-label-lg font-bold shadow-sm ring-2 ring-primary-container">LB</div>
-                          <span class="absolute bottom-0 right-0 w-3 h-3 bg-primary-container rounded-full ring-2 ring-surface-container-lowest"></span>
-                        </div>
-                        <div class="flex flex-col min-w-0">
-                          <div class="flex items-center gap-1.5">
-                            <span class="font-headline-sm text-label-lg text-on-surface font-bold truncate group-hover:text-primary transition-colors">Lucas Benítez</span>
-                            <span class="material-symbols-outlined text-[15px] text-amber-500 shrink-0" title="Entrenador de Turno Activo">star</span>
-                          </div>
-                          <span class="font-label-sm text-label-sm text-on-surface-variant">DNI 38.412.903 • Leg. #1042</span>
-                        </div>
-                      </div>
-                    </td>
-                    <td class="py-3.5 px-4">
-                      <div class="flex flex-col gap-1 items-start">
-                        <span class="px-2 py-0.5 rounded-full bg-surface-container-high text-primary font-label-sm text-label-sm font-bold">Profesor Senior</span>
-                        <span class="inline-flex items-center gap-1 text-[11px] font-bold text-primary">
-                          <span class="w-1.5 h-1.5 rounded-full bg-primary-container animate-pulse"></span> En Turno Ahora
-                        </span>
-                      </div>
-                    </td>
-                    <td class="py-3.5 px-4">
-                      <div class="flex flex-wrap gap-1 max-w-[200px]">
-                        <span class="px-2 py-0.5 rounded bg-surface-container-low text-on-surface font-label-sm text-label-sm">Spinning</span>
-                        <span class="px-2 py-0.5 rounded bg-surface-container-low text-on-surface font-label-sm text-label-sm">Musculación</span>
-                        <span class="px-2 py-0.5 rounded bg-surface-container-low text-on-surface font-label-sm text-label-sm">GAP</span>
-                      </div>
-                    </td>
-                    <td class="py-3.5 px-4">
-                      <div class="flex flex-col gap-1">
-                        <span class="px-2 py-0.5 rounded-full bg-secondary-fixed text-on-secondary-fixed font-label-sm text-label-sm font-semibold inline-block w-fit">Tarde</span>
-                        <span class="font-label-sm text-[11px] text-on-surface-variant">17:00 a 21:30 hs</span>
-                      </div>
-                    </td>
-                    <td class="py-3.5 px-4 text-right">
-                      <div class="inline-flex items-center gap-1">
-                        <button class="w-8 h-8 rounded-lg flex items-center justify-center text-primary bg-surface-container-lowest hover:bg-surface-container-high transition-all" title="Ver Expediente" type="button">
-                          <span class="material-symbols-outlined text-[18px]">visibility</span>
-                        </button>
-                        <button class="w-8 h-8 rounded-lg flex items-center justify-center text-on-surface-variant hover:bg-surface-container hover:text-on-surface transition-all" title="Editar" type="button">
-                          <span class="material-symbols-outlined text-[18px]">more_vert</span>
-                        </button>
-                      </div>
-                    </td>
-                  </tr>
-                  <!-- Registro 2 -->
-                  <tr class="hover:bg-surface-container-low/60 transition-all cursor-pointer group" onclick="selectStaff('camila')">
-                    <td class="py-3.5 px-5">
-                      <div class="flex items-center gap-3">
-                        <div class="relative shrink-0">
-                          <div class="w-10 h-10 rounded-full bg-secondary text-on-secondary flex items-center justify-center font-headline-sm text-label-lg font-bold shadow-sm">CR</div>
-                          <span class="absolute bottom-0 right-0 w-3 h-3 bg-primary-container rounded-full ring-2 ring-surface-container-lowest"></span>
-                        </div>
-                        <div class="flex flex-col min-w-0">
-                          <span class="font-headline-sm text-label-lg text-on-surface font-bold truncate group-hover:text-primary transition-colors">Camila Rossi</span>
-                          <span class="font-label-sm text-label-sm text-on-surface-variant">DNI 41.205.882 • Leg. #2011</span>
-                        </div>
-                      </div>
-                    </td>
-                    <td class="py-3.5 px-4">
-                      <div class="flex flex-col gap-1 items-start">
-                        <span class="px-2 py-0.5 rounded-full bg-secondary-fixed text-on-secondary-fixed font-label-sm text-label-sm font-bold">Recepcionista</span>
-                        <span class="inline-flex items-center gap-1 text-[11px] font-bold text-primary">
-                          <span class="w-1.5 h-1.5 rounded-full bg-primary-container animate-pulse"></span> En Turno Ahora
-                        </span>
-                      </div>
-                    </td>
-                    <td class="py-3.5 px-4">
-                      <div class="flex flex-wrap gap-1">
-                        <span class="px-2 py-0.5 rounded bg-surface-container-low text-on-surface font-label-sm text-label-sm">Atención al Socio</span>
-                        <span class="px-2 py-0.5 rounded bg-surface-container-low text-on-surface font-label-sm text-label-sm">Cobros POS</span>
-                      </div>
-                    </td>
-                    <td class="py-3.5 px-4">
-                      <div class="flex flex-col gap-1">
-                        <span class="px-2 py-0.5 rounded-full bg-secondary-fixed text-on-secondary-fixed font-label-sm text-label-sm font-semibold inline-block w-fit">Tarde</span>
-                        <span class="font-label-sm text-[11px] text-on-surface-variant">14:00 a 20:00 hs</span>
-                      </div>
-                    </td>
-                    <td class="py-3.5 px-4 text-right">
-                      <div class="inline-flex items-center gap-1">
-                        <button class="w-8 h-8 rounded-lg flex items-center justify-center text-on-surface-variant hover:bg-surface-container hover:text-on-surface transition-all" title="Ver Expediente" type="button">
-                          <span class="material-symbols-outlined text-[18px]">visibility</span>
-                        </button>
-                        <button class="w-8 h-8 rounded-lg flex items-center justify-center text-on-surface-variant hover:bg-surface-container hover:text-on-surface transition-all" title="Editar" type="button">
-                          <span class="material-symbols-outlined text-[18px]">more_vert</span>
-                        </button>
-                      </div>
-                    </td>
-                  </tr>
-                  <!-- Registro 3 -->
-                  <tr class="hover:bg-surface-container-low/60 transition-all cursor-pointer group" onclick="selectStaff('facundo')">
-                    <td class="py-3.5 px-5">
-                      <div class="flex items-center gap-3">
-                        <div class="relative shrink-0">
-                          <div class="w-10 h-10 rounded-full bg-inverse-surface text-inverse-on-surface flex items-center justify-center font-headline-sm text-label-lg font-bold shadow-sm">FR</div>
-                          <span class="absolute bottom-0 right-0 w-3 h-3 bg-primary-container rounded-full ring-2 ring-surface-container-lowest"></span>
-                        </div>
-                        <div class="flex flex-col min-w-0">
-                          <div class="flex items-center gap-1.5">
-                            <span class="font-headline-sm text-label-lg text-on-surface font-bold truncate group-hover:text-primary transition-colors">Facundo Ramos</span>
-                            <span class="material-symbols-outlined text-[15px] text-amber-500 shrink-0" title="Entrenador de Turno Activo">star</span>
-                          </div>
-                          <span class="font-label-sm text-label-sm text-on-surface-variant">DNI 35.890.114 • Leg. #1018</span>
-                        </div>
-                      </div>
-                    </td>
-                    <td class="py-3.5 px-4">
-                      <div class="flex flex-col gap-1 items-start">
-                        <span class="px-2 py-0.5 rounded-full bg-surface-container-high text-primary font-label-sm text-label-sm font-bold">Head Coach</span>
-                        <span class="inline-flex items-center gap-1 text-[11px] font-bold text-primary">
-                          <span class="w-1.5 h-1.5 rounded-full bg-primary-container animate-pulse"></span> En Turno Ahora
-                        </span>
-                      </div>
-                    </td>
-                    <td class="py-3.5 px-4">
-                      <div class="flex flex-wrap gap-1 max-w-[200px]">
-                        <span class="px-2 py-0.5 rounded bg-surface-container-low text-on-surface font-label-sm text-label-sm">CrossFit</span>
-                        <span class="px-2 py-0.5 rounded bg-surface-container-low text-on-surface font-label-sm text-label-sm">Funcional HIIT</span>
-                        <span class="px-2 py-0.5 rounded bg-surface-container-low text-on-surface font-label-sm text-label-sm">Levantamiento</span>
-                      </div>
-                    </td>
-                    <td class="py-3.5 px-4">
-                      <div class="flex flex-col gap-1">
-                        <span class="px-2 py-0.5 rounded-full bg-secondary-fixed text-on-secondary-fixed font-label-sm text-label-sm font-semibold inline-block w-fit">Tarde</span>
-                        <span class="font-label-sm text-[11px] text-on-surface-variant">15:00 a 21:00 hs</span>
-                      </div>
-                    </td>
-                    <td class="py-3.5 px-4 text-right">
-                      <div class="inline-flex items-center gap-1">
-                        <button class="w-8 h-8 rounded-lg flex items-center justify-center text-on-surface-variant hover:bg-surface-container hover:text-on-surface transition-all" type="button">
-                          <span class="material-symbols-outlined text-[18px]">visibility</span>
-                        </button>
-                        <button class="w-8 h-8 rounded-lg flex items-center justify-center text-on-surface-variant hover:bg-surface-container hover:text-on-surface transition-all" type="button">
-                          <span class="material-symbols-outlined text-[18px]">more_vert</span>
-                        </button>
-                      </div>
-                    </td>
-                  </tr>
-                  <!-- Registro 4 -->
-                  <tr class="hover:bg-surface-container-low/60 transition-all cursor-pointer group" onclick="selectStaff('florencia')">
-                    <td class="py-3.5 px-5">
-                      <div class="flex items-center gap-3">
-                        <div class="relative shrink-0">
-                          <div class="w-10 h-10 rounded-full bg-surface-container-high text-primary flex items-center justify-center font-headline-sm text-label-lg font-bold shadow-sm">FV</div>
-                          <span class="absolute bottom-0 right-0 w-3 h-3 bg-outline-variant rounded-full ring-2 ring-surface-container-lowest"></span>
-                        </div>
-                        <div class="flex flex-col min-w-0">
-                          <span class="font-headline-sm text-label-lg text-on-surface font-bold truncate group-hover:text-primary transition-colors">Florencia Varela</span>
-                          <span class="font-label-sm text-label-sm text-on-surface-variant">DNI 39.771.209 • Leg. #1066</span>
-                        </div>
-                      </div>
-                    </td>
-                    <td class="py-3.5 px-4">
-                      <div class="flex flex-col gap-1 items-start">
-                        <span class="px-2 py-0.5 rounded-full bg-surface-container-high text-primary font-label-sm text-label-sm font-bold">Profesora</span>
-                        <span class="inline-flex items-center gap-1 text-[11px] font-semibold text-on-surface-variant">
-                          <span class="w-1.5 h-1.5 rounded-full bg-outline"></span> Próx. Mañana 07:00
-                        </span>
-                      </div>
-                    </td>
-                    <td class="py-3.5 px-4">
-                      <div class="flex flex-wrap gap-1 max-w-[200px]">
-                        <span class="px-2 py-0.5 rounded bg-surface-container-low text-on-surface font-label-sm text-label-sm">Natación Adultos</span>
-                        <span class="px-2 py-0.5 rounded bg-surface-container-low text-on-surface font-label-sm text-label-sm">Aqua Gym</span>
-                      </div>
-                    </td>
-                    <td class="py-3.5 px-4">
-                      <div class="flex flex-col gap-1">
-                        <span class="px-2 py-0.5 rounded-full bg-surface-container text-on-surface-variant font-label-sm text-label-sm font-semibold inline-block w-fit">Mañana</span>
-                        <span class="font-label-sm text-[11px] text-on-surface-variant">07:00 a 13:00 hs</span>
-                      </div>
-                    </td>
-                    <td class="py-3.5 px-4 text-right">
-                      <div class="inline-flex items-center gap-1">
-                        <button class="w-8 h-8 rounded-lg flex items-center justify-center text-on-surface-variant hover:bg-surface-container hover:text-on-surface transition-all" type="button">
-                          <span class="material-symbols-outlined text-[18px]">visibility</span>
-                        </button>
-                        <button class="w-8 h-8 rounded-lg flex items-center justify-center text-on-surface-variant hover:bg-surface-container hover:text-on-surface transition-all" type="button">
-                          <span class="material-symbols-outlined text-[18px]">more_vert</span>
-                        </button>
-                      </div>
-                    </td>
-                  </tr>
-                  <!-- Registro 5 -->
-                  <tr class="hover:bg-surface-container-low/60 transition-all cursor-pointer group" onclick="selectStaff('martin')">
-                    <td class="py-3.5 px-5">
-                      <div class="flex items-center gap-3">
-                        <div class="relative shrink-0">
-                          <div class="w-10 h-10 rounded-full bg-tertiary text-on-tertiary flex items-center justify-center font-headline-sm text-label-lg font-bold shadow-sm">MG</div>
-                          <span class="absolute bottom-0 right-0 w-3 h-3 bg-primary-container rounded-full ring-2 ring-surface-container-lowest"></span>
-                        </div>
-                        <div class="flex flex-col min-w-0">
-                          <span class="font-headline-sm text-label-lg text-on-surface font-bold truncate group-hover:text-primary transition-colors">Martín Gómez</span>
-                          <span class="font-label-sm text-label-sm text-on-surface-variant">DNI 32.199.043 • Leg. #3002</span>
-                        </div>
-                      </div>
-                    </td>
-                    <td class="py-3.5 px-4">
-                      <div class="flex flex-col gap-1 items-start">
-                        <span class="px-2 py-0.5 rounded-full bg-tertiary-fixed text-on-tertiary-fixed font-label-sm text-label-sm font-bold">Administrador</span>
-                        <span class="inline-flex items-center gap-1 text-[11px] font-bold text-primary">
-                          <span class="w-1.5 h-1.5 rounded-full bg-primary-container animate-pulse"></span> En Turno Ahora
-                        </span>
-                      </div>
-                    </td>
-                    <td class="py-3.5 px-4">
-                      <div class="flex flex-wrap gap-1">
-                        <span class="px-2 py-0.5 rounded bg-surface-container-low text-on-surface font-label-sm text-label-sm">Auditoría Acceso</span>
-                        <span class="px-2 py-0.5 rounded bg-surface-container-low text-on-surface font-label-sm text-label-sm">Mantenimiento</span>
-                      </div>
-                    </td>
-                    <td class="py-3.5 px-4">
-                      <div class="flex flex-col gap-1">
-                        <span class="px-2 py-0.5 rounded-full bg-surface-container text-on-surface-variant font-label-sm text-label-sm font-semibold inline-block w-fit">Central</span>
-                        <span class="font-label-sm text-[11px] text-on-surface-variant">09:00 a 18:00 hs</span>
-                      </div>
-                    </td>
-                    <td class="py-3.5 px-4 text-right">
-                      <div class="inline-flex items-center gap-1">
-                        <button class="w-8 h-8 rounded-lg flex items-center justify-center text-on-surface-variant hover:bg-surface-container hover:text-on-surface transition-all" type="button">
-                          <span class="material-symbols-outlined text-[18px]">visibility</span>
-                        </button>
-                        <button class="w-8 h-8 rounded-lg flex items-center justify-center text-on-surface-variant hover:bg-surface-container hover:text-on-surface transition-all" type="button">
-                          <span class="material-symbols-outlined text-[18px]">more_vert</span>
-                        </button>
-                      </div>
-                    </td>
-                  </tr>
-                  <!-- Registro 6 -->
-                  <tr class="hover:bg-surface-container-low/60 transition-all cursor-pointer group" onclick="selectStaff('sofia')">
-                    <td class="py-3.5 px-5">
-                      <div class="flex items-center gap-3">
-                        <div class="relative shrink-0">
-                          <div class="w-10 h-10 rounded-full bg-surface-container text-on-surface-variant flex items-center justify-center font-headline-sm text-label-lg font-bold shadow-sm">SH</div>
-                          <span class="absolute bottom-0 right-0 w-3 h-3 bg-amber-500 rounded-full ring-2 ring-surface-container-lowest"></span>
-                        </div>
-                        <div class="flex flex-col min-w-0">
-                          <span class="font-headline-sm text-label-lg text-on-surface font-bold truncate group-hover:text-primary transition-colors">Sofía Herrera</span>
-                          <span class="font-label-sm text-label-sm text-on-surface-variant">DNI 37.102.833 • Leg. #1055</span>
-                        </div>
-                      </div>
-                    </td>
-                    <td class="py-3.5 px-4">
-                      <div class="flex flex-col gap-1 items-start">
-                        <span class="px-2 py-0.5 rounded-full bg-surface-container-high text-primary font-label-sm text-label-sm font-bold">Profesora</span>
-                        <span class="px-2 py-0.5 rounded-full bg-amber-50 text-amber-800 font-label-sm text-[11px] font-bold">Licencia Médica</span>
-                      </div>
-                    </td>
-                    <td class="py-3.5 px-4">
-                      <div class="flex flex-wrap gap-1">
-                        <span class="px-2 py-0.5 rounded bg-surface-container-low text-on-surface font-label-sm text-label-sm">Pilates Mat</span>
-                        <span class="px-2 py-0.5 rounded bg-surface-container-low text-on-surface font-label-sm text-label-sm">Stretching</span>
-                      </div>
-                    </td>
-                    <td class="py-3.5 px-4">
-                      <div class="flex flex-col gap-1">
-                        <span class="px-2 py-0.5 rounded-full bg-surface-container text-on-surface-variant font-label-sm text-label-sm font-semibold inline-block w-fit">Mañana</span>
-                        <span class="font-label-sm text-[11px] text-amber-700 font-semibold">Suplida por M. Díaz</span>
-                      </div>
-                    </td>
-                    <td class="py-3.5 px-4 text-right">
-                      <div class="inline-flex items-center gap-1">
-                        <button class="w-8 h-8 rounded-lg flex items-center justify-center text-on-surface-variant hover:bg-surface-container hover:text-on-surface transition-all" type="button">
-                          <span class="material-symbols-outlined text-[18px]">visibility</span>
-                        </button>
-                        <button class="w-8 h-8 rounded-lg flex items-center justify-center text-on-surface-variant hover:bg-surface-container hover:text-on-surface transition-all" type="button">
-                          <span class="material-symbols-outlined text-[18px]">more_vert</span>
-                        </button>
-                      </div>
-                    </td>
-                  </tr>
-                </tbody>
-              </table>
-            </div>
-            <!-- Paginador Sutil -->
-            <div class="px-6 py-3.5 bg-surface-container-low/40 flex items-center justify-between text-on-surface-variant font-label-sm text-label-sm">
-              <span>Mostrando 6 de 24 colaboradores</span>
-              <div class="flex items-center gap-1">
-                <button class="p-1 rounded hover:bg-surface-container text-on-surface disabled:opacity-40" disabled="" type="button"><span class="material-symbols-outlined text-[18px]">chevron_left</span></button>
-                <span class="px-2 font-bold text-on-surface">1</span>
-                <button class="p-1 rounded hover:bg-surface-container text-on-surface" type="button"><span class="material-symbols-outlined text-[18px]">chevron_right</span></button>
+            <div>
+              <div class="flex items-baseline gap-2">
+                <span class="font-display-lg text-display-lg text-on-surface font-black tracking-tight">24</span>
+                <span class="font-label-md text-label-md text-primary font-semibold">activos en nómina</span>
+              </div>
+              <div class="mt-3 pt-3 flex items-center justify-between text-on-surface-variant font-label-sm text-label-sm">
+                <span>16 Profes</span>
+                <span class="w-1 h-1 rounded-full bg-outline-variant"></span>
+                <span>5 Recepción</span>
+                <span class="w-1 h-1 rounded-full bg-outline-variant"></span>
+                <span>3 Admin</span>
               </div>
             </div>
           </div>
-          <!-- Métricas Operativas de Asistencia Diaria en Vivo -->
-          <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
-            <div class="p-4 rounded-xl bg-surface-container-lowest shadow-[0_1px_3px_0_rgba(15,23,42,0.04)] flex items-center gap-4">
-              <div class="w-12 h-12 rounded-xl bg-surface-container flex items-center justify-center text-primary shrink-0">
-                <span class="material-symbols-outlined text-[24px]">fingerprint</span>
+          <!-- Card 2: En Turno Ahora -->
+          <div class="p-5 rounded-xl bg-surface-container-lowest shadow-[0_1px_3px_0_rgba(15,23,42,0.04),0_4px_12px_0_rgba(15,23,42,0.03)] flex flex-col justify-between">
+            <div class="flex items-center justify-between mb-3">
+              <span class="font-label-sm text-label-sm uppercase tracking-wider text-on-surface-variant font-bold">En Turno Ahora</span>
+              <span class="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full bg-surface-container-low text-primary font-label-sm text-label-sm font-semibold">
+                <span class="w-2 h-2 rounded-full bg-primary-container animate-ping"></span>
+                Turno Tarde
+              </span>
+            </div>
+            <div>
+              <div class="flex items-baseline gap-2">
+                <span class="font-display-lg text-display-lg text-primary font-black tracking-tight">9</span>
+                <span class="font-label-md text-label-md text-on-surface-variant">en funciones activas</span>
               </div>
-              <div class="flex flex-col min-w-0">
-                <span class="font-headline-sm text-headline-sm text-on-surface font-bold truncate">Puntualidad en Guardias: 98.4%</span>
-                <span class="font-body-sm text-body-sm text-on-surface-variant">Sin ausencias imprevistas esta semana. Todas las salas con cobertura total.</span>
+              <div class="mt-3 pt-3 flex items-center gap-2">
+                <div class="flex -space-x-2 overflow-hidden">
+                  <div class="w-6 h-6 rounded-full bg-primary text-on-primary flex items-center justify-center font-label-sm text-[10px] font-bold">LB</div>
+                  <div class="w-6 h-6 rounded-full bg-secondary text-on-secondary flex items-center justify-center font-label-sm text-[10px] font-bold">CM</div>
+                  <div class="w-6 h-6 rounded-full bg-surface-container-high text-on-surface flex items-center justify-center font-label-sm text-[10px] font-bold">FR</div>
+                  <div class="w-6 h-6 rounded-full bg-inverse-primary text-on-primary-container flex items-center justify-center font-label-sm text-[10px] font-bold">+6</div>
+                </div>
+                <span class="font-label-sm text-label-sm text-on-surface-variant">Check-in de huella al 100%</span>
               </div>
             </div>
-            <div class="p-4 rounded-xl bg-surface-container-lowest shadow-[0_1px_3px_0_rgba(15,23,42,0.04)] flex items-center gap-4">
-              <div class="w-12 h-12 rounded-xl bg-secondary-fixed flex items-center justify-center text-on-secondary-fixed shrink-0">
-                <span class="material-symbols-outlined text-[24px]">co_present</span>
+          </div>
+          <!-- Card 3: Entrenadores de Guardia -->
+          <div class="p-5 rounded-xl bg-surface-container-lowest shadow-[0_1px_3px_0_rgba(15,23,42,0.04),0_4px_12px_0_rgba(15,23,42,0.03)] flex flex-col justify-between">
+            <div class="flex items-center justify-between mb-3">
+              <span class="font-label-sm text-label-sm uppercase tracking-wider text-on-surface-variant font-bold">Guardia de Sala / Head</span>
+              <span class="p-1 rounded-md bg-secondary-fixed text-on-secondary-fixed flex items-center justify-center"><span class="material-symbols-outlined text-[16px]">verified</span></span>
+            </div>
+            <div>
+              <div class="flex items-baseline gap-2">
+                <span class="font-display-lg text-display-lg text-on-surface font-black tracking-tight">3</span>
+                <span class="font-label-md text-label-md text-secondary font-semibold">Salas cubiertas</span>
               </div>
-              <div class="flex flex-col min-w-0">
-                <span class="font-headline-sm text-headline-sm text-on-surface font-bold truncate">Próximo Relevo: 20:00 hs</span>
-                <span class="font-body-sm text-body-sm text-on-surface-variant">Ingresan 4 profesores de turno noche para Musculación y Sala 2.</span>
+              <div class="mt-3 pt-3 flex items-center justify-between text-on-surface-variant font-label-sm text-label-sm">
+                <span class="text-on-surface font-semibold">Musculación</span>
+                <span>•</span>
+                <span class="text-on-surface font-semibold">Funcional</span>
+                <span>•</span>
+                <span class="text-on-surface font-semibold">Cardio</span>
+              </div>
+            </div>
+          </div>
+          <!-- Card 4: Estado de Disponibilidad -->
+          <div class="p-5 rounded-xl bg-surface-container-lowest shadow-[0_1px_3px_0_rgba(15,23,42,0.04),0_4px_12px_0_rgba(15,23,42,0.03)] flex flex-col justify-between">
+            <div class="flex items-center justify-between mb-3">
+              <span class="font-label-sm text-label-sm uppercase tracking-wider text-on-surface-variant font-bold">Estado de Disponibilidad</span>
+              <div class="w-8 h-8 rounded-lg bg-surface-container-low flex items-center justify-center text-tertiary">
+                <span class="material-symbols-outlined text-[18px]">health_and_safety</span>
+              </div>
+            </div>
+            <div>
+              <div class="flex items-baseline gap-2">
+                <span class="font-display-lg text-display-lg text-on-surface font-black tracking-tight">22</span>
+                <span class="font-label-md text-label-md text-on-surface-variant">operativos hoy</span>
+              </div>
+              <div class="mt-3 pt-3 flex items-center gap-2 text-on-surface-variant font-label-sm text-label-sm">
+                <span class="inline-flex items-center gap-1 px-1.5 py-0.5 rounded bg-amber-50 text-amber-800 font-bold"><span class="w-1.5 h-1.5 rounded-full bg-amber-500"></span> 2 con Licencia</span>
+                <span>• Retorno próx. lunes</span>
               </div>
             </div>
           </div>
         </div>
-        <!-- Columna Derecha: Panel Lateral Interactivo / Expediente del Empleado (5 de 12 col) -->
-        <div class="col-span-12 xl:col-span-5 2xl:col-span-4 flex flex-col gap-4">
-          <div class="bg-surface-container-lowest rounded-xl shadow-[0_1px_3px_0_rgba(15,23,42,0.04),0_4px_12px_0_rgba(15,23,42,0.03)] p-6">
-            <!-- Header del Expediente -->
-            <div class="flex items-start justify-between pb-5 border-b border-surface-container-low">
-              <div class="flex items-center gap-4">
-                <div class="relative">
-                  <div class="w-16 h-16 rounded-2xl bg-primary text-on-primary flex items-center justify-center font-display-lg text-headline-lg font-black shadow-md ring-4 ring-primary/20">LB</div>
-                  <span class="absolute -bottom-1 -right-1 w-4 h-4 bg-primary-container rounded-full ring-2 ring-surface-container-lowest"></span>
+
+        <!-- Barra de Filtros y Controles -->
+        <div class="bg-surface-container-lowest p-4 rounded-xl shadow-[0_1px_3px_0_rgba(15,23,42,0.04)] mb-6 flex flex-col lg:flex-row items-center justify-between gap-4">
+          <!-- Buscador -->
+          <div class="relative w-full lg:w-96 flex items-center">
+            <span class="material-symbols-outlined absolute left-3 text-on-surface-variant text-[20px]">search</span>
+            <input class="pl-10 pr-4 py-2 w-full rounded-lg bg-surface-container-low text-on-surface font-body-sm text-body-sm focus:outline-none focus:ring-2 focus:ring-primary placeholder:text-on-surface-variant/70 transition-all" id="filterSearch" placeholder="Buscar profesor, recepcionista, actividad..." type="text" />
+          </div>
+          <!-- Segmentos de Filtros -->
+          <div class="flex flex-wrap items-center gap-2 w-full lg:w-auto">
+            <!-- Filtro Rol -->
+            <div class="flex items-center bg-surface-container-low p-1 rounded-lg">
+              <button class="px-3 py-1.5 rounded-md font-label-sm text-label-sm font-bold bg-surface-container-lowest text-primary shadow-sm" type="button">Todos (24)</button>
+              <button class="px-3 py-1.5 rounded-md font-label-sm text-label-sm font-semibold text-on-surface-variant hover:text-on-surface transition-colors" type="button">Profes (16)</button>
+              <button class="px-3 py-1.5 rounded-md font-label-sm text-label-sm font-semibold text-on-surface-variant hover:text-on-surface transition-colors" type="button">Recepción (5)</button>
+              <button class="px-3 py-1.5 rounded-md font-label-sm text-label-sm font-semibold text-on-surface-variant hover:text-on-surface transition-colors" type="button">Admin (3)</button>
+            </div>
+            <!-- Filtro Turnos -->
+            <div class="relative">
+              <button class="flex items-center gap-2 px-3 py-2 rounded-lg bg-surface-container-low text-on-surface font-label-md text-label-md hover:bg-surface-container transition-all" type="button">
+                <span class="material-symbols-outlined text-[18px] text-tertiary">schedule</span>
+                <span>Turno: Todos</span>
+                <span class="material-symbols-outlined text-[16px] text-on-surface-variant">expand_more</span>
+              </button>
+            </div>
+            <!-- Filtro Estado -->
+            <div class="relative">
+              <button class="flex items-center gap-2 px-3 py-2 rounded-lg bg-surface-container-low text-on-surface font-label-md text-label-md hover:bg-surface-container transition-all" type="button">
+                <span class="material-symbols-outlined text-[18px] text-tertiary">tune</span>
+                <span>Estado: Activos &amp; Turno</span>
+                <span class="material-symbols-outlined text-[16px] text-on-surface-variant">expand_more</span>
+              </button>
+            </div>
+            <!-- Switch de Vista -->
+            <div class="flex items-center bg-surface-container-low p-1 rounded-lg ml-auto">
+              <button class="w-8 h-8 rounded-md bg-surface-container-lowest text-primary flex items-center justify-center shadow-sm" title="Vista Tabla" type="button"><span class="material-symbols-outlined text-[18px]">table_rows</span></button>
+              <button class="w-8 h-8 rounded-md text-on-surface-variant flex items-center justify-center hover:text-on-surface transition-colors" title="Vista Mosaico" type="button"><span class="material-symbols-outlined text-[18px]">grid_view</span></button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Layout Principal: Tabla de Personal + Panel Lateral de Expediente Interactivo -->
+        <div class="grid grid-cols-12 gap-6 items-start">
+          <!-- Columna Izquierda: Tabla Enriquecida de Staff (8 de 12 col) -->
+          <div class="col-span-12 xl:col-span-7 2xl:col-span-8 flex flex-col gap-4">
+            <div class="bg-surface-container-lowest rounded-xl shadow-[0_1px_3px_0_rgba(15,23,42,0.04),0_4px_12px_0_rgba(15,23,42,0.03)] overflow-hidden">
+              <div class="px-6 py-4 flex items-center justify-between bg-surface-container-lowest">
+                <div class="flex items-center gap-2">
+                  <span class="font-headline-sm text-headline-sm text-on-surface font-bold">Colaboradores de la Sede</span>
+                  <span class="px-2 py-0.5 rounded-full bg-surface-container text-on-surface-variant font-label-sm text-label-sm font-semibold">24 registros</span>
+                </div>
+                <span class="font-label-sm text-label-sm text-on-surface-variant">Clickeá en una fila para ver el expediente</span>
+              </div>
+              <div class="overflow-x-auto">
+                <table class="w-full text-left border-collapse">
+                  <thead>
+                    <tr class="bg-surface-container-low text-on-surface-variant font-label-sm text-label-sm uppercase tracking-wider">
+                      <th class="py-3.5 px-5 font-bold">Colaborador</th>
+                      <th class="py-3.5 px-4 font-bold">Rol &amp; Estado</th>
+                      <th class="py-3.5 px-4 font-bold">Actividades / Disciplinas</th>
+                      <th class="py-3.5 px-4 font-bold">Turno Habitual</th>
+                      <th class="py-3.5 px-4 font-bold text-right">Acciones</th>
+                    </tr>
+                  </thead>
+
+                  <tbody class="divide-y divide-surface-container-low">
+                    {% for e in empleados %}
+                      <tr onclick="cargarExpediente('{{ e.usuario.first_name|escapejs }} {{ e.usuario.last_name|escapejs }}', '{{ e.usuario.first_name|first }}{{ e.usuario.last_name|first }}', '{% if not e.usuario.is_active %}Mantenimiento{% elif e.usuario.groups.first %}{{ e.usuario.groups.first.name|escapejs }}{% else %}Sin Rol{% endif %}', '{{ e.usuario.dni|escapejs }}', '{{ e.fecha_contratacion|date:'d/m/Y' }}', '${{ e.sueldo_base }}', '{{ e.str_semana_html|escapejs }}', '{{ e.str_sabado|escapejs }}')" class="bg-surface-container/50 hover:bg-surface-container transition-all cursor-pointer group">
+                        <td class="py-3.5 px-5">
+                          <div class="flex items-center gap-3">
+                            <div class="relative shrink-0">
+                              <div class="w-10 h-10 rounded-full bg-primary text-on-primary flex items-center justify-center font-headline-sm text-label-lg font-bold shadow-sm ring-2 ring-primary-container">{{ e.usuario.first_name|first }}{{ e.usuario.last_name|first }}</div>
+                            </div>
+                            <div class="flex flex-col min-w-0">
+                              <div class="flex items-center gap-1.5">
+                                <span class="font-headline-sm text-label-lg text-on-surface font-bold truncate group-hover:text-primary transition-colors">{{ e.usuario.first_name }} {{ e.usuario.last_name }}</span>
+                              </div>
+                              <span class="font-label-sm text-label-sm text-on-surface-variant">DNI {{ e.usuario.dni }}</span>
+                            </div>
+                          </div>
+                        </td>
+                        <td class="py-3.5 px-4">
+                          <div class="flex flex-col gap-1 items-start">
+                            <span class="px-2 py-0.5 rounded-full bg-surface-container-high text-primary font-label-sm text-label-sm font-bold">
+                              {% if e.usuario.groups.first %}
+                                {{ e.usuario.groups.first.name }}
+                              {% else %}
+                                Sin Rol
+                              {% endif %}
+                            </span>
+                            <span class="font-label-sm text-[11px] text-on-surface-variant">Alta: {{ e.fecha_contratacion|date:'d/m/Y' }}</span>
+                          </div>
+                        </td>
+                        <!-- COLUMNA ACTIVIDADES / DISCIPLINAS -->
+                        <td class="py-3.5 px-4">
+                          <div class="flex flex-wrap gap-1 max-w-[200px]">
+                            {% if e.especialidades.all %}
+                              {% for esp in e.especialidades.all %}
+                                <span class="px-2 py-0.5 rounded bg-tertiary-container/50 text-on-tertiary-container font-label-sm text-[11px] font-bold">{{ esp.nombre_especialidad }}</span>
+                              {% endfor %}
+                            {% else %}
+                              <span class="px-2 py-0.5 rounded bg-surface-container-low text-on-surface font-label-sm text-[11px] font-bold">{{ e.rol_nombre }}</span>
+                            {% endif %}
+                          </div>
+                        </td>
+                        
+                        <!-- COLUMNA TURNO HABITUAL -->
+                        <td class="py-3.5 px-4">
+                          <div class="flex flex-col gap-1.5">
+                            {% for turno_texto in e.lista_turnos_visuales %}
+                              <span class="px-2 py-0.5 rounded-full bg-surface-container text-on-surface-variant font-label-sm text-[12px] font-semibold inline-flex items-center w-fit whitespace-nowrap">
+                                <span class="material-symbols-outlined text-[14px] align-middle mr-1">schedule</span>{{ turno_texto }}
+                              </span>
+                            {% endfor %}
+                          </div>
+                        </td>
+                        <td class="py-3.5 px-4 text-right">
+                          <div class="inline-flex items-center gap-1">
+                            <button onclick="confirmarEliminarEmpleado(event, '{{ e.usuario.id }}', '{{ e.usuario.first_name|escapejs }} {{ e.usuario.last_name|escapejs }}')" 
+                              class="w-8 h-8 rounded-lg flex items-center justify-center text-on-surface-variant hover:bg-error-container hover:text-error transition-all" title="Eliminar" type="button">
+                              <span class="material-symbols-outlined text-[18px]">delete</span>
+                            </button>
+                          </div>
+                        </td>
+                      </tr>
+                    {% empty %}
+                      <tr>
+                        <td colspan="5" class="py-12 text-center text-on-surface-variant">
+                          <span class="material-symbols-outlined text-[40px] mb-2 opacity-50">badge</span>
+                          <p class="font-bold text-sm">No hay personal registrado.</p>
+                        </td>
+                      </tr>
+                    {% endfor %}
+                  </tbody>
+                </table>
+              </div>
+              <!-- Paginador Sutil -->
+              <div class="px-6 py-3.5 bg-surface-container-low/40 flex items-center justify-between text-on-surface-variant font-label-sm text-label-sm">
+                <span>Mostrando 6 de 24 colaboradores</span>
+                <div class="flex items-center gap-1">
+                  <button class="p-1 rounded hover:bg-surface-container text-on-surface disabled:opacity-40" disabled="" type="button"><span class="material-symbols-outlined text-[18px]">chevron_left</span></button>
+                  <span class="px-2 font-bold text-on-surface">1</span>
+                  <button class="p-1 rounded hover:bg-surface-container text-on-surface" type="button"><span class="material-symbols-outlined text-[18px]">chevron_right</span></button>
+                </div>
+              </div>
+            </div>
+            <!-- Métricas Operativas de Asistencia Diaria en Vivo -->
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+              <div class="p-4 rounded-xl bg-surface-container-lowest shadow-[0_1px_3px_0_rgba(15,23,42,0.04)] flex items-center gap-4">
+                <div class="w-12 h-12 rounded-xl bg-surface-container flex items-center justify-center text-primary shrink-0">
+                  <span class="material-symbols-outlined text-[24px]">fingerprint</span>
+                </div>
+                <div class="flex flex-col min-w-0">
+                  <span class="font-headline-sm text-headline-sm text-on-surface font-bold truncate">Puntualidad en Guardias: 98.4%</span>
+                  <span class="font-body-sm text-body-sm text-on-surface-variant">Sin ausencias imprevistas esta semana. Todas las salas con cobertura total.</span>
+                </div>
+              </div>
+              <div class="p-4 rounded-xl bg-surface-container-lowest shadow-[0_1px_3px_0_rgba(15,23,42,0.04)] flex items-center gap-4">
+                <div class="w-12 h-12 rounded-xl bg-secondary-fixed flex items-center justify-center text-on-secondary-fixed shrink-0">
+                  <span class="material-symbols-outlined text-[24px]">co_present</span>
+                </div>
+                <div class="flex flex-col min-w-0">
+                  <span class="font-headline-sm text-headline-sm text-on-surface font-bold truncate">Próximo Relevo: 20:00 hs</span>
+                  <span class="font-body-sm text-body-sm text-on-surface-variant">Ingresan 4 profesores de turno noche para Musculación y Sala 2.</span>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Columna Derecha: Panel Lateral Interactivo / Expediente del Empleado (5 de 12 col) -->
+          <div class="col-span-12 xl:col-span-5 2xl:col-span-4 flex flex-col gap-4">
+            <div class="bg-surface-container-lowest rounded-xl shadow-[0_1px_3px_0_rgba(15,23,42,0.04),0_4px_12px_0_rgba(15,23,42,0.03)] p-6">
+              <!-- Header del Expediente -->
+              <div class="flex items-start justify-between pb-5 border-b border-surface-container-low">
+                <div class="flex items-center gap-4">
+                  <div class="relative">
+                    <!-- ID PARA LAS INICIALES -->
+                    <div id="exp-iniciales" class="w-16 h-16 rounded-2xl bg-primary text-on-primary flex items-center justify-center font-display-lg text-headline-lg font-black shadow-md ring-4 ring-primary/20">--</div>
+                    <span class="absolute -bottom-1 -right-1 w-4 h-4 bg-primary-container rounded-full ring-2 ring-surface-container-lowest"></span>
+                  </div>
+                  <div class="flex flex-col">
+                    <div class="flex items-center gap-2">
+                      <!-- ID PARA EL NOMBRE -->
+                      <h2 id="exp-nombre" class="font-headline-md text-headline-md text-on-surface font-bold leading-tight">Seleccioná un empleado</h2>
+                    </div>
+                    <!-- ID PARA EL ROL -->
+                    <span id="exp-rol" class="font-label-md text-label-md text-on-surface-variant">---</span>
+                    <div class="mt-1 flex items-center gap-2">
+                      <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-800 font-label-sm text-[11px] font-bold"><span class="w-1.5 h-1.5 rounded-full bg-primary-container"></span> En Turno Ahora</span>
+                    </div>
+                  </div>
+                </div>
+                <button class="w-8 h-8 rounded-lg flex items-center justify-center text-on-surface-variant hover:bg-surface-container hover:text-on-surface transition-colors" title="Cerrar panel" type="button"><span class="material-symbols-outlined text-[20px]">close</span></button>
+              </div>
+              <!-- Distintivo Guardia Activa -->
+              <div class="my-4 p-3 rounded-lg bg-surface-container-low flex items-center gap-3">
+                <div class="w-8 h-8 rounded-lg bg-amber-500 text-on-primary flex items-center justify-center shrink-0 shadow-sm">
+                  <span class="material-symbols-outlined text-[18px]">workspace_premium</span>
                 </div>
                 <div class="flex flex-col">
-                  <div class="flex items-center gap-2">
-                    <h2 class="font-headline-md text-headline-md text-on-surface font-bold leading-tight">Prof. Lucas Benítez</h2>
+                  <span class="font-headline-sm text-label-md text-on-surface font-bold">⭐ Entrenador de Turno Sala Cardio</span>
+                  <span class="font-body-sm text-[11px] text-on-surface-variant">Responsable técnico de piso hasta las 21:30 hs</span>
+                </div>
+              </div>
+
+              <!-- Ficha de Contacto Rápido -->
+              <div class="py-3 grid grid-cols-2 gap-3 text-body-sm">
+                <div class="flex flex-col">
+                  <span class="font-label-sm text-label-sm text-on-surface-variant uppercase font-semibold">Sueldo Base</span>
+                  <span id="exp-sueldo" class="font-headline-sm text-label-md text-primary font-black mt-0.5">---</span>
+                </div>
+                <div class="py-3 grid grid-cols-2 gap-3 text-body-sm">
+                <div class="flex flex-col">
+                  <span class="font-label-sm text-label-sm text-on-surface-variant uppercase font-semibold">Celular</span>
+                  <span id="exp-celular" class="font-headline-sm text-label-md text-on-surface font-bold mt-0.5">---</span>
+                </div>
+                <div class="flex flex-col">
+                  <span class="font-label-sm text-label-sm text-on-surface-variant uppercase font-semibold">Email</span>
+                  <span id="exp-email" class="font-headline-sm text-label-md text-on-surface font-bold mt-0.5 truncate">---</span>
+                </div>
+                <div class="flex flex-col">
+                  <span class="font-label-sm text-label-sm text-on-surface-variant uppercase font-semibold">DNI</span>
+                  <span id="exp-dni" class="font-headline-sm text-label-md text-on-surface font-bold mt-0.5">---</span>
+                </div>
+                <div class="flex flex-col">
+                  <span class="font-label-sm text-label-sm text-on-surface-variant uppercase font-semibold">Fecha de Ingreso</span>
+                  <span id="exp-ingreso" class="font-headline-sm text-label-md text-on-surface font-bold mt-0.5">---</span>
+                </div>
+              </div>
+
+
+
+              <!-- Sección: Especialidades y Disciplinas Habilitadas -->
+              <div class="mt-4 pt-4 border-t border-surface-container-low">
+                <span class="font-label-sm text-label-sm uppercase tracking-wider text-on-surface-variant font-bold block mb-2">Especialidades Habilitadas</span>
+                <div class="flex flex-wrap gap-1.5">
+                  <span class="px-2.5 py-1 rounded-md bg-surface-container text-primary font-label-sm text-label-sm font-bold flex items-center gap-1">
+                    <span class="material-symbols-outlined text-[14px]">directions_bike</span>
+                    Spinning / Indoor (Nivel Pro)
+                  </span>
+                  <span class="px-2.5 py-1 rounded-md bg-surface-container-low text-on-surface font-label-sm text-label-sm font-semibold flex items-center gap-1">
+                    <span class="material-symbols-outlined text-[14px]">fitness_center</span>
+                    Musculación &amp; Hipertrofia
+                  </span>
+                  <span class="px-2.5 py-1 rounded-md bg-surface-container-low text-on-surface font-label-sm text-label-sm font-semibold flex items-center gap-1">
+                    <span class="material-symbols-outlined text-[14px]">sports_gymnastics</span>
+                    GAP &amp; Glúteos
+                  </span>
+                </div>
+              </div>
+
+              <!-- Sección: Grilla Semanal de Horarios -->
+              <div class="mt-5 pt-4 border-t border-surface-container-low">
+                <div class="flex items-center justify-between mb-2.5">
+                  <span class="font-label-sm text-label-sm uppercase tracking-wider text-on-surface-variant font-bold">Turnos Habituales</span>
+                </div>
+                <div class="space-y-2">
+                  <!-- Lunes a Viernes -->
+                  <div class="flex items-center justify-between p-2.5 rounded-lg bg-surface-container-low">
+                    <div class="flex items-center gap-2">
+                      <span class="w-2 h-2 rounded-full bg-primary"></span>
+                      <span class="font-label-md text-label-md text-on-surface font-semibold">Lunes a Viernes</span>
+                    </div>
+                    <div class="flex items-center gap-2">
+                      <span id="exp-area-semana" class="px-2 py-0.5 rounded bg-surface-container text-on-surface font-label-sm text-label-sm font-bold">---</span>
+                      <span id="exp-turno-semana" class="font-label-md text-label-md text-on-surface-variant">---</span>
+                    </div>
                   </div>
-                  <span class="font-label-md text-label-md text-on-surface-variant">Profesor Senior • Legajo #1042</span>
-                  <div class="mt-1 flex items-center gap-2">
-                    <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-800 font-label-sm text-[11px] font-bold">
-                      <span class="w-1.5 h-1.5 rounded-full bg-primary-container"></span> En Turno Ahora
-                    </span>
+                  <!-- Sábados -->
+                  <div class="flex items-center justify-between p-2.5 rounded-lg bg-surface-container-low">
+                    <div class="flex items-center gap-2">
+                      <span class="w-2 h-2 rounded-full bg-secondary"></span>
+                      <span class="font-label-md text-label-md text-on-surface font-semibold">Sábados</span>
+                    </div>
+                    <div class="flex items-center gap-2">
+                      <span id="exp-area-sabado" class="px-2 py-0.5 rounded bg-surface-container text-on-surface font-label-sm text-label-sm font-bold">---</span>
+                      <span id="exp-turno-sabado" class="font-label-md text-label-md text-on-surface-variant">---</span>
+                    </div>
                   </div>
                 </div>
               </div>
-              <button class="w-8 h-8 rounded-lg flex items-center justify-center text-on-surface-variant hover:bg-surface-container hover:text-on-surface transition-colors" title="Cerrar panel" type="button">
-                <span class="material-symbols-outlined text-[20px]">close</span>
-              </button>
-            </div>
-            <!-- Distintivo Guardia Activa -->
-            <div class="my-4 p-3 rounded-lg bg-surface-container-low flex items-center gap-3">
-              <div class="w-8 h-8 rounded-lg bg-amber-500 text-on-primary flex items-center justify-center shrink-0 shadow-sm">
-                <span class="material-symbols-outlined text-[18px]">workspace_premium</span>
-              </div>
-              <div class="flex flex-col">
-                <span class="font-headline-sm text-label-md text-on-surface font-bold">⭐ Entrenador de Turno Sala Cardio</span>
-                <span class="font-body-sm text-[11px] text-on-surface-variant">Responsable técnico de piso hasta las 21:30 hs</span>
-              </div>
-            </div>
-            <!-- Ficha de Contacto Rápido -->
-            <div class="py-3 grid grid-cols-2 gap-3 text-body-sm">
-              <div class="flex flex-col">
-                <span class="font-label-sm text-label-sm text-on-surface-variant uppercase font-semibold">Teléfono Móvil</span>
-                <span class="font-headline-sm text-label-md text-on-surface font-bold mt-0.5">+54 9 11 5920-4411</span>
-              </div>
-              <div class="flex flex-col">
-                <span class="font-label-sm text-label-sm text-on-surface-variant uppercase font-semibold">Email Staff</span>
-                <span class="font-headline-sm text-label-md text-on-surface font-bold mt-0.5 truncate">lbenitez@oesteclub.com</span>
-              </div>
-              <div class="flex flex-col">
-                <span class="font-label-sm text-label-sm text-on-surface-variant uppercase font-semibold">DNI / Documento</span>
-                <span class="font-headline-sm text-label-md text-on-surface font-bold mt-0.5">38.412.903</span>
-              </div>
-              <div class="flex flex-col">
-                <span class="font-label-sm text-label-sm text-on-surface-variant uppercase font-semibold">Fecha de Ingreso</span>
-                <span class="font-headline-sm text-label-md text-on-surface font-bold mt-0.5">14 Mar 2021 (3 años)</span>
-              </div>
-            </div>
-            <!-- Sección: Especialidades y Disciplinas Habilitadas -->
-            <div class="mt-4 pt-4 border-t border-surface-container-low">
-              <span class="font-label-sm text-label-sm uppercase tracking-wider text-on-surface-variant font-bold block mb-2">Especialidades Habilitadas</span>
-              <div class="flex flex-wrap gap-1.5">
-                <span class="px-2.5 py-1 rounded-md bg-surface-container text-primary font-label-sm text-label-sm font-bold flex items-center gap-1">
-                  <span class="material-symbols-outlined text-[14px]">directions_bike</span>
-                  Spinning / Indoor (Nivel Pro)
-                </span>
-                <span class="px-2.5 py-1 rounded-md bg-surface-container-low text-on-surface font-label-sm text-label-sm font-semibold flex items-center gap-1">
-                  <span class="material-symbols-outlined text-[14px]">fitness_center</span>
-                  Musculación &amp; Hipertrofia
-                </span>
-                <span class="px-2.5 py-1 rounded-md bg-surface-container-low text-on-surface font-label-sm text-label-sm font-semibold flex items-center gap-1">
-                  <span class="material-symbols-outlined text-[14px]">sports_gymnastics</span>
-                  GAP &amp; Glúteos
-                </span>
-              </div>
-            </div>
-            <!-- Sección: Grilla Semanal de Horarios y Turnos -->
-            <div class="mt-5 pt-4 border-t border-surface-container-low">
-              <div class="flex items-center justify-between mb-2.5">
-                <span class="font-label-sm text-label-sm uppercase tracking-wider text-on-surface-variant font-bold">Turnos y Horarios Semanales</span>
-                <span class="font-label-sm text-label-sm text-primary font-bold">25 hs semanales</span>
-              </div>
-              <div class="space-y-2">
-                <div class="flex items-center justify-between p-2.5 rounded-lg bg-surface-container-low">
-                  <div class="flex items-center gap-2">
-                    <span class="w-2 h-2 rounded-full bg-primary"></span>
-                    <span class="font-label-md text-label-md text-on-surface font-semibold">Lunes a Viernes</span>
+
+              <!-- Sección: Clases que Dicta -->
+              <div class="mt-5 pt-4 border-t border-surface-container-low">
+                <span class="font-label-sm text-label-sm uppercase tracking-wider text-on-surface-variant font-bold block mb-3">Clases Asignadas que Dicta</span>
+                <div class="space-y-2.5">
+                  <!-- Clase 1 -->
+                  <div class="p-3 rounded-lg bg-surface-container-low flex items-center justify-between">
+                    <div class="flex items-center gap-3">
+                      <div class="w-8 h-8 rounded-lg bg-primary text-on-primary flex items-center justify-center shrink-0">
+                        <span class="material-symbols-outlined text-[18px]">pedal_bike</span>
+                      </div>
+                      <div class="flex flex-col">
+                        <span class="font-headline-sm text-label-md text-on-surface font-bold">Spinning Power Intermedio</span>
+                        <span class="font-body-sm text-[11px] text-on-surface-variant">Lun, Mié y Vie • 18:30 a 19:30 • Sala 1</span>
+                      </div>
+                    </div>
+                    <span class="px-2 py-0.5 rounded-full bg-surface-container-lowest text-primary font-label-sm text-label-sm font-bold shadow-sm">Cupo 25/25</span>
                   </div>
-                  <div class="flex items-center gap-2">
-                    <span class="px-2 py-0.5 rounded bg-secondary-fixed text-on-secondary-fixed font-label-sm text-label-sm font-bold">Turno Tarde</span>
-                    <span class="font-label-md text-label-md text-on-surface-variant">17:00 a 21:30 hs</span>
+                  <!-- Clase 2 -->
+                  <div class="p-3 rounded-lg bg-surface-container-low flex items-center justify-between">
+                    <div class="flex items-center gap-3">
+                      <div class="w-8 h-8 rounded-lg bg-secondary text-on-secondary flex items-center justify-center shrink-0">
+                        <span class="material-symbols-outlined text-[18px]">bolt</span>
+                      </div>
+                      <div class="flex flex-col">
+                        <span class="font-headline-sm text-label-md text-on-surface font-bold">Spinning Night Beats</span>
+                        <span class="font-body-sm text-[11px] text-on-surface-variant">Mar y Jue • 20:30 a 21:30 • Sala 1</span>
+                      </div>
+                    </div>
+                    <span class="px-2 py-0.5 rounded-full bg-surface-container-lowest text-primary font-label-sm text-label-sm font-bold shadow-sm">Cupo 24/25</span>
                   </div>
-                </div>
-                <div class="flex items-center justify-between p-2.5 rounded-lg bg-surface-container-low">
-                  <div class="flex items-center gap-2">
-                    <span class="w-2 h-2 rounded-full bg-secondary"></span>
-                    <span class="font-label-md text-label-md text-on-surface font-semibold">Sábados</span>
-                  </div>
-                  <div class="flex items-center gap-2">
-                    <span class="px-2 py-0.5 rounded bg-surface-container text-on-surface font-label-sm text-label-sm font-bold">Turno Mañana</span>
-                    <span class="font-label-md text-label-md text-on-surface-variant">08:00 a 12:00 hs</span>
+                  <!-- Clase 3 / Guardia -->
+                  <div class="p-3 rounded-lg bg-surface-container-low flex items-center justify-between">
+                    <div class="flex items-center gap-3">
+                      <div class="w-8 h-8 rounded-lg bg-surface-container-high text-on-surface flex items-center justify-center shrink-0">
+                        <span class="material-symbols-outlined text-[18px]">fitness_center</span>
+                      </div>
+                      <div class="flex flex-col">
+                        <span class="font-headline-sm text-label-md text-on-surface font-bold">Guardia de Musculación</span>
+                        <span class="font-body-sm text-[11px] text-on-surface-variant">Lun a Vie • 17:00 a 18:30 • Sala Cardio</span>
+                      </div>
+                    </div>
+                    <span class="px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-800 font-label-sm text-label-sm font-bold">Activo</span>
                   </div>
                 </div>
               </div>
-            </div>
-            <!-- Sección: Clases que Dicta -->
-            <div class="mt-5 pt-4 border-t border-surface-container-low">
-              <span class="font-label-sm text-label-sm uppercase tracking-wider text-on-surface-variant font-bold block mb-3">Clases Asignadas que Dicta</span>
-              <div class="space-y-2.5">
-                <!-- Clase 1 -->
-                <div class="p-3 rounded-lg bg-surface-container-low flex items-center justify-between">
-                  <div class="flex items-center gap-3">
-                    <div class="w-8 h-8 rounded-lg bg-primary text-on-primary flex items-center justify-center shrink-0">
-                      <span class="material-symbols-outlined text-[18px]">pedal_bike</span>
-                    </div>
-                    <div class="flex flex-col">
-                      <span class="font-headline-sm text-label-md text-on-surface font-bold">Spinning Power Intermedio</span>
-                      <span class="font-body-sm text-[11px] text-on-surface-variant">Lun, Mié y Vie • 18:30 a 19:30 • Sala 1</span>
-                    </div>
-                  </div>
-                  <span class="px-2 py-0.5 rounded-full bg-surface-container-lowest text-primary font-label-sm text-label-sm font-bold shadow-sm">Cupo 25/25</span>
+              <!-- Botones de Acción Operativa del Empleado -->
+              <div class="mt-6 pt-4 border-t border-surface-container-low flex flex-col gap-2">
+                <div class="grid grid-cols-2 gap-2">
+                  <button class="px-3 py-2.5 rounded-lg bg-surface-container-low text-on-surface font-label-md text-label-md hover:bg-surface-container font-semibold transition-all flex items-center justify-center gap-1.5" type="button">
+                    <span class="material-symbols-outlined text-[18px]">edit_calendar</span>
+                    <span>Editar Horarios</span>
+                  </button>
+                  <button class="px-3 py-2.5 rounded-lg bg-surface-container-low text-on-surface font-label-md text-label-md hover:bg-surface-container font-semibold transition-all flex items-center justify-center gap-1.5" type="button">
+                    <span class="material-symbols-outlined text-[18px]">published_with_changes</span>
+                    <span>Asignar Suplencia</span>
+                  </button>
                 </div>
-                <!-- Clase 2 -->
-                <div class="p-3 rounded-lg bg-surface-container-low flex items-center justify-between">
-                  <div class="flex items-center gap-3">
-                    <div class="w-8 h-8 rounded-lg bg-secondary text-on-secondary flex items-center justify-center shrink-0">
-                      <span class="material-symbols-outlined text-[18px]">bolt</span>
-                    </div>
-                    <div class="flex flex-col">
-                      <span class="font-headline-sm text-label-md text-on-surface font-bold">Spinning Night Beats</span>
-                      <span class="font-body-sm text-[11px] text-on-surface-variant">Mar y Jue • 20:30 a 21:30 • Sala 1</span>
-                    </div>
-                  </div>
-                  <span class="px-2 py-0.5 rounded-full bg-surface-container-lowest text-primary font-label-sm text-label-sm font-bold shadow-sm">Cupo 24/25</span>
-                </div>
-                <!-- Clase 3 / Guardia -->
-                <div class="p-3 rounded-lg bg-surface-container-low flex items-center justify-between">
-                  <div class="flex items-center gap-3">
-                    <div class="w-8 h-8 rounded-lg bg-surface-container-high text-on-surface flex items-center justify-center shrink-0">
-                      <span class="material-symbols-outlined text-[18px]">fitness_center</span>
-                    </div>
-                    <div class="flex flex-col">
-                      <span class="font-headline-sm text-label-md text-on-surface font-bold">Guardia de Musculación</span>
-                      <span class="font-body-sm text-[11px] text-on-surface-variant">Lun a Vie • 17:00 a 18:30 • Sala Cardio</span>
-                    </div>
-                  </div>
-                  <span class="px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-800 font-label-sm text-label-sm font-bold">Activo</span>
-                </div>
-              </div>
-            </div>
-            <!-- Botones de Acción Operativa del Empleado -->
-            <div class="mt-6 pt-4 border-t border-surface-container-low flex flex-col gap-2">
-              <div class="grid grid-cols-2 gap-2">
-                <button class="px-3 py-2.5 rounded-lg bg-surface-container-low text-on-surface font-label-md text-label-md hover:bg-surface-container font-semibold transition-all flex items-center justify-center gap-1.5" type="button">
-                  <span class="material-symbols-outlined text-[18px]">edit_calendar</span>
-                  <span>Editar Horarios</span>
-                </button>
-                <button class="px-3 py-2.5 rounded-lg bg-surface-container-low text-on-surface font-label-md text-label-md hover:bg-surface-container font-semibold transition-all flex items-center justify-center gap-1.5" type="button">
-                  <span class="material-symbols-outlined text-[18px]">published_with_changes</span>
-                  <span>Asignar Suplencia</span>
+                <button class="w-full px-3 py-2.5 rounded-lg bg-secondary text-on-secondary font-label-md text-label-md hover:bg-secondary-container font-bold shadow-sm transition-all flex items-center justify-center gap-2" type="button">
+                  <span class="material-symbols-outlined text-[18px]">history</span>
+                  <span>Ver Registro de Asistencia Staff</span>
                 </button>
               </div>
-              <button class="w-full px-3 py-2.5 rounded-lg bg-secondary text-on-secondary font-label-md text-label-md hover:bg-secondary-container font-bold shadow-sm transition-all flex items-center justify-center gap-2" type="button">
-                <span class="material-symbols-outlined text-[18px]">history</span>
-                <span>Ver Registro de Asistencia Staff</span>
-              </button>
             </div>
           </div>
         </div>
       </div>
-    </div>
-  </main>
+    </main>
+  </div>
 
-</div>
+
+
+
+
+
+
+
+
+
+
+
+  <!-- MODAL: AGREGAR EMPLEADO -->
+  <div id="modal-empleado" class="fixed inset-0 z-50 hidden flex items-center justify-center p-4 bg-inverse-surface/40 backdrop-blur-sm">
+    <!-- Contenedor con altura máxima (90vh) y flexbox para el scroll interno -->
+    <div class="w-full max-w-2xl max-h-[90vh] flex flex-col bg-surface-container-lowest rounded-2xl shadow-2xl overflow-hidden border border-outline-variant/30">
+      
+      <!-- Encabezado Fijo -->
+      <div class="p-5 bg-surface-container-low flex items-center justify-between border-b border-surface-container shrink-0">
+        <div class="flex items-center gap-3">
+          <div class="w-10 h-10 rounded-xl bg-primary text-on-primary flex items-center justify-center shadow-sm">
+            <span class="material-symbols-outlined text-[24px]">person_add</span>
+          </div>
+          <div>
+            <h3 class="font-headline-sm text-headline-sm text-on-surface">Alta de Personal</h3>
+            <p class="font-body-sm text-body-sm text-on-surface-variant">Registrar un nuevo integrante del equipo</p>
+          </div>
+        </div>
+        <button type="button" onclick="cerrarModalEmpleado()" class="w-8 h-8 rounded-lg flex items-center justify-center text-on-surface-variant hover:bg-surface-container-high transition-colors">
+          <span class="material-symbols-outlined text-[20px]">close</span>
+        </button>
+      </div>
+      
+      <!-- Formulario (Flex container) -->
+      <form method="POST" action="" class="flex flex-col overflow-hidden h-full w-full">
+        {% csrf_token %}
+        <input type="hidden" name="accion" value="crear">
+        
+        <!-- Cuerpo con Scroll Automático -->
+        <div class="p-6 space-y-6 overflow-y-auto flex-1">
+          
+          <!-- 1. DATOS PERSONALES -->
+          <div class="space-y-4">
+            <h4 class="text-[13px] font-semibold text-primary uppercase tracking-wide border-b border-surface-container pb-1.5">Datos Personales</h4>
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+              <div>
+                <label class="block font-label-sm font-semibold mb-1 text-on-surface-variant">Nombre <span class="text-error">*</span></label>
+                <input type="text" name="nombre" required class="w-full px-3 py-2 rounded-lg bg-surface-container-low focus:outline-none focus:ring-2 focus:ring-primary border-none" />
+              </div>
+              <div>
+                <label class="block font-label-sm font-semibold mb-1 text-on-surface-variant">Apellido <span class="text-error">*</span></label>
+                <input type="text" name="apellido" required class="w-full px-3 py-2 rounded-lg bg-surface-container-low focus:outline-none focus:ring-2 focus:ring-primary border-none" />
+              </div>
+              <div>
+                <label class="block font-label-sm font-semibold mb-1 text-on-surface-variant">DNI <span class="text-error">*</span></label>
+                <input type="text" name="dni" required placeholder="Sin puntos" class="w-full px-3 py-2 rounded-lg bg-surface-container-low focus:outline-none focus:ring-2 focus:ring-primary border-none" />
+              </div>
+              <div>
+                <label class="block font-label-sm font-semibold mb-1 text-on-surface-variant">Nacimiento</label>
+                <input type="date" name="fecha_nacimiento" class="w-full px-3 py-2 rounded-lg bg-surface-container-low focus:outline-none focus:ring-2 focus:ring-primary border-none" />
+              </div>
+              <div>
+                <label class="block font-label-sm font-semibold mb-1 text-on-surface-variant">Celular</label>
+                <input type="tel" name="celular" placeholder="Ej: 1112345678" class="w-full px-3 py-2 rounded-lg bg-surface-container-low focus:outline-none focus:ring-2 focus:ring-primary border-none" />
+              </div>
+              <div>
+                <label class="block font-label-sm font-semibold mb-1 text-on-surface-variant">Email</label>
+                <input type="email" name="email" placeholder="ejemplo@correo.com" class="w-full px-3 py-2 rounded-lg bg-surface-container-low focus:outline-none focus:ring-2 focus:ring-primary border-none" />
+              </div>
+            </div>
+          </div>
+
+          <!-- 2. DOMICILIO -->
+          <div class="space-y-4">
+            <h4 class="text-[13px] font-semibold text-primary uppercase tracking-wide border-b border-surface-container pb-1.5">Domicilio</h4>
+            <!-- Grilla asimétrica perfecta para direcciones -->
+            <div class="grid grid-cols-1 sm:grid-cols-[1fr_1.5fr_100px] gap-4">
+              <div>
+                <label class="block font-label-sm font-semibold mb-1 text-on-surface-variant">Localidad</label>
+                <input type="text" name="localidad" placeholder="Ej: San Justo" class="w-full px-3 py-2 rounded-lg bg-surface-container-low focus:outline-none focus:ring-2 focus:ring-primary border-none" />
+              </div>
+              <div>
+                <label class="block font-label-sm font-semibold mb-1 text-on-surface-variant">Calle</label>
+                <input type="text" name="calle" class="w-full px-3 py-2 rounded-lg bg-surface-container-low focus:outline-none focus:ring-2 focus:ring-primary border-none" />
+              </div>
+              <div>
+                <label class="block font-label-sm font-semibold mb-1 text-on-surface-variant">Número</label>
+                <input type="text" name="numero" class="w-full px-3 py-2 rounded-lg bg-surface-container-low focus:outline-none focus:ring-2 focus:ring-primary border-none" />
+              </div>
+            </div>
+          </div>
+
+          <!-- 3. DATOS OPERATIVOS -->
+          <div class="space-y-4">
+            <h4 class="text-[13px] font-semibold text-primary uppercase tracking-wide border-b border-surface-container pb-1.5">Datos Operativos</h4>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <div>
+                <label class="block font-label-sm font-semibold mb-1 text-on-surface-variant">Rol en Sistema <span class="text-error">*</span></label>
+                <!-- Agregamos el onchange para disparar el Javascript -->
+                <select name="rol" id="select-rol" required onchange="toggleEspecialidad()" class="w-full px-3 py-2 rounded-lg bg-surface-container-low focus:outline-none focus:ring-2 focus:ring-primary border-none">
+                  <option value="Profesor">Profesor / Instructor</option>
+                  <option value="Recepcionista">Recepcionista</option>
+                  <option value="Limpieza">Mantenimiento / Limpieza</option>
+                </select>
+              </div>
+              <!-- Div envuelto con un ID para poder ocultarlo -->
+              <div id="div-especialidad" class="transition-all duration-200">
+                <label class="block font-label-sm font-semibold mb-1 text-on-surface-variant">Especialidad <span class="text-error">*</span></label>
+                <select name="especialidad" id="select-especialidad" required class="w-full px-3 py-2 rounded-lg bg-surface-container-low focus:outline-none focus:ring-2 focus:ring-primary border-none">
+                  <option value="">-- Seleccionar especialidad --</option>
+                  <option value="Musculación">Musculación</option>
+                  <option value="Nutricionista">Nutricionista</option>
+                  {% for c in clases_disponibles %}
+                    <option value="{{ c.nombre }}">{{ c.nombre }}</option>
+                  {% endfor %}
+                </select>
+              </div>
+              <div>
+                <label class="block font-label-sm font-semibold mb-1 text-on-surface-variant">Fecha Contratación <span class="text-error">*</span></label>
+                <input type="date" name="fecha_contratacion" required class="w-full px-3 py-2 rounded-lg bg-surface-container-low focus:outline-none focus:ring-2 focus:ring-primary border-none" />
+              </div>
+              <div>
+                <label class="block font-label-sm font-semibold mb-1 text-on-surface-variant">Sueldo Base ($)</label>
+                <input type="number" step="0.01" name="sueldo" placeholder="Opcional" class="w-full px-3 py-2 rounded-lg bg-surface-container-low font-bold text-primary focus:outline-none focus:ring-2 focus:ring-primary border-none" />
+              </div>
+            </div>
+            
+            <!-- Banner Informativo -->
+            <div class="mt-4 p-3 rounded-xl bg-surface-container border border-surface-container-high flex items-start gap-3">
+              <span class="material-symbols-outlined text-[20px] text-tertiary mt-0.5">manage_accounts</span>
+              <p class="text-[13px] text-on-surface-variant leading-relaxed">
+                Si el rol permite acceso al panel, se creará su cuenta automáticamente.<br>
+                <strong>Usuario y contraseña inicial:</strong> DNI del empleado.
+              </p>
+            </div>
+          </div>
+
+        </div>
+        
+        <!-- Pie Fijo con Botones -->
+        <div class="p-5 border-t border-surface-container bg-surface-container-lowest shrink-0 flex items-center justify-end gap-3">
+          <button type="button" onclick="cerrarModalEmpleado()" class="px-5 py-2.5 rounded-lg bg-surface-container hover:bg-surface-container-high transition-colors font-label-md font-semibold text-on-surface">Cancelar</button>
+          <button type="submit" class="px-6 py-2.5 rounded-lg bg-primary text-on-primary font-bold hover:bg-primary-container hover:text-on-primary-container shadow-sm font-label-md">Crear Empleado</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+
+  <!-- Formulario oculto para eliminar empleado -->
+  <form id="form-eliminar-empleado" method="POST" action="" class="hidden">
+    {% csrf_token %}
+    <input type="hidden" name="accion" value="eliminar">
+    <input type="hidden" name="empleado_id" id="input-eliminar-id">
+  </form>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+  <!-- MODAL: ASIGNAR TURNOS (DESPLEGABLES DINÁMICOS & PESTAÑAS PROFE) -->
+  <div id="modal-turnos" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-inverse-surface/40 backdrop-blur-sm">
+    <div class="w-full max-w-xl max-h-[90vh] flex flex-col bg-surface-container-lowest rounded-2xl shadow-2xl overflow-hidden border border-outline-variant/30">
+      
+      <!-- ENCABEZADO FIJO -->
+      <div class="px-6 py-4 bg-surface-container-low flex items-center justify-between border-b border-surface-container shrink-0">
+        <div class="flex items-center gap-3">
+          <div class="w-10 h-10 rounded-xl bg-primary text-on-primary flex items-center justify-center shadow-sm">
+            <span class="material-symbols-outlined text-[22px]">calendar_month</span>
+          </div>
+          <div>
+            <h3 class="font-headline-sm text-headline-sm text-on-surface font-bold">Asignación de Horarios</h3>
+            <p class="font-body-sm text-body-sm text-on-surface-variant">Configurá los turnos de sala o bloques de clase</p>
+          </div>
+        </div>
+        <button type="button" onclick="cerrarModalTurnos()" class="w-8 h-8 rounded-lg flex items-center justify-center text-on-surface-variant hover:bg-surface-container-high transition-colors">
+          <span class="material-symbols-outlined text-[20px]">close</span>
+        </button>
+      </div>
+      
+      <!-- FORMULARIO CON SCROLL INTERNO -->
+      <form method="POST" action="" class="flex flex-col overflow-hidden flex-1 w-full">
+        {% csrf_token %}
+        <input type="hidden" name="accion" value="asignar_turnos">
+        
+        <div class="p-6 space-y-5 overflow-y-auto flex-1">
+          
+          <!-- 1. Selector de Empleado -->
+          <div>
+            <label class="block text-[11px] text-primary font-bold uppercase tracking-wider mb-1.5">Empleado *</label>
+            <select name="empleado_id" id="select-empleado-turnos" required onchange="cambiarModoTurnos()" class="w-full px-4 py-2.5 rounded-xl bg-surface-container-low focus:outline-none focus:ring-2 focus:ring-primary border border-outline-variant/30 font-headline-sm text-on-surface cursor-pointer">
+              <option value="" data-rol="" data-especialidades="">-- Seleccionar personal... --</option>
+              {% for e in empleados %}
+                <option value="{{ e.usuario.id }}" data-rol="{{ e.rol_nombre }}" data-especialidades="{{ e.nombres_especialidades }}">
+                  {{ e.usuario.first_name }} {{ e.usuario.last_name }} ({{ e.rol_nombre }}{% if e.nombres_especialidades %} - {{ e.nombres_especialidades }}{% endif %})
+                </option>
+              {% endfor %}
+            </select>
+          </div>
+
+          <!-- 2. Selector de Pestaña (Solo visible para Profesores) -->
+          <div id="tabs-modo-profesor" class="hidden p-1 rounded-xl bg-surface-container-low border border-surface-container grid-cols-2 gap-1">
+            <button type="button" id="tab-btn-clases" onclick="mostrarSubModoProfe('clases')" class="py-2 px-3 rounded-lg text-xs font-bold transition-all flex items-center justify-center gap-1.5 bg-surface-container-lowest text-primary shadow-2xs">
+              <span class="material-symbols-outlined text-[16px]">fitness_center</span>
+              <span>Clases de Disciplina</span>
+            </button>
+            <button type="button" id="tab-btn-musculacion" onclick="mostrarSubModoProfe('musculacion')" class="py-2 px-3 rounded-lg text-xs font-bold transition-all flex items-center justify-center gap-1.5 text-on-surface-variant hover:text-on-surface">
+              <span class="material-symbols-outlined text-[16px]">schedule</span>
+              <span>Turnos Musculación</span>
+            </button>
+          </div>
+
+          <!-- BLOQUE A: DESPLEGABLES DE DÍA Y HORARIO (Recepción, Mantenimiento y Musculación) -->
+            <div id="div-turnos-planta" class="hidden space-y-3 pt-2 border-t border-surface-container">
+              <div class="flex items-center justify-between">
+                <div>
+                  <h4 id="titulo-bloque-planta" class="text-xs font-bold text-on-surface uppercase tracking-wider">Asignación por Día y Turno</h4>
+                  <p class="text-[11px] text-on-surface-variant">Lun-Vie (06:30 a 22:00) • Sáb (09:00 a 17:00) • Feriados (09:00 a 15:00)</p>
+                </div>
+                <button type="button" onclick="agregarFilaTurnoPlanta()" class="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg bg-primary/10 text-primary text-xs font-bold hover:bg-primary/20 transition">
+                  <span class="material-symbols-outlined text-[16px]">add</span>
+                  <span>Añadir día</span>
+                </button>
+              </div>
+              
+              <!-- Contenedor dinámico de filas (Día + Horario) con scroll si hay muchas -->
+              <div id="contenedor-filas-turnos" class="space-y-2.5 max-h-56 overflow-y-auto pr-1"></div>
+            </div>
+
+            <!-- BLOQUE B: CLASES OFICIALES CON SCROLL (Profesores de Clases) -->
+            <div id="div-turnos-clases" class="hidden flex-col gap-3 pt-2 border-t border-surface-container">
+            <div class="flex items-center justify-between">
+              <div>
+                <h4 class="text-xs font-bold text-on-surface uppercase tracking-wider">Horarios de la Disciplina</h4>
+                <p class="text-[11px] text-on-surface-variant">Tildá los horarios libres o reasigná uno existente a este profesor.</p>
+              </div>
+            </div>
+            
+            <!-- Grilla de 2 columnas con altura amplia y barra de scroll siempre visible si supera el alto -->
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 max-h-[45vh] overflow-y-auto pr-1" style="scrollbar-width: thin;">
+              {% for clase in clases_disponibles %}
+                {% for horario in clase.horarios.all %}
+                  <label class="horario-clase-item hidden items-center justify-between p-3 rounded-xl border border-surface-container bg-surface-container-lowest cursor-pointer hover:bg-surface-container-low transition-all shadow-2xs" data-clase="{{ clase.nombre }}">
+                    <div class="flex items-center gap-2.5 min-w-0">
+                      <input type="checkbox" name="horario_clase_{{ horario.id }}" data-profesor="{% if horario.profesor %}{{ horario.profesor.usuario.id }}{% endif %}" class="w-4 h-4 accent-primary rounded cursor-pointer shrink-0">
+                      <div class="flex flex-col min-w-0">
+                        <span class="font-label-md font-bold text-on-surface leading-tight truncate">{{ clase.nombre }}</span>
+                        <span class="text-[11px] text-on-surface-variant truncate mt-0.5">{{ horario.dias }} • {{ horario.turnos }}</span>
+                      </div>
+                    </div>
+                    {% if horario.profesor %}
+                      <span class="text-[10px] px-2 py-0.5 rounded-md bg-amber-50 text-amber-800 border border-amber-200 font-bold shrink-0 ml-1">
+                        {{ horario.profesor.usuario.first_name }}
+                      </span>
+                    {% else %}
+                      <span class="text-[10px] px-2 py-0.5 rounded-md bg-emerald-50 text-emerald-800 font-bold shrink-0 ml-1">
+                        Libre
+                      </span>
+                    {% endif %}
+                  </label>
+                {% endfor %}
+              {% endfor %}
+            </div>
+
+            <p id="msg-sin-clases" class="text-xs text-amber-800 bg-amber-50 border border-amber-200 p-3 rounded-xl hidden font-semibold">
+              No hay horarios cargados para esta disciplina en la pestaña Clases. Podés asignarle turnos en la pestaña «Turnos Musculación».
+            </p>
+          </div>
+
+        </div>
+        
+        <!-- PIE FIJO -->
+        <div class="px-6 py-4 border-t border-surface-container bg-surface-container-lowest shrink-0 flex items-center justify-end gap-3">
+          <button type="button" onclick="cerrarModalTurnos()" class="px-4 py-2.5 rounded-xl bg-surface-container hover:bg-surface-container-high transition-colors font-label-md text-xs font-bold text-on-surface">
+            Cancelar
+          </button>
+          <button type="submit" class="inline-flex items-center gap-1.5 px-5 py-2.5 rounded-xl bg-primary text-on-primary text-xs font-bold hover:bg-primary-container hover:text-on-primary-container shadow-sm transition-all">
+            <span class="material-symbols-outlined text-[18px]">save</span>
+            <span>Guardar Horarios</span>
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
 {% endblock %}
 
 {% block extra_js %}
-<script src="{% static 'js/oeste_club_personal.js' %}"></script>
+  <script src="{% static 'js/oeste_club_personal.js' %}?v-4"></script>
 
-<script>
+  <script>
     // SCRIPT PARA ILUMINAR LA PESTAÑA "PERSONAL" EN EL MENÚ LATERAL
     document.addEventListener('DOMContentLoaded', () => {
-        const activeMenu = document.querySelector('aside nav a[data-menu="personal"]');
-        if (activeMenu) {
-            activeMenu.classList.remove('text-slate-700', 'hover:bg-slate-50');
-            activeMenu.classList.add('bg-emerald-50', 'text-emerald-700', 'font-bold');
-            
-            const iconContainer = activeMenu.querySelector('svg') || activeMenu.querySelector('.material-symbols-outlined');
-            if(iconContainer) {
-                iconContainer.classList.remove('text-slate-700');
-                iconContainer.classList.add('text-emerald-600');
-            }
+      const activeMenu = document.querySelector('aside nav a[data-menu="personal"]')
+      if (activeMenu) {
+        activeMenu.classList.remove('text-slate-700', 'hover:bg-slate-50')
+        activeMenu.classList.add('bg-emerald-50', 'text-emerald-700', 'font-bold')
+    
+        const iconContainer = activeMenu.querySelector('svg') || activeMenu.querySelector('.material-symbols-outlined')
+        if (iconContainer) {
+          iconContainer.classList.remove('text-slate-700')
+          iconContainer.classList.add('text-emerald-600')
         }
-    });
-</script>
+      }
+    })
+    
+
+
+
+
+    // Mostrar/Ocultar Especialidad dependiendo del Rol
+    function toggleEspecialidad() {
+      const rol = document.getElementById('select-rol').value;
+      const divEsp = document.getElementById('div-especialidad');
+      const selectEsp = document.getElementById('select-especialidad');
+      
+      if (rol === 'Profesor' || rol === 'Profesores') {
+        divEsp.classList.remove('hidden');
+        selectEsp.required = true;
+      } else {
+        divEsp.classList.add('hidden');
+        selectEsp.required = false;
+        selectEsp.value = ''; // Limpiamos el valor para no mandar basura a la base de datos
+      }
+    }
+
+    // Modificamos abrirModalEmpleadoCrear para que inicialice bien el modal
+    function abrirModalEmpleadoCrear() {
+      const modal = document.getElementById('modal-empleado');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+      toggleEspecialidad(); // Asegura que la vista inicial coincida con la opción seleccionada
+    }
+
+    function cerrarModalEmpleado() {
+      const modal = document.getElementById('modal-empleado');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+      
+    // Función para eliminar empleado
+    function confirmarEliminarEmpleado(event, id, nombre) {
+      // Evita que el clic se propague a la fila y abra el panel lateral
+      event.stopPropagation(); 
+      
+      // Mostramos un mensaje de confirmación
+      if (confirm(`¿Estás seguro de eliminar a ${nombre}? \nEsta acción borrará sus turnos y su acceso al sistema.`)) {
+        // Inyectamos el ID en el formulario oculto y lo enviamos
+        document.getElementById('input-eliminar-id').value = id;
+        document.getElementById('form-eliminar-empleado').submit();
+      }
+    }
+
+
+
+
+
+
+
+
+
+
+
+
+    
+    // Modales Turnos
+  function abrirModalTurnos() {
+    const modal = document.getElementById('modal-turnos');
+    modal.classList.remove('hidden');
+    modal.classList.add('flex');
+  }
+
+  function cerrarModalTurnos() {
+    const modal = document.getElementById('modal-turnos');
+    modal.classList.add('hidden');
+    modal.classList.remove('flex');
+  }
+
+  // Panel Lateral sin Área
+  function cargarExpediente(nombre, iniciales, rol, dni, fechaIngreso, sueldo, turnoSemanaHTML, turnoSabado) {
+    document.getElementById('exp-nombre').textContent = nombre;
+    document.getElementById('exp-iniciales').textContent = iniciales.toUpperCase();
+    document.getElementById('exp-rol').textContent = rol;
+    document.getElementById('exp-dni').textContent = dni;
+    document.getElementById('exp-ingreso').textContent = fechaIngreso;
+    document.getElementById('exp-sueldo').textContent = sueldo;
+    
+    // Usamos innerHTML para que respete los <br> que mandamos de Python
+    document.getElementById('exp-turno-semana').innerHTML = turnoSemanaHTML;
+    document.getElementById('exp-turno-sabado').textContent = turnoSabado;
+  }
+
+
+
+
+
+
+
+
+
+  // 1. Mostrar/Ocultar el bloque según si es Profe o Planta
+  // Horarios dinámicos según el día seleccionado
+  const OPCIONES_HORARIOS_POR_DIA = {
+    semana: [
+      { valor: "06:30|14:00", texto: "Mañana (06:30 a 14:00 hs)" },
+      { valor: "14:00|22:00", texto: "Tarde / Cierre (14:00 a 22:00 hs)" },
+      { valor: "06:30|12:00", texto: "Media Jornada Mañana (06:30 a 12:00 hs)" },
+      { valor: "12:00|17:00", texto: "Turno Intermedio (12:00 a 17:00 hs)" },
+      { valor: "17:00|22:00", texto: "Media Jornada Noche (17:00 a 22:00 hs)" }
+    ],
+    sabado: [
+      { valor: "09:00|13:00", texto: "Mañana Sábado (09:00 a 13:00 hs)" },
+      { valor: "13:00|17:00", texto: "Tarde Sábado (13:00 a 17:00 hs)" },
+      { valor: "09:00|17:00", texto: "Jornada Completa (09:00 a 17:00 hs)" }
+    ],
+    feriado: [
+      { valor: "09:00|12:00", texto: "Mañana Feriado (09:00 a 12:00 hs)" },
+      { valor: "12:00|15:00", texto: "Mediodía Feriado (12:00 a 15:00 hs)" },
+      { valor: "09:00|15:00", texto: "Jornada Completa (09:00 a 15:00 hs)" }
+    ]
+  };
+
+  // Crea una fila con [ Lista Día ] + [ Lista Horario correspondiente ]
+  function agregarFilaTurnoPlanta(diaInicial = "0", horarioInicial = "") {
+    const contenedor = document.getElementById('contenedor-filas-turnos');
+    const fila = document.createElement('div');
+    fila.className = 'fila-turno-planta flex items-center gap-2.5 p-2.5 rounded-xl bg-surface-container-low/60 border border-surface-container';
+
+    fila.innerHTML = `
+      <div class="w-2/5">
+        <label class="block text-[10px] font-bold uppercase tracking-wider text-on-surface-variant mb-1">Día</label>
+        <select name="turno_dia[]" onchange="actualizarHorariosSegunDia(this)" class="select-dia-planta w-full px-3 py-2 rounded-lg bg-surface-container-lowest text-xs font-bold text-on-surface border border-outline-variant/30 focus:ring-2 focus:ring-primary outline-none cursor-pointer">
+          <option value="0">Lunes</option>
+          <option value="1">Martes</option>
+          <option value="2">Miércoles</option>
+          <option value="3">Jueves</option>
+          <option value="4">Viernes</option>
+          <option value="5">Sábado (09 a 17 hs)</option>
+          <option value="6">Feriados (09 a 15 hs)</option>
+        </select>
+      </div>
+      <div class="flex-1">
+        <label class="block text-[10px] font-bold uppercase tracking-wider text-on-surface-variant mb-1">Horario correspondiente</label>
+        <select name="turno_horario[]" class="select-horario-planta w-full px-3 py-2 rounded-lg bg-surface-container-lowest text-xs font-semibold text-on-surface border border-outline-variant/30 focus:ring-2 focus:ring-primary outline-none cursor-pointer">
+        </select>
+      </div>
+      <div class="pt-4">
+        <button type="button" onclick="this.closest('.fila-turno-planta').remove()" class="w-8 h-8 rounded-lg flex items-center justify-center text-on-surface-variant hover:text-error hover:bg-error-container/50 transition-colors" title="Quitar día">
+          <span class="material-symbols-outlined text-[18px]">delete</span>
+        </button>
+      </div>
+    `;
+
+    contenedor.appendChild(fila);
+    const selectDia = fila.querySelector('.select-dia-planta');
+    selectDia.value = diaInicial;
+    actualizarHorariosSegunDia(selectDia, horarioInicial);
+  }
+
+  // Cambia las opciones del 2do desplegable según si es Lunes-Viernes (0-4), Sábado (5) o Feriado (6)
+  function actualizarHorariosSegunDia(selectDia, valorPreseleccionado = "") {
+    const fila = selectDia.closest('.fila-turno-planta');
+    const selectHorario = fila.querySelector('.select-horario-planta');
+    const dia = selectDia.value;
+
+    let listaOpciones = OPCIONES_HORARIOS_POR_DIA.semana;
+    if (dia === "5") listaOpciones = OPCIONES_HORARIOS_POR_DIA.sabado;
+    if (dia === "6") listaOpciones = OPCIONES_HORARIOS_POR_DIA.feriado;
+
+    selectHorario.innerHTML = listaOpciones.map(op =>
+      `<option value="${op.valor}">${op.texto}</option>`
+    ).join('');
+
+    if (valorPreseleccionado) {
+      selectHorario.value = valorPreseleccionado;
+    }
+  }
+
+  // Alterna entre Clases y Musculación para los Profesores
+  function mostrarSubModoProfe(modo) {
+    const divPlanta = document.getElementById('div-turnos-planta');
+    const divClases = document.getElementById('div-turnos-clases');
+    const btnClases = document.getElementById('tab-btn-clases');
+    const btnMusc = document.getElementById('tab-btn-musculacion');
+
+    if (modo === 'clases') {
+      divClases.classList.remove('hidden');
+      divClases.classList.add('flex');
+      divPlanta.classList.add('hidden');
+
+      btnClases.className = "py-2 px-3 rounded-lg text-xs font-bold transition-all flex items-center justify-center gap-1.5 bg-surface-container-lowest text-primary shadow-2xs";
+      btnMusc.className = "py-2 px-3 rounded-lg text-xs font-bold transition-all flex items-center justify-center gap-1.5 text-on-surface-variant hover:text-on-surface";
+    } else {
+      divPlanta.classList.remove('hidden');
+      divClases.classList.add('hidden');
+      divClases.classList.remove('flex');
+
+      btnMusc.className = "py-2 px-3 rounded-lg text-xs font-bold transition-all flex items-center justify-center gap-1.5 bg-surface-container-lowest text-primary shadow-2xs";
+      btnClases.className = "py-2 px-3 rounded-lg text-xs font-bold transition-all flex items-center justify-center gap-1.5 text-on-surface-variant hover:text-on-surface";
+
+      if (document.getElementById('contenedor-filas-turnos').children.length === 0) {
+        agregarFilaTurnoPlanta();
+      }
+    }
+  }
+
+  // Al elegir un empleado en el selector principal
+  function cambiarModoTurnos() {
+    const select = document.getElementById('select-empleado-turnos');
+    const option = select.options[select.selectedIndex];
+    const tabsProfe = document.getElementById('tabs-modo-profesor');
+    const divPlanta = document.getElementById('div-turnos-planta');
+    const divClases = document.getElementById('div-turnos-clases');
+    const contenedorFilas = document.getElementById('contenedor-filas-turnos');
+
+    divPlanta.classList.add('hidden');
+    divClases.classList.add('hidden');
+    divClases.classList.remove('flex');
+    tabsProfe.classList.add('hidden');
+    tabsProfe.classList.remove('grid');
+    contenedorFilas.innerHTML = '';
+
+    if (!option || !option.value) return;
+
+    const rol = option.getAttribute('data-rol');
+    const especialidades = (option.getAttribute('data-especialidades') || "").toLowerCase();
+    const empId = option.value;
+
+    if (rol === 'Profesor' || rol === 'Profesores') {
+      tabsProfe.classList.remove('hidden');
+      tabsProfe.classList.add('grid');
+      document.getElementById('titulo-bloque-planta').textContent = "Turnos de Guardia en Sala (Musculación)";
+
+      // Filtramos los horarios de la especialidad del profesor (libres y ocupados)
+      let hayClases = false;
+      document.querySelectorAll('.horario-clase-item').forEach(item => {
+        const nombreClase = (item.getAttribute('data-clase') || "").toLowerCase();
+        const checkbox = item.querySelector('input[type="checkbox"]');
+        const profeId = checkbox.getAttribute('data-profesor');
+
+        if (especialidades && (especialidades.includes(nombreClase) || nombreClase.includes(especialidades))) {
+          item.classList.remove('hidden');
+          item.classList.add('flex');
+          hayClases = true;
+          checkbox.checked = (profeId === empId);
+        } else {
+          item.classList.add('hidden');
+          item.classList.remove('flex');
+          checkbox.checked = false;
+        }
+      });
+
+      document.getElementById('msg-sin-clases').classList.toggle('hidden', hayClases);
+
+      // Si su especialidad es Musculación, abrimos directamente la pestaña de Musculación
+      if (especialidades.includes('musculación') || especialidades.includes('musculacion')) {
+        mostrarSubModoProfe('musculacion');
+      } else {
+        mostrarSubModoProfe('clases');
+      }
+    } else {
+      // Recepción / Mantenimiento
+      document.getElementById('titulo-bloque-planta').textContent = "Turnos de Planta / Recepción";
+      divPlanta.classList.remove('hidden');
+      agregarFilaTurnoPlanta();
+    }
+  }
+  </script>
 {% endblock %}

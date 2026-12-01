@@ -8,4 +8,11 @@ urlpatterns = [
     
     # Esta es la que arma la página de cada clase de forma dinámica
     path('clases/<slug:slug>/', views.clase_detalle, name='clase_detalle'),
+    
+    path('registro/', views.registro, name='registro_front'),
+    path('registro/resultado/', views.registro_pago_resultado, name='registro_pago_resultado'),
+    path('login/', views.login_usuario, name='login_front'),
+    path('logout/', views.logout_usuario, name='logout_front'),
+    path('api/validar-disponibilidad/', views.validar_disponibilidad, name='validar_disponibilidad'),
+    path('api/recuperar-clave/', views.solicitar_reset_clave, name='solicitar_reset_clave'),
 ]

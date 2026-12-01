@@ -1,0 +1,701 @@
+{% extends 'base_socio.html' %}
+{% load static %}
+
+{% block title %}Mi Progreso Corporal — Panel del Socio | Oeste Fitness Club{% endblock %}
+
+{% block content %}
+<div class="flex flex-col w-full" id="dashboard-progreso" data-csrf="{{ csrf_token }}">
+
+  <!-- BANNER DE AUDITORÍA Y ESTADO -->
+  <section class="flex flex-col gap-space-md mb-space-xl" aria-label="Avisos y estado del control">
+    
+    <!-- Notice Card -->
+    <aside class="bg-surface-container-lowest rounded-xl p-space-md shadow-sm flex flex-col md:flex-row items-start md:items-center justify-between gap-space-md border border-outline-variant/20">
+      <div class="flex items-center gap-space-md">
+        <div class="w-12 h-12 rounded-xl bg-surface-container-low flex items-center justify-center text-primary flex-shrink-0" aria-hidden="true">
+          <span class="material-symbols-outlined text-[28px]" style="font-variation-settings: 'FILL' 1;">verified_user</span>
+        </div>
+        <div class="flex flex-col">
+          <div class="flex items-center gap-space-xs flex-wrap">
+            <h2 class="font-headline-sm text-headline-sm text-on-surface m-0">Auditoría Médica y Técnica Oficial</h2>
+            <span class="px-space-xs py-space-2xs rounded-full bg-primary-fixed text-on-primary-fixed font-label-sm text-label-sm uppercase font-bold tracking-wider">Modo Solo Consulta</span>
+          </div>
+          <p class="font-body-md text-body-md text-secondary m-0 mt-0.5">
+            Las mediciones corporales y métricas de rendimiento son registradas y certificadas exclusivamente por el equipo técnico y nutrición clínica.
+          </p>
+        </div>
+      </div>
+      <div class="flex items-center gap-space-xs bg-surface-container-low px-space-md py-space-xs rounded-xl flex-shrink-0 self-stretch md:self-auto justify-center">
+        <span class="material-symbols-outlined text-primary text-[20px]" aria-hidden="true">calendar_today</span>
+        <div class="flex flex-col text-left">
+          <span class="font-label-sm text-label-sm text-secondary uppercase">Último control ISAK</span>
+          <time datetime="2026-10-01" class="font-label-md text-label-md text-on-surface font-bold">{{ evolucion.ultima_fecha|default:"01 de Octubre de 2026" }}</time>
+        </div>
+      </div>
+    </aside>
+
+    <!-- Header Section with Profile Sync -->
+    <header class="flex flex-col lg:flex-row lg:items-end justify-between gap-space-md mt-space-sm">
+      <div>
+        <div class="flex items-center gap-space-xs text-primary font-label-md text-label-md uppercase tracking-wider mb-space-2xs">
+          <span class="w-2 h-2 rounded-full bg-primary-container animate-ping" aria-hidden="true"></span>
+          <span>Evolución Física • Período {{ evolucion.periodo|default:"Julio - Octubre 2026" }}</span>
+        </div>
+        <h1 class="font-display-lg text-display-lg text-on-surface tracking-tight m-0">Mi Progreso Corporal</h1>
+        <p class="font-body-lg text-body-lg text-secondary m-0 mt-1">Supervisión antropométrica de alta precisión ISAK 1 & Bioimpedancia Tetrapolar InBody 270.</p>
+      </div>
+      
+      <!-- Quick stats badges -->
+      <div class="flex items-center gap-space-sm flex-wrap">
+        <dl class="bg-surface-container-lowest px-space-md py-space-sm rounded-xl shadow-sm flex items-center gap-space-sm m-0 border border-surface-variant/20">
+          <span class="material-symbols-outlined text-primary-container text-[24px]" aria-hidden="true">trending_down</span>
+          <div>
+            <dt class="font-label-sm text-label-sm text-secondary block">Variación Neta</dt>
+            <dd class="font-headline-sm text-headline-sm text-on-surface font-extrabold m-0">{{ evolucion.variacion_peso|default:"-3.1 kg" }}</dd>
+          </div>
+        </dl>
+        <dl class="bg-surface-container-lowest px-space-md py-space-sm rounded-xl shadow-sm flex items-center gap-space-sm m-0 border border-surface-variant/20">
+          <span class="material-symbols-outlined text-tertiary text-[24px]" aria-hidden="true">fitness_center</span>
+          <div>
+            <dt class="font-label-sm text-label-sm text-secondary block">Masa Muscular</dt>
+            <dd class="font-headline-sm text-headline-sm text-tertiary font-extrabold m-0">{{ evolucion.variacion_musculo|default:"+1.8 kg" }}</dd>
+          </div>
+        </dl>
+        <dl class="bg-surface-container-lowest px-space-md py-space-sm rounded-xl shadow-sm flex items-center gap-space-sm m-0 border border-surface-variant/20">
+          <span class="material-symbols-outlined text-primary text-[24px]" aria-hidden="true">percent</span>
+          <div>
+            <dt class="font-label-sm text-label-sm text-secondary block">Grasa Corporal</dt>
+            <dd class="font-headline-sm text-headline-sm text-primary font-extrabold m-0">{{ evolucion.variacion_grasa|default:"-3.6%" }}</dd>
+          </div>
+        </dl>
+      </div>
+    </header>
+  </section>
+
+  <!-- MAIN 12-COLUMN GRID LAYOUT -->
+  <div class="grid grid-cols-1 lg:grid-cols-12 gap-space-xl">
+    
+    <!-- COLUMNA IZQUIERDA (8 Columnas): Interactive Evolution Hub -->
+    <div class="lg:col-span-8 flex flex-col gap-space-xl">
+      
+      <!-- CONTENEDOR DE PESTAÑAS Y GRAFICOS -->
+      <section aria-label="Gráficos y Métricas detalladas" class="bg-surface-container-lowest rounded-xl p-space-xl shadow-sm flex flex-col gap-space-lg border border-outline-variant/30">
+        
+        <!-- Controles de Pestañas (Tablist) -->
+        <header class="flex flex-col sm:flex-row items-start sm:items-center justify-between pb-space-xs gap-space-sm">
+          <nav class="inline-flex p-1 bg-surface-container-low rounded-xl overflow-x-auto no-scrollbar" role="tablist" aria-label="Métricas corporales">
+            <button id="tab-peso" class="progress-tab px-space-md py-space-xs rounded-lg font-label-md text-label-md bg-surface-container-lowest text-on-surface shadow-sm transition-all focus-visible:ring-2 focus-visible:ring-primary whitespace-nowrap" role="tab" aria-selected="true" aria-controls="panel-peso" data-target="panel-peso" type="button">
+              Peso Corporal
+            </button>
+            <button id="tab-perimetros" class="progress-tab px-space-md py-space-xs rounded-lg font-label-md text-label-md text-secondary hover:text-on-surface transition-all focus-visible:ring-2 focus-visible:ring-primary whitespace-nowrap" role="tab" aria-selected="false" aria-controls="panel-perimetros" data-target="panel-perimetros" type="button">
+              Perímetros (Antropometría)
+            </button>
+            <button id="tab-composicion" class="progress-tab px-space-md py-space-xs rounded-lg font-label-md text-label-md text-secondary hover:text-on-surface transition-all focus-visible:ring-2 focus-visible:ring-primary whitespace-nowrap" role="tab" aria-selected="false" aria-controls="panel-composicion" data-target="panel-composicion" type="button">
+              Composición Corporal
+            </button>
+          </nav>
+          <div class="flex items-center gap-1 font-label-sm text-label-sm text-secondary bg-surface-container-low px-space-sm py-space-2xs rounded-full flex-shrink-0">
+            <span class="w-2 h-2 rounded-full bg-primary" aria-hidden="true"></span>
+            Actualizado cada 30 días
+          </div>
+        </header>
+
+        <!-- PANEL 1: Peso Corporal (Activo) -->
+        <div id="panel-peso" role="tabpanel" aria-labelledby="tab-peso" class="flex flex-col gap-space-lg transition-opacity duration-300">
+          <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-space-xs bg-surface-container-low/60 p-space-md rounded-xl">
+            <div>
+              <span class="font-label-sm text-label-sm text-secondary uppercase font-bold tracking-wider">Peso Registrado Actual</span>
+              <div class="flex items-baseline gap-space-xs mt-1">
+                <span class="font-display-lg text-display-lg text-on-surface font-extrabold">{{ evolucion.peso_actual|default:"78.9" }}</span>
+                <span class="font-headline-sm text-headline-sm text-secondary">kg</span>
+                <span class="ml-space-sm inline-flex items-center gap-0.5 text-primary font-label-md text-label-md font-bold bg-primary-fixed/40 px-space-xs py-space-2xs rounded-full">
+                  <span class="material-symbols-outlined text-[16px]" aria-hidden="true">arrow_downward</span> {{ evolucion.variacion_peso|default:"-3.1 kg" }} desde inicio
+                </span>
+              </div>
+            </div>
+            <div class="text-left sm:text-right mt-2 sm:mt-0">
+              <span class="font-label-sm text-label-sm text-secondary block">Meta acordada con Nutrición</span>
+              <span class="font-headline-sm text-headline-sm text-tertiary">{{ evolucion.meta_peso|default:"78.0 kg (Definición suave)" }}</span>
+            </div>
+          </div>
+          
+          <!-- Gráfico SVG -->
+          <figure class="relative bg-surface-container-lowest pt-space-md rounded-xl m-0 border border-surface-container">
+            <figcaption class="sr-only">Gráfico de línea mostrando evolución del peso. Tendencia favorable constante en baja desde 82kg hasta 78.9kg.</figcaption>
+            <div class="flex items-center justify-between text-secondary font-label-sm text-label-sm px-space-xs mb-space-sm" aria-hidden="true">
+              <span>85.0 kg</span>
+              <span class="font-label-md text-label-md text-primary font-bold">Tendencia favorable constante ↓</span>
+              <span>75.0 kg</span>
+            </div>
+            <div class="w-full h-56 relative" aria-hidden="true">
+              <!-- SVG Visualizer -->
+              <svg class="w-full h-full overflow-visible" preserveAspectRatio="none" viewBox="0 0 600 220">
+                <defs>
+                  <linearGradient id="weightGrad" x1="0%" x2="0%" y1="0%" y2="100%">
+                    <stop offset="0%" stop-color="#00c853" stop-opacity="0.25"></stop>
+                    <stop offset="100%" stop-color="#00c853" stop-opacity="0.0"></stop>
+                  </linearGradient>
+                </defs>
+                <line stroke="#eff4ff" stroke-dasharray="4" stroke-width="2" x1="30" x2="570" y1="40" y2="40"></line>
+                <line stroke="#eff4ff" stroke-dasharray="4" stroke-width="2" x1="30" x2="570" y1="90" y2="90"></line>
+                <line stroke="#eff4ff" stroke-dasharray="4" stroke-width="2" x1="30" x2="570" y1="140" y2="140"></line>
+                <line stroke="#eff4ff" stroke-dasharray="4" stroke-width="2" x1="30" x2="570" y1="190" y2="190"></line>
+                <!-- Área Verde -->
+                <path d="M 60,60 L 210,105 L 360,126 L 510,153 L 510,210 L 60,210 Z" fill="url(#weightGrad)"></path>
+                <!-- Línea de Tendencia -->
+                <path d="M 60,60 L 210,105 L 360,126 L 510,153" fill="none" stroke="#00c853" stroke-linecap="round" stroke-linejoin="round" stroke-width="4"></path>
+                
+                <!-- Puntos -->
+                <g class="cursor-pointer group">
+                  <circle class="transition-transform group-hover:scale-125" cx="60" cy="60" fill="#ffffff" r="7" stroke="#00c853" stroke-width="3.5"></circle>
+                  <text fill="#0b1c30" font-family="Plus Jakarta Sans" font-size="12" font-weight="700" text-anchor="middle" x="60" y="42">82.0 kg</text>
+                  <text fill="#565e74" font-family="Plus Jakarta Sans" font-size="11" font-weight="600" text-anchor="middle" x="60" y="210">01/07</text>
+                </g>
+                <g class="cursor-pointer group">
+                  <circle class="transition-transform group-hover:scale-125" cx="210" cy="105" fill="#ffffff" r="7" stroke="#00c853" stroke-width="3.5"></circle>
+                  <text fill="#0b1c30" font-family="Plus Jakarta Sans" font-size="12" font-weight="700" text-anchor="middle" x="210" y="87">80.5 kg</text>
+                  <text fill="#565e74" font-family="Plus Jakarta Sans" font-size="11" font-weight="600" text-anchor="middle" x="210" y="210">01/08</text>
+                </g>
+                <g class="cursor-pointer group">
+                  <circle class="transition-transform group-hover:scale-125" cx="360" cy="126" fill="#ffffff" r="7" stroke="#00c853" stroke-width="3.5"></circle>
+                  <text fill="#0b1c30" font-family="Plus Jakarta Sans" font-size="12" font-weight="700" text-anchor="middle" x="360" y="108">79.8 kg</text>
+                  <text fill="#565e74" font-family="Plus Jakarta Sans" font-size="11" font-weight="600" text-anchor="middle" x="360" y="210">01/09</text>
+                </g>
+                <g class="cursor-pointer group">
+                  <circle cx="510" cy="153" fill="#00c853" fill-opacity="0.2" r="10"></circle>
+                  <circle class="transition-transform group-hover:scale-125" cx="510" cy="153" fill="#00c853" r="7" stroke="#ffffff" stroke-width="2.5"></circle>
+                  <text fill="#006e2a" font-family="Plus Jakarta Sans" font-size="13" font-weight="800" text-anchor="middle" x="510" y="135">78.9 kg</text>
+                  <text fill="#0b1c30" font-family="Plus Jakarta Sans" font-size="11" font-weight="700" text-anchor="middle" x="510" y="210">01/10</text>
+                </g>
+              </svg>
+            </div>
+          </figure>
+
+          <!-- Historial Tabulado -->
+          <ul class="grid grid-cols-2 sm:grid-cols-4 gap-space-sm pt-space-xs list-none m-0 p-0">
+            <li class="bg-surface-container-low p-space-sm rounded-xl flex flex-col">
+              <span class="font-label-sm text-label-sm text-secondary">01 Julio</span>
+              <span class="font-headline-sm text-headline-sm text-on-surface font-bold">82.0 kg</span>
+              <span class="font-label-sm text-label-sm text-secondary">Inicio de ciclo</span>
+            </li>
+            <li class="bg-surface-container-low p-space-sm rounded-xl flex flex-col">
+              <span class="font-label-sm text-label-sm text-secondary">01 Agosto</span>
+              <span class="font-headline-sm text-headline-sm text-on-surface font-bold">80.5 kg</span>
+              <span class="font-label-sm text-label-sm text-primary font-bold">-1.5 kg</span>
+            </li>
+            <li class="bg-surface-container-low p-space-sm rounded-xl flex flex-col">
+              <span class="font-label-sm text-label-sm text-secondary">01 Septiembre</span>
+              <span class="font-headline-sm text-headline-sm text-on-surface font-bold">79.8 kg</span>
+              <span class="font-label-sm text-label-sm text-primary font-bold">-0.7 kg</span>
+            </li>
+            <li class="bg-primary/10 p-space-sm rounded-xl flex flex-col border border-primary/20">
+              <span class="font-label-sm text-label-sm text-primary font-bold">01 Octubre</span>
+              <span class="font-headline-sm text-headline-sm text-primary font-extrabold">78.9 kg</span>
+              <span class="font-label-sm text-label-sm text-on-primary-container font-semibold">-0.9 kg</span>
+            </li>
+          </ul>
+        </div>
+
+        <!-- PANEL 2: Perímetros Corporales (Oculto) -->
+        <div id="panel-perimetros" role="tabpanel" aria-labelledby="tab-perimetros" class="hidden flex-col gap-space-md transition-opacity duration-300">
+          <header class="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-space-xs mb-2">
+            <div>
+              <span class="font-label-sm text-label-sm text-secondary uppercase font-bold">Protocolo Internacional ISAK Nivel 1</span>
+              <h3 class="font-headline-sm text-headline-sm text-on-surface m-0">Medidas Antropométricas Comparativas</h3>
+            </div>
+            <span class="text-primary font-label-md text-label-md font-bold bg-primary-fixed/30 px-space-sm py-space-2xs rounded-full whitespace-nowrap">
+              4 puntos de control
+            </span>
+          </header>
+          
+          <!-- Grid Perímetros -->
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-space-md">
+            <!-- Tórax -->
+            <article class="bg-surface-container-low/70 p-space-md rounded-xl flex flex-col justify-between">
+              <div class="flex items-center justify-between mb-space-xs">
+                <span class="font-label-lg text-label-lg text-on-surface font-bold">Pecho / Tórax</span>
+                <span class="material-symbols-outlined text-secondary text-[20px]" aria-hidden="true">straighten</span>
+              </div>
+              <div class="flex items-baseline justify-between pt-space-xs">
+                <div class="flex flex-col">
+                  <span class="font-label-sm text-label-sm text-secondary">Inicio</span>
+                  <span class="font-headline-sm text-headline-sm text-secondary line-through">104 cm</span>
+                </div>
+                <span class="material-symbols-outlined text-secondary" aria-hidden="true">arrow_forward</span>
+                <div class="flex flex-col">
+                  <span class="font-label-sm text-label-sm text-on-surface font-bold">Actual</span>
+                  <span class="font-headline-lg text-headline-lg text-on-surface font-extrabold">101 cm</span>
+                </div>
+                <div class="px-space-xs py-space-2xs bg-primary-fixed/40 text-on-primary-fixed rounded-lg font-label-md text-label-md font-bold" aria-label="Descendió 3 cm">-3 cm</div>
+              </div>
+              <div class="mt-space-sm w-full bg-surface-container rounded-full h-1.5 overflow-hidden" role="presentation">
+                <div class="bg-primary h-1.5 rounded-full" style="width: 72%"></div>
+              </div>
+            </article>
+
+            <!-- Cintura -->
+            <article class="bg-surface-container-low/70 p-space-md rounded-xl flex flex-col justify-between">
+              <div class="flex items-center justify-between mb-space-xs">
+                <span class="font-label-lg text-label-lg text-on-surface font-bold">Cintura / Abdomen</span>
+                <span class="material-symbols-outlined text-primary text-[20px]" aria-hidden="true">accessibility_new</span>
+              </div>
+              <div class="flex items-baseline justify-between pt-space-xs">
+                <div class="flex flex-col">
+                  <span class="font-label-sm text-label-sm text-secondary">Inicio</span>
+                  <span class="font-headline-sm text-headline-sm text-secondary line-through">88 cm</span>
+                </div>
+                <span class="material-symbols-outlined text-secondary" aria-hidden="true">arrow_forward</span>
+                <div class="flex flex-col">
+                  <span class="font-label-sm text-label-sm text-on-surface font-bold">Actual</span>
+                  <span class="font-headline-lg text-headline-lg text-on-surface font-extrabold">82 cm</span>
+                </div>
+                <div class="px-space-xs py-space-2xs bg-primary-container text-on-primary-container rounded-lg font-label-md text-label-md font-bold" aria-label="Descendió 6 cm">-6 cm 🔥</div>
+              </div>
+              <div class="mt-space-sm w-full bg-surface-container rounded-full h-1.5 overflow-hidden" role="presentation">
+                <div class="bg-primary-container h-1.5 rounded-full" style="width: 88%"></div>
+              </div>
+            </article>
+
+            <!-- Brazo -->
+            <article class="bg-surface-container-low/70 p-space-md rounded-xl flex flex-col justify-between">
+              <div class="flex items-center justify-between mb-space-xs">
+                <span class="font-label-lg text-label-lg text-on-surface font-bold">Brazo (Flexionado)</span>
+                <span class="material-symbols-outlined text-tertiary text-[20px]" aria-hidden="true">sports_mma</span>
+              </div>
+              <div class="flex items-baseline justify-between pt-space-xs">
+                <div class="flex flex-col">
+                  <span class="font-label-sm text-label-sm text-secondary">Inicio</span>
+                  <span class="font-headline-sm text-headline-sm text-secondary">36.5 cm</span>
+                </div>
+                <span class="material-symbols-outlined text-secondary" aria-hidden="true">arrow_forward</span>
+                <div class="flex flex-col">
+                  <span class="font-label-sm text-label-sm text-on-surface font-bold">Actual</span>
+                  <span class="font-headline-lg text-headline-lg text-tertiary font-extrabold">38.0 cm</span>
+                </div>
+                <div class="px-space-xs py-space-2xs bg-tertiary-fixed text-on-tertiary-fixed rounded-lg font-label-md text-label-md font-bold" aria-label="Aumentó 1.5 cm">+1.5 cm 💪</div>
+              </div>
+              <div class="mt-space-sm w-full bg-surface-container rounded-full h-1.5 overflow-hidden" role="presentation">
+                <div class="bg-tertiary h-1.5 rounded-full" style="width: 80%"></div>
+              </div>
+            </article>
+
+            <!-- Muslo -->
+            <article class="bg-surface-container-low/70 p-space-md rounded-xl flex flex-col justify-between">
+              <div class="flex items-center justify-between mb-space-xs">
+                <span class="font-label-lg text-label-lg text-on-surface font-bold">Muslo (Medio)</span>
+                <span class="material-symbols-outlined text-tertiary text-[20px]" aria-hidden="true">directions_run</span>
+              </div>
+              <div class="flex items-baseline justify-between pt-space-xs">
+                <div class="flex flex-col">
+                  <span class="font-label-sm text-label-sm text-secondary">Inicio</span>
+                  <span class="font-headline-sm text-headline-sm text-secondary">58.0 cm</span>
+                </div>
+                <span class="material-symbols-outlined text-secondary" aria-hidden="true">arrow_forward</span>
+                <div class="flex flex-col">
+                  <span class="font-label-sm text-label-sm text-on-surface font-bold">Actual</span>
+                  <span class="font-headline-lg text-headline-lg text-tertiary font-extrabold">59.5 cm</span>
+                </div>
+                <div class="px-space-xs py-space-2xs bg-tertiary-fixed text-on-tertiary-fixed rounded-lg font-label-md text-label-md font-bold" aria-label="Aumentó 1.5 cm">+1.5 cm 💪</div>
+              </div>
+              <div class="mt-space-sm w-full bg-surface-container rounded-full h-1.5 overflow-hidden" role="presentation">
+                <div class="bg-tertiary h-1.5 rounded-full" style="width: 82%"></div>
+              </div>
+            </article>
+          </div>
+        </div>
+
+        <!-- PANEL 3: Composición Corporal (Oculto) -->
+        <div id="panel-composicion" role="tabpanel" aria-labelledby="tab-composicion" class="hidden flex-col gap-space-lg transition-opacity duration-300">
+          <header class="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-space-xs mb-2">
+            <div>
+              <span class="font-label-sm text-label-sm text-secondary uppercase font-bold">Análisis Bioimpedancia Tetrapolar</span>
+              <h3 class="font-headline-sm text-headline-sm text-on-surface m-0">Masa Muscular & Grasa Subcutánea</h3>
+            </div>
+            <span class="font-label-sm text-label-sm text-primary font-bold bg-primary-fixed/30 px-space-sm py-space-2xs rounded-full">
+              Dispositivo: InBody 270 Pro
+            </span>
+          </header>
+          
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-space-lg">
+            <!-- Muscle Mass Gauge -->
+            <article class="bg-surface-container-low/70 p-space-lg rounded-xl flex flex-col justify-between">
+              <header class="flex items-center justify-between">
+                <div class="flex items-center gap-space-xs">
+                  <div class="w-8 h-8 rounded-lg bg-tertiary/10 text-tertiary flex items-center justify-center" aria-hidden="true">
+                    <span class="material-symbols-outlined text-[20px]">fitness_center</span>
+                  </div>
+                  <h4 class="font-headline-sm text-headline-sm text-on-surface m-0">Masa Muscular Esquelética</h4>
+                </div>
+                <span class="font-label-md text-label-md text-tertiary font-extrabold">+1.8 kg</span>
+              </header>
+              <div class="my-space-md flex items-end justify-between">
+                <div>
+                  <span class="font-label-sm text-label-sm text-secondary">Basal: 34.2 kg</span>
+                  <div class="font-display-lg text-display-lg text-on-surface font-extrabold">36.0 <span class="font-headline-sm text-headline-sm text-secondary">kg</span></div>
+                </div>
+                <div class="text-right">
+                  <span class="font-label-sm text-label-sm text-primary font-bold">Rango: Óptimo Alto</span>
+                  <span class="font-body-sm text-body-sm text-secondary block">45.6% del peso total</span>
+                </div>
+              </div>
+              <div class="space-y-1" role="presentation">
+                <div class="w-full bg-surface-container rounded-full h-3 overflow-hidden flex">
+                  <div class="bg-secondary-fixed-dim h-full" style="width: 40%"></div>
+                  <div class="bg-tertiary h-full" style="width: 48%"></div>
+                </div>
+                <div class="flex justify-between font-label-sm text-label-sm text-secondary">
+                  <span>Bajo</span>
+                  <span>Normal</span>
+                  <span class="text-tertiary font-bold">Atleta</span>
+                </div>
+              </div>
+            </article>
+
+            <!-- Body Fat Gauge -->
+            <article class="bg-surface-container-low/70 p-space-lg rounded-xl flex flex-col justify-between">
+              <header class="flex items-center justify-between">
+                <div class="flex items-center gap-space-xs">
+                  <div class="w-8 h-8 rounded-lg bg-primary/10 text-primary flex items-center justify-center" aria-hidden="true">
+                    <span class="material-symbols-outlined text-[20px]">percent</span>
+                  </div>
+                  <h4 class="font-headline-sm text-headline-sm text-on-surface m-0">% Grasa Corporal</h4>
+                </div>
+                <span class="font-label-md text-label-md text-primary font-extrabold">-3.6%</span>
+              </header>
+              <div class="my-space-md flex items-end justify-between">
+                <div>
+                  <span class="font-label-sm text-label-sm text-secondary">Basal: 19.4%</span>
+                  <div class="font-display-lg text-display-lg text-primary font-extrabold">15.8 <span class="font-headline-sm text-headline-sm text-secondary">%</span></div>
+                </div>
+                <div class="text-right">
+                  <span class="font-label-sm text-label-sm text-primary font-bold">Estado: Fitness / Magro</span>
+                  <span class="font-body-sm text-body-sm text-secondary block">Objetivo: 14%</span>
+                </div>
+              </div>
+              <div class="space-y-1" role="presentation">
+                <div class="w-full bg-surface-container rounded-full h-3 overflow-hidden flex">
+                  <div class="bg-primary-container h-full" style="width: 45%"></div>
+                  <div class="bg-secondary-fixed-dim h-full" style="width: 25%"></div>
+                  <div class="bg-error-container h-full" style="width: 30%"></div>
+                </div>
+                <div class="flex justify-between font-label-sm text-label-sm text-secondary">
+                  <span class="text-primary font-bold">Definido</span>
+                  <span>Promedio</span>
+                  <span>Elevado</span>
+                </div>
+              </div>
+            </article>
+          </div>
+        </div>
+
+      </section>
+
+      <!-- FEEDBACK DEL ENTRENADOR Y OBJETIVOS -->
+      <section aria-labelledby="heading-objetivos" class="bg-surface-container-lowest rounded-xl p-space-xl shadow-sm flex flex-col gap-space-md border border-outline-variant/30">
+        <header class="flex flex-col md:flex-row md:items-center justify-between gap-space-sm border-b border-surface-container pb-space-sm">
+          <div class="flex items-center gap-space-sm">
+            <div class="w-10 h-10 rounded-xl bg-primary-container/20 text-primary flex items-center justify-center" aria-hidden="true">
+              <span class="material-symbols-outlined text-[24px]">flag</span>
+            </div>
+            <div>
+              <span class="font-label-sm text-label-sm text-secondary uppercase font-bold tracking-wider block">Planificación Técnica Vigente</span>
+              <h2 id="heading-objetivos" class="font-headline-md text-headline-md text-on-surface m-0">Fase Actual: {{ rutina.fase|default:"Hipertrofia y Definición" }}</h2>
+            </div>
+          </div>
+          <span class="px-space-sm py-space-2xs rounded-full bg-surface-container font-label-sm text-label-sm text-on-surface font-semibold self-start md:self-auto">
+            Mesociclo {{ rutina.mesociclo|default:"4 / 6" }}
+          </span>
+        </header>
+
+        <div class="bg-surface-container-low p-space-md rounded-xl flex flex-col lg:flex-row items-start lg:items-center justify-between gap-space-md mt-space-xs">
+          <div class="flex items-center gap-space-md">
+            <div class="w-12 h-12 rounded-full bg-secondary-container text-on-secondary-container flex items-center justify-center font-bold text-headline-sm flex-shrink-0" aria-hidden="true">
+              LF
+            </div>
+            <div class="flex flex-col">
+              <span class="font-label-md text-label-md text-on-surface font-bold">Prof. {{ rutina.profesor_nombre|default:"Lucas Fernández" }}</span>
+              <span class="font-body-sm text-body-sm text-secondary">Coordinador de Musculación</span>
+              <blockquote class="font-body-md text-body-md text-on-surface-variant mt-2 italic m-0 border-l-2 border-primary pl-2">
+                "{{ evolucion.feedback_profesor|default:'Excelente re-composición corporal de Juan. Redujo 6 cm de perímetro abdominal mientras sumó 1.5 cm en brazo y muslo. Mantenemos el volumen de cargas altas 4 días por semana y cardio en zona 2.' }}"
+              </blockquote>
+            </div>
+          </div>
+          <a class="w-full lg:w-auto inline-flex items-center justify-center gap-space-xs px-space-md py-space-sm rounded-xl bg-surface-container-lowest text-primary font-label-md text-label-md font-bold hover:bg-surface-container transition-colors shadow-sm whitespace-nowrap" href="https://wa.me/5491112345678" target="_blank">
+            <span class="material-symbols-outlined text-[18px]" aria-hidden="true">chat</span> Consultar a Lucas
+          </a>
+        </div>
+
+        <!-- 3 Pilares -->
+        <ul class="grid grid-cols-1 md:grid-cols-3 gap-space-md pt-space-2xs list-none m-0 p-0">
+          <li class="p-space-sm rounded-xl bg-surface-container-low/50 flex items-start gap-space-xs">
+            <span class="material-symbols-outlined text-primary text-[20px] mt-0.5" aria-hidden="true">check_circle</span>
+            <div>
+              <span class="font-label-md text-label-md text-on-surface font-bold">Sobrecarga Progresiva</span>
+              <p class="font-body-sm text-body-sm text-secondary m-0">Cumplimiento del 92% en registros de tonelaje mensual.</p>
+            </div>
+          </li>
+          <li class="p-space-sm rounded-xl bg-surface-container-low/50 flex items-start gap-space-xs">
+            <span class="material-symbols-outlined text-primary text-[20px] mt-0.5" aria-hidden="true">check_circle</span>
+            <div>
+              <span class="font-label-md text-label-md text-on-surface font-bold">Plan Nutricional</span>
+              <p class="font-body-sm text-body-sm text-secondary m-0">Superávit leve controlado (2.100 kcal / 150g proteína).</p>
+            </div>
+          </li>
+          <li class="p-space-sm rounded-xl bg-surface-container-low/50 flex items-start gap-space-xs">
+            <span class="material-symbols-outlined text-primary text-[20px] mt-0.5" aria-hidden="true">check_circle</span>
+            <div>
+              <span class="font-label-md text-label-md text-on-surface font-bold">Asistencia Sede</span>
+              <p class="font-body-sm text-body-sm text-secondary m-0">16 visitas en el mes sin faltas no justificadas.</p>
+            </div>
+          </li>
+        </ul>
+      </section>
+
+      <!-- Consistencia Semanal (Turnstile Widget) -->
+      <section aria-label="Widget de consistencia semanal" class="bg-surface-container-lowest rounded-xl p-space-xl shadow-sm flex flex-col gap-space-md border border-outline-variant/30">
+        <header class="flex flex-col sm:flex-row sm:items-center justify-between gap-space-sm">
+          <div class="flex items-center gap-space-sm">
+            <div class="w-10 h-10 rounded-xl bg-surface-container-low text-on-surface flex items-center justify-center" aria-hidden="true">
+              <span class="material-symbols-outlined text-[24px]">verified</span>
+            </div>
+            <div>
+              <span class="font-label-sm text-label-sm text-secondary uppercase font-bold block">Constancia & Compromiso</span>
+              <h3 class="font-headline-sm text-headline-sm text-on-surface m-0">Asistencia vs. Pérdida de Grasa</h3>
+            </div>
+          </div>
+          <span class="font-label-md text-label-md text-primary font-bold bg-primary/10 px-3 py-1 rounded-full">{{ metricas.asistencia_promedio|default:"4.2" }} entrenos/semana</span>
+        </header>
+
+        <!-- Calendario simplificado -->
+        <div class="grid grid-cols-7 gap-space-xs text-center mt-2">
+          <!-- Iteración manual simulada (Días) -->
+          <div class="flex flex-col items-center gap-1 p-space-xs rounded-lg bg-primary/10">
+            <span class="font-label-sm text-label-sm text-secondary">LUN</span>
+            <span class="material-symbols-outlined text-primary text-[20px]" style="font-variation-settings: 'FILL' 1;" aria-hidden="true">check</span>
+            <span class="font-label-sm text-label-sm font-bold text-on-surface">Musc.</span>
+          </div>
+          <div class="flex flex-col items-center gap-1 p-space-xs rounded-lg bg-primary/10">
+            <span class="font-label-sm text-label-sm text-secondary">MAR</span>
+            <span class="material-symbols-outlined text-primary text-[20px]" style="font-variation-settings: 'FILL' 1;" aria-hidden="true">check</span>
+            <span class="font-label-sm text-label-sm font-bold text-on-surface">Hiit</span>
+          </div>
+          <div class="flex flex-col items-center gap-1 p-space-xs rounded-lg bg-surface-container-low">
+            <span class="font-label-sm text-label-sm text-secondary">MIÉ</span>
+            <span class="material-symbols-outlined text-secondary text-[20px]" aria-hidden="true">horizontal_rule</span>
+            <span class="font-label-sm text-label-sm text-secondary">Desc.</span>
+          </div>
+          <div class="flex flex-col items-center gap-1 p-space-xs rounded-lg bg-primary/10">
+            <span class="font-label-sm text-label-sm text-secondary">JUE</span>
+            <span class="material-symbols-outlined text-primary text-[20px]" style="font-variation-settings: 'FILL' 1;" aria-hidden="true">check</span>
+            <span class="font-label-sm text-label-sm font-bold text-on-surface">Fuerza</span>
+          </div>
+          <div class="flex flex-col items-center gap-1 p-space-xs rounded-lg bg-primary/10">
+            <span class="font-label-sm text-label-sm text-secondary">VIE</span>
+            <span class="material-symbols-outlined text-primary text-[20px]" style="font-variation-settings: 'FILL' 1;" aria-hidden="true">check</span>
+            <span class="font-label-sm text-label-sm font-bold text-on-surface">Piernas</span>
+          </div>
+          <div class="flex flex-col items-center gap-1 p-space-xs rounded-lg bg-surface-container-low">
+            <span class="font-label-sm text-label-sm text-secondary">SÁB</span>
+            <span class="material-symbols-outlined text-secondary text-[20px]" aria-hidden="true">schedule</span>
+            <span class="font-label-sm text-label-sm text-secondary">Libre</span>
+          </div>
+          <div class="flex flex-col items-center gap-1 p-space-xs rounded-lg bg-surface-container-low">
+            <span class="font-label-sm text-label-sm text-secondary">DOM</span>
+            <span class="material-symbols-outlined text-secondary text-[20px]" aria-hidden="true">bed</span>
+            <span class="font-label-sm text-label-sm text-secondary">Relax</span>
+          </div>
+        </div>
+      </section>
+
+    </div>
+
+    <!-- COLUMNA DERECHA (4 Columnas): Agenda, Informes PDF, FAQs -->
+    <div class="lg:col-span-4 flex flex-col gap-space-xl">
+      
+      <!-- Próxima Medición -->
+      <article aria-labelledby="heading-proximo-turno" class="bg-surface-container-lowest rounded-xl p-space-xl shadow-sm flex flex-col justify-between relative overflow-hidden border border-outline-variant/30">
+        <div class="absolute -right-6 -bottom-6 w-32 h-32 bg-primary/10 rounded-full blur-2xl pointer-events-none" aria-hidden="true"></div>
+        <div class="relative z-10">
+          <header class="flex items-center justify-between mb-space-sm">
+            <span class="px-space-xs py-space-2xs rounded-full bg-primary-fixed text-on-primary-fixed font-label-sm text-label-sm font-bold uppercase">Turno Confirmado</span>
+            <span class="material-symbols-outlined text-primary text-[24px]" aria-hidden="true">event_available</span>
+          </header>
+          <h2 id="heading-proximo-turno" class="font-headline-md text-headline-md text-on-surface m-0">Próxima Evaluación</h2>
+          <p class="font-body-md text-body-md text-secondary mt-1 m-0">Control mensual de pliegues cutáneos y actualización del plan.</p>
+          
+          <div class="my-space-md p-space-md rounded-xl bg-surface-container-low flex flex-col gap-space-xs">
+            <div class="flex items-center gap-space-xs text-on-surface font-label-lg text-label-lg font-bold">
+              <span class="material-symbols-outlined text-primary text-[20px]" aria-hidden="true">calendar_month</span>
+              <time datetime="2026-11-15">15 de Noviembre de 2026</time>
+            </div>
+            <div class="flex items-center gap-space-xs text-secondary font-body-md text-body-md">
+              <span class="material-symbols-outlined text-[20px]" aria-hidden="true">schedule</span>
+              17:30 hs (Duración: 30 min)
+            </div>
+            <div class="flex items-center gap-space-xs text-secondary font-body-md text-body-md">
+              <span class="material-symbols-outlined text-[20px]" aria-hidden="true">badge</span>
+              Lic. Valeria Costa
+            </div>
+            <div class="flex items-center gap-space-xs text-secondary font-body-md text-body-md">
+              <span class="material-symbols-outlined text-[20px]" aria-hidden="true">location_on</span>
+              Consultorio Nutricional 2
+            </div>
+          </div>
+        </div>
+        <footer class="flex flex-col gap-space-xs relative z-10">
+          <a class="w-full py-space-sm px-space-md rounded-xl bg-primary-container text-on-primary-container font-label-lg text-label-lg font-bold flex items-center justify-center gap-space-xs hover:opacity-95 transition-all shadow-sm" href="https://wa.me/5491112345678" target="_blank">
+            <span class="material-symbols-outlined text-[20px]" aria-hidden="true">chat</span> Reprogramar
+          </a>
+          <span class="text-center font-label-sm text-label-sm text-secondary mt-1">Cancelaciones gratuitas hasta 24 hs antes.</span>
+        </footer>
+      </article>
+
+      <!-- Equipo a Cargo -->
+      <section aria-labelledby="heading-equipo" class="bg-surface-container-lowest rounded-xl p-space-xl shadow-sm flex flex-col gap-space-md border border-outline-variant/30">
+        <h2 id="heading-equipo" class="font-headline-sm text-headline-sm text-on-surface m-0">Especialistas a Cargo</h2>
+        <ul class="flex flex-col gap-space-md m-0 p-0 list-none">
+          <!-- Lic. Valeria Costa -->
+          <li class="flex items-center gap-space-sm p-space-xs rounded-xl hover:bg-surface-container-low transition-colors">
+            <div class="w-12 h-12 rounded-xl bg-surface-container overflow-hidden flex-shrink-0" aria-hidden="true">
+              <img class="w-full h-full object-cover" alt="Lic. Valeria Costa" src="https://lh3.googleusercontent.com/aida-public/AB6AXuBCwdDz063A6nY37ZxOoQwALsLF_h_DvQ--NzuP00dDpnXbA2nRSMM2KOxBK0SOQAJDxXPYoAm7aY_yHVObOxqzc__Xw9hKD6WF--yXljy7EMhPl-wQAfA8VL3E9m-BgVy3NU7jtq577yhkPDitRwCpQdhcjJ4a4u9juTDcFEq4WKpUzP27wq-DCQIU7xtFcKwxoiisFL1skOC8jh7xPO44rnmRzzbP8TdvQJPvm2f2EaiOYcGaOs1f" />
+            </div>
+            <div class="flex flex-col min-w-0 flex-1">
+              <span class="font-label-md text-label-md text-on-surface font-bold truncate">Lic. Valeria Costa</span>
+              <span class="font-body-sm text-body-sm text-secondary truncate">Nutrición Deportiva</span>
+              <span class="font-label-sm text-label-sm text-primary font-semibold">M.N. 84.219</span>
+            </div>
+          </li>
+          <!-- Prof. Lucas Fernández -->
+          <li class="flex items-center gap-space-sm p-space-xs rounded-xl hover:bg-surface-container-low transition-colors">
+            <div class="w-12 h-12 rounded-xl bg-surface-container overflow-hidden flex-shrink-0" aria-hidden="true">
+              <img class="w-full h-full object-cover" alt="Prof. Lucas Fernández" src="https://lh3.googleusercontent.com/aida-public/AB6AXuCnYnUsMox8QewILFsCdS0YVEU-2fZOKZ1eq9AVdRfPvN2kAH-Z8JsaERj9-BKRAvL-XioXhWzdLUfaBApswTjX597dAJClwP0QmcZ4EP1grx1Iw1q4aSKOwziWjAT2aWV4bT2UD37EgeBHC86bPVs1KcXWTlFiSao6Gx5Jh_Q07ody7ssF_KmUsDJWVkPIIF5F4JCS3SF0oTS5xRP514cdR--kLemv5CcMdQx3mwZSj9n8wnzy4x4Y" />
+            </div>
+            <div class="flex flex-col min-w-0 flex-1">
+              <span class="font-label-md text-label-md text-on-surface font-bold truncate">Prof. Lucas Fernández</span>
+              <span class="font-body-sm text-body-sm text-secondary truncate">Preparador Físico</span>
+              <span class="font-label-sm text-label-sm text-secondary font-semibold">Head Coach San Justo</span>
+            </div>
+          </li>
+        </ul>
+      </section>
+
+      <!-- Informes & Certificados PDF -->
+      <section aria-labelledby="heading-informes" class="bg-surface-container-lowest rounded-xl p-space-xl shadow-sm flex flex-col gap-space-md border border-outline-variant/30">
+        <header class="flex items-center justify-between">
+          <h2 id="heading-informes" class="font-headline-sm text-headline-sm text-on-surface m-0">Informes Oficiales PDF</h2>
+          <span class="material-symbols-outlined text-secondary text-[20px]" aria-hidden="true">folder</span>
+        </header>
+        <p class="font-body-sm text-body-sm text-secondary m-0">Descargá tus certificados para presentar ante tu médico.</p>
+        
+        <ul class="flex flex-col gap-space-xs m-0 p-0 list-none">
+          <!-- Bucle Django para documentos PDF -->
+          {% for informe in informes_medicos|default:"123"|make_list %}
+          <li class="flex items-center justify-between p-space-sm rounded-xl bg-surface-container-low hover:bg-surface-container transition-colors group">
+            <div class="flex items-center gap-space-xs min-w-0">
+              <span class="material-symbols-outlined text-error text-[24px] flex-shrink-0" aria-hidden="true">picture_as_pdf</span>
+              <div class="flex flex-col min-w-0">
+                <span class="font-label-md text-label-md text-on-surface font-bold truncate">
+                  {% if forloop.counter == 1 %}InBody_Octubre_2026.pdf{% elif forloop.counter == 2 %}Antropometria_Sep.pdf{% else %}Evaluacion_Inicial.pdf{% endif %}
+                </span>
+                <span class="font-label-sm text-label-sm text-secondary">01/10/2026 • 1.4 MB</span>
+              </div>
+            </div>
+            <button class="w-8 h-8 rounded-lg bg-surface-container-lowest flex items-center justify-center text-primary group-hover:bg-primary-container group-hover:text-on-primary-container transition-all flex-shrink-0" title="Descargar informe" aria-label="Descargar archivo PDF">
+              <span class="material-symbols-outlined text-[18px]" aria-hidden="true">download</span>
+            </button>
+          </li>
+          {% endfor %}
+        </ul>
+        
+        <button class="w-full py-space-xs rounded-xl bg-surface-container-low text-secondary font-label-md text-label-md hover:text-on-surface transition-colors" type="button">
+          Ver historial completo
+        </button>
+      </section>
+
+      <!-- FAQ Card / Consultas Frecuentes -->
+      <aside class="bg-surface-container-low/70 rounded-xl p-space-md flex items-start gap-space-sm">
+        <span class="material-symbols-outlined text-tertiary text-[24px] mt-0.5" aria-hidden="true">help_outline</span>
+        <div class="flex flex-col">
+          <span class="font-label-md text-label-md text-on-surface font-bold">¿Cómo se actualizan mis datos?</span>
+          <p class="font-body-sm text-body-sm text-secondary mt-1 m-0">
+            Los datos se sincronizan automáticamente tras completar tu evaluación presencial. Si encuentras alguna inconsistencia, comunícaselo a tu entrenador.
+          </p>
+        </div>
+      </aside>
+
+    </div>
+
+  </div>
+</div>
+{% endblock content %}
+
+{% block extra_js %}
+<script>
+document.addEventListener('DOMContentLoaded', () => {
+  /* =========================================================================
+     JAVASCRIPT: INTERACCIONES DEL DASHBOARD DE PROGRESO (TABS ACCESIBLES)
+     ========================================================================= */
+  
+  const tablist = document.querySelector('[role="tablist"]');
+  const tabs = document.querySelectorAll('.progress-tab');
+  const panels = document.querySelectorAll('[role="tabpanel"]');
+
+  if (tablist && tabs.length > 0) {
+    
+    // Manejar click en Pestañas
+    tabs.forEach(tab => {
+      tab.addEventListener('click', function() {
+        const targetPanelId = this.getAttribute('data-target');
+        
+        // 1. Desactivar todos los tabs y paneles
+        tabs.forEach(t => {
+          t.setAttribute('aria-selected', 'false');
+          t.classList.remove('bg-surface-container-lowest', 'text-on-surface', 'shadow-sm');
+          t.classList.add('text-secondary');
+        });
+        
+        panels.forEach(p => {
+          p.classList.add('hidden');
+          p.classList.remove('flex');
+        });
+        
+        // 2. Activar Tab seleccionada
+        this.setAttribute('aria-selected', 'true');
+        this.classList.remove('text-secondary');
+        this.classList.add('bg-surface-container-lowest', 'text-on-surface', 'shadow-sm');
+        
+        // 3. Mostrar Panel correspondiente con animación suave
+        const targetPanel = document.getElementById(targetPanelId);
+        if (targetPanel) {
+          targetPanel.classList.remove('hidden');
+          targetPanel.classList.add('flex');
+          // Pequeño timeout para forzar el reflow y que la transición de opacidad funcione
+          setTimeout(() => {
+            targetPanel.style.opacity = 1;
+          }, 10);
+        }
+      });
+    });
+
+    // Accesibilidad: Navegación con flechas del teclado
+    tablist.addEventListener('keydown', e => {
+      let focusTab = Array.from(tabs).indexOf(document.activeElement);
+      if (focusTab < 0) return;
+
+      if (e.key === 'ArrowRight' || e.key === 'ArrowDown') {
+        focusTab++;
+        if (focusTab >= tabs.length) focusTab = 0;
+        tabs[focusTab].focus();
+        tabs[focusTab].click(); // Opcional: activa automáticamente al hacer focus
+      } else if (e.key === 'ArrowLeft' || e.key === 'ArrowUp') {
+        focusTab--;
+        if (focusTab < 0) focusTab = tabs.length - 1;
+        tabs[focusTab].focus();
+        tabs[focusTab].click(); // Opcional
+      }
+    });
+
+  }
+});
+</script>
+{% endblock %}

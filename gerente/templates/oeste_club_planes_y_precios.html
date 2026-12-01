@@ -6,17 +6,30 @@
 {% block content %}
 <div class="flex-1 flex flex-col min-w-0 h-full overflow-hidden bg-background w-full">
 
-  <main class="w-full flex-1 overflow-y-auto bg-background p-4 md:p-8">
+  <main class="w-full flex-1 overflow-y-auto bg-background p-4 md:p-8" aria-label="Administración de Planes, Tarifas y Promociones">
     <div class="flex flex-col w-full gap-6">
 
-      <!-- ENCABEZADO DE SECCIÓN CON BOTÓN HAMBURGUESA FIJO -->
-      <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4 pb-2">
+      <!-- ALERTAS DE ÉXITO O ERROR -->
+      {% if messages %}
+        <section aria-label="Notificaciones del sistema" role="status" aria-live="polite" class="space-y-2">
+          {% for message in messages %}
+            <div class="flex items-center gap-2 px-4 py-3 rounded-xl {% if message.tags == 'error' %}bg-error-container text-on-error-container{% else %}bg-primary-container text-on-primary-container{% endif %} text-sm font-bold shadow-sm w-full" role="alert">
+              <span class="material-symbols-outlined text-lg" aria-hidden="true">{% if message.tags == 'error' %}error{% else %}check_circle{% endif %}</span>
+              <p class="m-0">{{ message }}</p>
+            </div>
+          {% endfor %}
+        </section>
+      {% endif %}
+
+      <!-- ENCABEZADO PRINCIPAL DE LA VISTA -->
+      <header class="flex flex-col lg:flex-row lg:items-center justify-between gap-4 pb-2">
         <div class="space-y-1">
           <div class="flex items-center gap-3 flex-wrap">
-            <h1 class="font-display-lg text-display-lg text-on-surface tracking-tight font-extrabold">Planes y Precios
+            <h1 class="font-display-lg text-display-lg text-on-surface tracking-tight font-extrabold">
+              Planes y Precios
             </h1>
             <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-surface-container text-primary font-label-sm text-label-sm font-bold uppercase tracking-wider">
-              <span class="w-2 h-2 rounded-full bg-primary-container"></span>
+              <span class="w-2 h-2 rounded-full bg-primary-container" aria-hidden="true"></span>
               SEDE CENTRAL SAN JUSTO
             </span>
           </div>
@@ -25,622 +38,492 @@
           </p>
         </div>
 
-        <!-- ACCIONES PRINCIPALES CON HAMBURGUESA FIJA -->
-        <div class="flex items-center gap-2.5 flex-wrap">
-          <button class="inline-flex items-center gap-2 px-4 py-2.5 rounded-lg bg-surface-container-lowest text-on-surface font-label-md text-label-md shadow-sm hover:bg-surface-container transition-all" type="button">
-            <span class="material-symbols-outlined text-[18px] text-tertiary">history</span>
+        <!-- NAVEGACIÓN DE ACCIONES PRINCIPALES -->
+        <nav aria-label="Acciones principales de planes y precios" class="flex items-center gap-2.5 flex-wrap">
+          <button onclick="abrirModalHistorialPrecios()" aria-haspopup="dialog" aria-controls="modal-historial-precios" class="inline-flex items-center gap-2 px-4 py-2.5 rounded-lg bg-surface-container-lowest text-on-surface font-label-md text-label-md shadow-sm hover:bg-surface-container transition-all cursor-pointer" type="button">
+            <span class="material-symbols-outlined text-[18px] text-tertiary" aria-hidden="true">history</span>
             <span>Historial de Precios</span>
           </button>
-          <button class="inline-flex items-center gap-2 px-4 py-2.5 rounded-lg bg-surface-container-lowest text-on-surface font-label-md text-label-md shadow-sm hover:bg-surface-container transition-all" type="button">
-            <span class="material-symbols-outlined text-[18px] text-secondary">local_fire_department</span>
+
+          <button onclick="document.getElementById('seccion-promociones').scrollIntoView({behavior: 'smooth'})" class="inline-flex items-center gap-2 px-4 py-2.5 rounded-lg bg-surface-container-lowest text-on-surface font-label-md text-label-md shadow-sm hover:bg-surface-container transition-all cursor-pointer" type="button">
+            <span class="material-symbols-outlined text-[18px] text-secondary" aria-hidden="true">local_fire_department</span>
             <span>Promociones &amp; Descuentos</span>
             <span class="px-1.5 py-0.5 rounded-full bg-secondary-fixed text-on-secondary-fixed font-label-sm text-label-sm font-bold">3 activas</span>
           </button>
-          <button class="inline-flex items-center gap-2 px-5 py-2.5 rounded-lg bg-primary-container text-on-primary font-label-md text-label-md font-bold shadow-md hover:bg-primary transition-all active:scale-95" type="button">
-            <span class="material-symbols-outlined text-[20px]">add</span>
-            <span>Crear Nuevo Plan</span>
+
+          <button onclick="abrirModalPreciosWeb()" aria-haspopup="dialog" aria-controls="modal-precios-web" class="inline-flex items-center gap-2 px-5 py-2.5 rounded-lg bg-primary-container text-on-primary font-label-md text-label-md font-bold shadow-md hover:bg-primary transition-all active:scale-95 cursor-pointer" type="button">
+            <span class="material-symbols-outlined text-[20px]" aria-hidden="true">tune</span>
+            <span>Actualizar Precios Web</span>
           </button>
 
           <!-- BOTÓN HAMBURGUESA FIJO -->
-          <button id="hamburger-btn" class="flex items-center justify-center w-10 h-10 bg-surface-container-lowest hover:bg-surface-container border border-surface-container-high/60 rounded-xl text-on-surface hover:text-primary shadow-sm transition active:scale-95 cursor-pointer shrink-0 ml-1" type="button" title="Abrir menú lateral">
-            <svg id="hamburger-icon" class="w-5 h-5 transition-transform duration-200" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+          <button id="hamburger-btn" aria-label="Abrir menú de navegación lateral" class="flex items-center justify-center w-10 h-10 bg-surface-container-lowest hover:bg-surface-container border border-surface-container-high/60 rounded-xl text-on-surface hover:text-primary shadow-sm transition active:scale-95 cursor-pointer shrink-0 ml-1" type="button" title="Abrir menú lateral">
+            <svg id="hamburger-icon" aria-hidden="true" class="w-5 h-5 transition-transform duration-200" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
               <path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16"></path>
             </svg>
           </button>
-        </div>
-      </div>
+        </nav>
+      </header>
 
-      <!-- TARJETAS KPIS / RESUMEN -->
-      <div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
-        <!-- Card 1 -->
-        <div class="p-5 rounded-xl bg-surface-container-lowest shadow-sm flex flex-col justify-between">
-          <div class="flex items-center justify-between">
-            <span class="font-label-md text-label-md text-on-surface-variant uppercase tracking-wider">Total Planes</span>
-            <div class="w-9 h-9 rounded-lg bg-surface-container-low flex items-center justify-center text-primary">
+      <!-- SECCIÓN DE INDICADORES CLAVE DE RENDIMIENTO (KPIs) -->
+      <section aria-labelledby="kpis-section-title" class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
+        <h2 id="kpis-section-title" class="sr-only">Métricas clave de planes y facturación</h2>
+
+        <!-- KPI 1: Total Planes -->
+        <article class="p-5 rounded-xl bg-surface-container-lowest shadow-sm flex flex-col justify-between">
+          <header class="flex items-center justify-between">
+            <h3 class="font-label-md text-label-md text-on-surface-variant uppercase tracking-wider">Total Planes</h3>
+            <div class="w-9 h-9 rounded-lg bg-surface-container-low flex items-center justify-center text-primary" aria-hidden="true">
               <span class="material-symbols-outlined text-[20px]">loyalty</span>
             </div>
-          </div>
+          </header>
           <div class="mt-3">
-            <div class="flex items-baseline gap-2">
-              <span class="font-display-lg text-display-lg text-on-surface">8</span>
+            <p class="flex items-baseline gap-2 m-0">
+              <data value="8" class="font-display-lg text-display-lg text-on-surface">8</data>
               <span class="font-headline-sm text-headline-sm text-primary font-bold">activos</span>
-            </div>
-            <p class="font-body-sm text-body-sm text-on-surface-variant mt-1 flex items-center gap-1">
-              <span class="w-1.5 h-1.5 rounded-full bg-tertiary"></span>
-              2 pausados / de temporada
             </p>
+            <footer class="font-body-sm text-body-sm text-on-surface-variant mt-1 flex items-center gap-1">
+              <span class="w-1.5 h-1.5 rounded-full bg-tertiary" aria-hidden="true"></span>
+              <span>2 pausados / de temporada</span>
+            </footer>
           </div>
-        </div>
-        <!-- Card 2 -->
-        <div class="p-5 rounded-xl bg-surface-container-lowest shadow-sm flex flex-col justify-between">
-          <div class="flex items-center justify-between">
-            <span class="font-label-md text-label-md text-on-surface-variant uppercase tracking-wider">Ticket Promedio</span>
-            <div class="w-9 h-9 rounded-lg bg-surface-container-low flex items-center justify-center text-primary">
+        </article>
+
+        <!-- KPI 2: Ticket Promedio -->
+        <article class="p-5 rounded-xl bg-surface-container-lowest shadow-sm flex flex-col justify-between">
+          <header class="flex items-center justify-between">
+            <h3 class="font-label-md text-label-md text-on-surface-variant uppercase tracking-wider">Ticket Promedio</h3>
+            <div class="w-9 h-9 rounded-lg bg-surface-container-low flex items-center justify-center text-primary" aria-hidden="true">
               <span class="material-symbols-outlined text-[20px]">trending_up</span>
             </div>
-          </div>
+          </header>
           <div class="mt-3">
-            <div class="flex items-baseline gap-2">
-              <span class="font-headline-lg text-headline-lg text-on-surface font-extrabold">$ 31.500</span>
+            <p class="flex items-baseline gap-2 m-0">
+              <data value="31500" class="font-headline-lg text-headline-lg text-on-surface font-extrabold">$ 31.500</data>
               <span class="font-label-sm text-label-sm text-on-surface-variant">/mes</span>
-            </div>
-            <div class="flex items-center gap-1.5 text-primary mt-1 font-label-sm text-label-sm font-bold">
-              <span class="material-symbols-outlined text-[16px]">arrow_drop_up</span>
+            </p>
+            <footer class="flex items-center gap-1.5 text-primary mt-1 font-label-sm text-label-sm font-bold">
+              <span class="material-symbols-outlined text-[16px]" aria-hidden="true">arrow_drop_up</span>
               <span>+14% vs trimestre anterior</span>
-            </div>
+            </footer>
           </div>
-        </div>
-        <!-- Card 3 -->
-        <div class="p-5 rounded-xl bg-surface-container-lowest shadow-sm flex flex-col justify-between">
-          <div class="flex items-center justify-between">
-            <span class="font-label-md text-label-md text-on-surface-variant uppercase tracking-wider">Plan Más Popular</span>
-            <div class="w-9 h-9 rounded-lg bg-surface-container-low flex items-center justify-center text-secondary">
+        </article>
+
+        <!-- KPI 3: Plan Más Popular -->
+        <article class="p-5 rounded-xl bg-surface-container-lowest shadow-sm flex flex-col justify-between">
+          <header class="flex items-center justify-between">
+            <h3 class="font-label-md text-label-md text-on-surface-variant uppercase tracking-wider">Plan Más Popular</h3>
+            <div class="w-9 h-9 rounded-lg bg-surface-container-low flex items-center justify-center text-secondary" aria-hidden="true">
               <span class="material-symbols-outlined text-[20px]">military_tech</span>
             </div>
-          </div>
+          </header>
           <div class="mt-2">
-            <p class="font-headline-sm text-headline-sm text-on-surface truncate">Pase Libre Full</p>
+            <p class="font-headline-sm text-headline-sm text-on-surface truncate m-0">Pase Libre Full</p>
             <div class="flex items-center justify-between mt-1">
               <span class="font-body-sm text-body-sm text-on-surface-variant">742 socios activos</span>
-              <span class="font-label-sm text-label-sm font-bold text-primary">41% padrón</span>
+              <data value="41" class="font-label-sm text-label-sm font-bold text-primary">41% padrón</data>
             </div>
-            <div class="w-full h-1.5 bg-surface-container rounded-full overflow-hidden mt-2">
+            <div class="w-full h-1.5 bg-surface-container rounded-full overflow-hidden mt-2" role="progressbar" aria-valuenow="41" aria-valuemin="0" aria-valuemax="100" aria-label="Porcentaje del padrón en Pase Libre Full">
               <div class="h-full bg-primary-container rounded-full" style="width: 41%"></div>
             </div>
           </div>
-        </div>
-        <!-- Card 4 -->
-        <div class="p-5 rounded-xl bg-surface-container-lowest shadow-sm flex flex-col justify-between">
-          <div class="flex items-center justify-between">
-            <span class="font-label-md text-label-md text-on-surface-variant uppercase tracking-wider">Ajuste Tarifario</span>
-            <div class="w-9 h-9 rounded-lg bg-surface-container-low flex items-center justify-center text-error">
+        </article>
+
+        <!-- KPI 4: Ajuste Tarifario -->
+        <article class="p-5 rounded-xl bg-surface-container-lowest shadow-sm flex flex-col justify-between">
+          <header class="flex items-center justify-between">
+            <h3 class="font-label-md text-label-md text-on-surface-variant uppercase tracking-wider">Ajuste Tarifario</h3>
+            <div class="w-9 h-9 rounded-lg bg-surface-container-low flex items-center justify-center text-error" aria-hidden="true">
               <span class="material-symbols-outlined text-[20px]">calendar_clock</span>
             </div>
-          </div>
+          </header>
           <div class="mt-3">
-            <div class="flex items-baseline gap-2">
-              <span class="font-headline-lg text-headline-lg text-on-surface font-extrabold">15 de Junio</span>
-            </div>
-            <p class="font-body-sm text-body-sm text-tertiary mt-1 flex items-center gap-1">
-              <span class="material-symbols-outlined text-[14px] text-tertiary">info</span>
-              Revisión trimestral estimada IPC
+            <p class="flex items-baseline gap-2 m-0">
+              <time datetime="06-15" class="font-headline-lg text-headline-lg text-on-surface font-extrabold">15 de Junio</time>
             </p>
+            <footer class="font-body-sm text-body-sm text-tertiary mt-1 flex items-center gap-1">
+              <span class="material-symbols-outlined text-[14px] text-tertiary" aria-hidden="true">info</span>
+              <span>Revisión trimestral estimada IPC</span>
+            </footer>
           </div>
-        </div>
-      </div>
+        </article>
+      </section>
 
-      <!-- FILTROS Y CONTROL -->
-      <div class="p-4 rounded-xl bg-surface-container-lowest shadow-sm flex flex-col lg:flex-row lg:items-center justify-between gap-4">
-        <!-- Buscador e inputs -->
+      <!-- BARRA DE BÚSQUEDA, FILTROS Y CONTROLES DE VISTA -->
+      <section aria-label="Controles de filtrado y búsqueda de planes" class="p-4 rounded-xl bg-surface-container-lowest shadow-sm flex flex-col lg:flex-row lg:items-center justify-between gap-4">
         <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-3 flex-1">
-          <div class="relative flex-1 max-w-md">
-            <span class="material-symbols-outlined absolute left-3.5 top-1/2 -translate-y-1/2 text-on-surface-variant text-[20px]">search</span>
-            <input class="w-full pl-10 pr-4 py-2 rounded-lg bg-surface-container-low text-on-surface font-body-sm text-body-sm focus:outline-none focus:ring-2 focus:ring-primary placeholder:text-on-surface-variant/70 transition-all" id="search-plans" placeholder="Buscar plan, actividad, frecuencia..." type="text" />
-          </div>
-          <!-- Segmented Status Buttons -->
-          <div class="flex items-center gap-1 bg-surface-container-low p-1 rounded-lg overflow-x-auto">
-            <button class="px-3 py-1.5 rounded bg-surface-container-lowest text-primary font-label-md text-label-md font-bold shadow-sm whitespace-nowrap" type="button">Todos (10)</button>
-            <button class="px-3 py-1.5 rounded text-on-surface-variant hover:text-on-surface font-label-md text-label-md whitespace-nowrap transition-all" type="button">Activos (8)</button>
-            <button class="px-3 py-1.5 rounded text-on-surface-variant hover:text-on-surface font-label-md text-label-md whitespace-nowrap transition-all" type="button">Desactivados (2)</button>
-            <button class="px-3 py-1.5 rounded text-on-surface-variant hover:text-on-surface font-label-md text-label-md whitespace-nowrap transition-all" type="button">Con Promoción (3)</button>
+          <search class="relative flex-1 max-w-md">
+            <label for="search-plans" class="sr-only">Buscar plan, actividad o frecuencia</label>
+            <span class="material-symbols-outlined absolute left-3.5 top-1/2 -translate-y-1/2 text-on-surface-variant text-[20px]" aria-hidden="true">search</span>
+            <input class="w-full pl-10 pr-4 py-2 rounded-lg bg-surface-container-low text-on-surface font-body-sm text-body-sm focus:outline-none focus:ring-2 focus:ring-primary placeholder:text-on-surface-variant/70 transition-all" id="search-plans" placeholder="Buscar plan, actividad, frecuencia..." type="search" />
+          </search>
+
+          <!-- Botonera segmentada de estados -->
+          <div role="group" aria-label="Filtrar planes por estado" class="flex items-center gap-1 bg-surface-container-low p-1 rounded-lg overflow-x-auto">
+            <button aria-pressed="true" class="px-3 py-1.5 rounded bg-surface-container-lowest text-primary font-label-md text-label-md font-bold shadow-sm whitespace-nowrap" type="button">Todos (10)</button>
+            <button aria-pressed="false" class="px-3 py-1.5 rounded text-on-surface-variant hover:text-on-surface font-label-md text-label-md whitespace-nowrap transition-all" type="button">Activos (8)</button>
+            <button aria-pressed="false" class="px-3 py-1.5 rounded text-on-surface-variant hover:text-on-surface font-label-md text-label-md whitespace-nowrap transition-all" type="button">Desactivados (2)</button>
+            <button aria-pressed="false" class="px-3 py-1.5 rounded text-on-surface-variant hover:text-on-surface font-label-md text-label-md whitespace-nowrap transition-all" type="button">Con Promoción (3)</button>
           </div>
         </div>
-        <!-- Filtros de frecuencia y switch vista -->
+
+        <!-- Filtros de frecuencia y selector de disposición -->
         <div class="flex items-center gap-3 flex-wrap">
           <div class="relative">
-            <select class="appearance-none pl-3 pr-8 py-2 rounded-lg bg-surface-container-low text-on-surface font-body-sm text-body-sm focus:outline-none focus:ring-2 focus:ring-primary cursor-pointer">
+            <label for="select-frecuencia" class="sr-only">Filtrar por frecuencia</label>
+            <select id="select-frecuencia" class="appearance-none pl-3 pr-8 py-2 rounded-lg bg-surface-container-low text-on-surface font-body-sm text-body-sm focus:outline-none focus:ring-2 focus:ring-primary cursor-pointer">
               <option>Frecuencia: Todas</option>
               <option>Pase Libre Diario</option>
               <option>3 veces por semana</option>
               <option>2 veces por semana</option>
               <option>Cuatrimestral / Anual</option>
             </select>
-            <span class="material-symbols-outlined absolute right-2.5 top-1/2 -translate-y-1/2 pointer-events-none text-[18px] text-on-surface-variant">expand_more</span>
+            <span class="material-symbols-outlined absolute right-2.5 top-1/2 -translate-y-1/2 pointer-events-none text-[18px] text-on-surface-variant" aria-hidden="true">expand_more</span>
           </div>
-          <!-- Toggle Layout -->
-          <div class="flex items-center bg-surface-container-low p-1 rounded-lg">
-            <button class="p-1.5 rounded bg-surface-container-lowest text-primary shadow-sm" id="btn-grid-view" title="Vista Cuadrícula" type="button">
-              <span class="material-symbols-outlined text-[18px]">grid_view</span>
-            </button>
-            <button class="p-1.5 rounded text-on-surface-variant hover:text-on-surface" id="btn-table-view" title="Vista Lista" type="button">
-              <span class="material-symbols-outlined text-[18px]">table_rows</span>
-            </button>
-          </div>
-        </div>
-      </div>
 
-      <!-- CONTENIDO PRINCIPAL: GRID + DRAWER BESPOKE -->
-      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
-        <!-- COLUMNA PRINCIPAL: CARDS DE PLANES (8 cols) -->
-        <div class="lg:col-span-8 space-y-4">
-          <!-- Card 1: Destacado Pase Libre Full -->
-          <div class="p-6 rounded-xl bg-surface-container-lowest shadow-sm hover:shadow-md transition-all relative overflow-hidden flex flex-col justify-between group">
-            <div class="absolute left-0 top-0 bottom-0 w-1.5 bg-primary-container"></div>
-            <div class="flex flex-col sm:flex-row sm:items-start justify-between gap-4">
-              <div>
-                <div class="flex items-center gap-2 flex-wrap">
-                  <span class="px-2 py-0.5 rounded-full bg-primary/10 text-primary font-label-sm text-label-sm font-bold uppercase">Más Elegido</span>
-                  <span class="px-2 py-0.5 rounded-full bg-surface-container text-secondary font-label-sm text-label-sm font-semibold">Multisede</span>
-                  <span class="font-body-sm text-body-sm text-tertiary">Código: PL-FULL-01</span>
-                </div>
-                <h2 class="font-headline-md text-headline-md text-on-surface mt-1.5 group-hover:text-primary transition-colors">
-                  Pase Libre Full (Musculación + Clases)
-                </h2>
-                <p class="font-body-sm text-body-sm text-on-surface-variant mt-1 flex items-center gap-1.5">
-                  <span class="material-symbols-outlined text-[16px] text-primary">schedule</span>
-                  Acceso Ilimitado Lunes a Domingo (Sin restricción horaria)
-                </p>
-              </div>
-              <div class="text-left sm:text-right shrink-0">
-                <div class="font-display-lg text-display-lg text-on-surface font-extrabold tracking-tight">
-                  $ 34.500
-                  <span class="font-body-sm text-body-sm text-on-surface-variant font-normal">/mes</span>
-                </div>
-                <span class="font-label-sm text-label-sm text-primary font-bold">Cobro Mensual / Débito</span>
-              </div>
-            </div>
-            <!-- Tags de Actividades -->
-            <div class="flex flex-wrap gap-1.5 my-4">
-              <span class="px-2.5 py-1 rounded-md bg-surface-container text-on-surface font-label-sm text-label-sm font-medium">Musculación</span>
-              <span class="px-2.5 py-1 rounded-md bg-surface-container text-on-surface font-label-sm text-label-sm font-medium">Spinning / Cycle</span>
-              <span class="px-2.5 py-1 rounded-md bg-surface-container text-on-surface font-label-sm text-label-sm font-medium">Funcional HIIT</span>
-              <span class="px-2.5 py-1 rounded-md bg-surface-container text-on-surface font-label-sm text-label-sm font-medium">CrossFit</span>
-              <span class="px-2.5 py-1 rounded-md bg-surface-container text-on-surface font-label-sm text-label-sm font-medium">Yoga &amp; Pilates</span>
-              <span class="px-2.5 py-1 rounded-md bg-surface-container-high text-primary font-label-sm text-label-sm font-semibold">+ Acceso a Pileta</span>
-            </div>
-            <!-- Barra de socios e info de actualización -->
-            <div class="pt-4 border-t border-surface-container-low flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-              <div class="flex items-center gap-3 flex-1 max-w-sm">
-                <div class="w-full">
-                  <div class="flex justify-between font-label-sm text-label-sm mb-1">
-                    <span class="text-on-surface font-semibold">742 socios activos</span>
-                    <span class="text-tertiary">Capacidad estimada: 1000</span>
-                  </div>
-                  <div class="w-full h-2 bg-surface-container rounded-full overflow-hidden">
-                    <div class="h-full bg-primary-container rounded-full" style="width: 74%"></div>
-                  </div>
-                </div>
-              </div>
-              <div class="flex items-center gap-3 self-end sm:self-auto">
-                <span class="font-label-sm text-label-sm text-tertiary hidden md:inline">Actualizado: 15/04/2025</span>
-                <!-- Toggle Estado -->
-                <label class="inline-flex items-center cursor-pointer">
-                  <input checked="" class="sr-only peer" type="checkbox" />
-                  <div class="w-9 h-5 bg-surface-container-high peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:rounded-full after:h-4 after:w-4 after:transition-all peer-checked:bg-primary-container relative"></div>
-                  <span class="ml-2 font-label-sm text-label-sm font-bold text-primary">Activo</span>
-                </label>
-                <!-- Acciones -->
-                <button class="p-2 rounded-lg bg-surface-container-low hover:bg-surface-container text-on-surface transition-colors" title="Editar Plan" type="button">
-                  <span class="material-symbols-outlined text-[18px]">edit</span>
-                </button>
-                <button class="p-2 rounded-lg bg-surface-container-low hover:bg-surface-container text-on-surface transition-colors" title="Duplicar" type="button">
-                  <span class="material-symbols-outlined text-[18px]">content_copy</span>
-                </button>
-              </div>
-            </div>
-          </div>
-          <!-- Card 2: Musculación Libre -->
-          <div class="p-6 rounded-xl bg-surface-container-lowest shadow-sm hover:shadow-md transition-all flex flex-col justify-between group">
-            <div class="flex flex-col sm:flex-row sm:items-start justify-between gap-4">
-              <div>
-                <div class="flex items-center gap-2 flex-wrap">
-                  <span class="px-2 py-0.5 rounded-full bg-surface-container text-on-surface-variant font-label-sm text-label-sm font-semibold">Tradicional</span>
-                  <span class="font-body-sm text-body-sm text-tertiary">Código: MUSC-LIB-02</span>
-                </div>
-                <h2 class="font-headline-md text-headline-md text-on-surface mt-1.5 group-hover:text-primary transition-colors">
-                  Musculación Libre
-                </h2>
-                <p class="font-body-sm text-body-sm text-on-surface-variant mt-1 flex items-center gap-1.5">
-                  <span class="material-symbols-outlined text-[16px] text-primary">schedule</span>
-                  Lunes a Sábados sin límite de horario (Área de pesas y cardio)
-                </p>
-              </div>
-              <div class="text-left sm:text-right shrink-0">
-                <div class="font-display-lg text-display-lg text-on-surface font-extrabold tracking-tight">
-                  $ 28.000
-                  <span class="font-body-sm text-body-sm text-on-surface-variant font-normal">/mes</span>
-                </div>
-                <span class="font-label-sm text-label-sm text-on-surface-variant">Precio Base Vigente</span>
-              </div>
-            </div>
-            <div class="flex flex-wrap gap-1.5 my-4">
-              <span class="px-2.5 py-1 rounded-md bg-surface-container text-on-surface font-label-sm text-label-sm font-medium">Musculación Completa</span>
-              <span class="px-2.5 py-1 rounded-md bg-surface-container text-on-surface font-label-sm text-label-sm font-medium">Sector Cardio y Cintas</span>
-              <span class="px-2.5 py-1 rounded-md bg-surface-container text-on-surface font-label-sm text-label-sm font-medium">Vestuarios &amp; Duchas</span>
-            </div>
-            <div class="pt-4 border-t border-surface-container-low flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-              <div class="flex items-center gap-3 flex-1 max-w-sm">
-                <div class="w-full">
-                  <div class="flex justify-between font-label-sm text-label-sm mb-1">
-                    <span class="text-on-surface font-semibold">380 socios activos</span>
-                    <span class="text-tertiary">21% del total</span>
-                  </div>
-                  <div class="w-full h-2 bg-surface-container rounded-full overflow-hidden">
-                    <div class="h-full bg-primary-container rounded-full" style="width: 38%"></div>
-                  </div>
-                </div>
-              </div>
-              <div class="flex items-center gap-3 self-end sm:self-auto">
-                <span class="font-label-sm text-label-sm text-tertiary hidden md:inline">Actualizado: 15/04/2025</span>
-                <label class="inline-flex items-center cursor-pointer">
-                  <input checked="" class="sr-only peer" type="checkbox" />
-                  <div class="w-9 h-5 bg-surface-container-high peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:rounded-full after:h-4 after:w-4 after:transition-all peer-checked:bg-primary-container relative"></div>
-                  <span class="ml-2 font-label-sm text-label-sm font-bold text-primary">Activo</span>
-                </label>
-                <button class="p-2 rounded-lg bg-surface-container-low hover:bg-surface-container text-on-surface transition-colors" type="button">
-                  <span class="material-symbols-outlined text-[18px]">edit</span>
-                </button>
-                <button class="p-2 rounded-lg bg-surface-container-low hover:bg-surface-container text-on-surface transition-colors" type="button">
-                  <span class="material-symbols-outlined text-[18px]">content_copy</span>
-                </button>
-              </div>
-            </div>
-          </div>
-          <!-- Card 3: CrossFit Elite + Box -->
-          <div class="p-6 rounded-xl bg-surface-container-lowest shadow-sm hover:shadow-md transition-all flex flex-col justify-between group">
-            <div class="flex flex-col sm:flex-row sm:items-start justify-between gap-4">
-              <div>
-                <div class="flex items-center gap-2 flex-wrap">
-                  <span class="px-2 py-0.5 rounded-full bg-secondary-fixed text-on-secondary-fixed font-label-sm text-label-sm font-bold uppercase">Cross Performance</span>
-                  <span class="font-body-sm text-body-sm text-tertiary">Código: CF-BOX-03</span>
-                </div>
-                <h2 class="font-headline-md text-headline-md text-on-surface mt-1.5 group-hover:text-primary transition-colors">
-                  CrossFit Elite + Box
-                </h2>
-                <p class="font-body-sm text-body-sm text-on-surface-variant mt-1 flex items-center gap-1.5">
-                  <span class="material-symbols-outlined text-[16px] text-primary">schedule</span>
-                  Acceso a Box Oficial + WODs planificados + Open Box libre
-                </p>
-              </div>
-              <div class="text-left sm:text-right shrink-0">
-                <div class="font-display-lg text-display-lg text-on-surface font-extrabold tracking-tight">
-                  $ 42.000
-                  <span class="font-body-sm text-body-sm text-on-surface-variant font-normal">/mes</span>
-                </div>
-                <span class="font-label-sm text-label-sm text-primary font-bold">Cupos Limitados</span>
-              </div>
-            </div>
-            <div class="flex flex-wrap gap-1.5 my-4">
-              <span class="px-2.5 py-1 rounded-md bg-surface-container text-on-surface font-label-sm text-label-sm font-medium">CrossFit WOD</span>
-              <span class="px-2.5 py-1 rounded-md bg-surface-container text-on-surface font-label-sm text-label-sm font-medium">Open Box</span>
-              <span class="px-2.5 py-1 rounded-md bg-surface-container text-on-surface font-label-sm text-label-sm font-medium">Levantamiento Olímpico</span>
-              <span class="px-2.5 py-1 rounded-md bg-surface-container text-on-surface font-label-sm text-label-sm font-medium">Seguimiento Wodify</span>
-            </div>
-            <div class="pt-4 border-t border-surface-container-low flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-              <div class="flex items-center gap-3 flex-1 max-w-sm">
-                <div class="w-full">
-                  <div class="flex justify-between font-label-sm text-label-sm mb-1">
-                    <span class="text-on-surface font-semibold">295 socios activos</span>
-                    <span class="text-tertiary">Capacidad: 320 (92%)</span>
-                  </div>
-                  <div class="w-full h-2 bg-surface-container rounded-full overflow-hidden">
-                    <div class="h-full bg-secondary-container rounded-full" style="width: 92%"></div>
-                  </div>
-                </div>
-              </div>
-              <div class="flex items-center gap-3 self-end sm:self-auto">
-                <span class="font-label-sm text-label-sm text-tertiary hidden md:inline">Actualizado: 01/05/2025</span>
-                <label class="inline-flex items-center cursor-pointer">
-                  <input checked="" class="sr-only peer" type="checkbox" />
-                  <div class="w-9 h-5 bg-surface-container-high peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:rounded-full after:h-4 after:w-4 after:transition-all peer-checked:bg-primary-container relative"></div>
-                  <span class="ml-2 font-label-sm text-label-sm font-bold text-primary">Activo</span>
-                </label>
-                <button class="p-2 rounded-lg bg-surface-container-low hover:bg-surface-container text-on-surface transition-colors" type="button">
-                  <span class="material-symbols-outlined text-[18px]">edit</span>
-                </button>
-                <button class="p-2 rounded-lg bg-surface-container-low hover:bg-surface-container text-on-surface transition-colors" type="button">
-                  <span class="material-symbols-outlined text-[18px]">content_copy</span>
-                </button>
-              </div>
-            </div>
-          </div>
-          <!-- Card 4: Musculación 3x por semana -->
-          <div class="p-6 rounded-xl bg-surface-container-lowest shadow-sm hover:shadow-md transition-all flex flex-col justify-between group">
-            <div class="flex flex-col sm:flex-row sm:items-start justify-between gap-4">
-              <div>
-                <div class="flex items-center gap-2 flex-wrap">
-                  <span class="px-2 py-0.5 rounded-full bg-surface-container text-on-surface-variant font-label-sm text-label-sm font-semibold">Frecuencia Reducida</span>
-                  <span class="font-body-sm text-body-sm text-tertiary">Código: MUSC-3X-04</span>
-                </div>
-                <h2 class="font-headline-md text-headline-md text-on-surface mt-1.5 group-hover:text-primary transition-colors">
-                  Musculación 3x por semana
-                </h2>
-                <p class="font-body-sm text-body-sm text-on-surface-variant mt-1 flex items-center gap-1.5">
-                  <span class="material-symbols-outlined text-[16px] text-primary">schedule</span>
-                  3 días a la semana a elección libre (Lunes a Sábado)
-                </p>
-              </div>
-              <div class="text-left sm:text-right shrink-0">
-                <div class="font-display-lg text-display-lg text-on-surface font-extrabold tracking-tight">
-                  $ 21.500
-                  <span class="font-body-sm text-body-sm text-on-surface-variant font-normal">/mes</span>
-                </div>
-                <span class="font-label-sm text-label-sm text-on-surface-variant">Arancel Social</span>
-              </div>
-            </div>
-            <div class="flex flex-wrap gap-1.5 my-4">
-              <span class="px-2.5 py-1 rounded-md bg-surface-container text-on-surface font-label-sm text-label-sm font-medium">Musculación</span>
-              <span class="px-2.5 py-1 rounded-md bg-surface-container text-on-surface font-label-sm text-label-sm font-medium">Cardio</span>
-              <span class="px-2.5 py-1 rounded-md bg-surface-container text-on-surface font-label-sm text-label-sm font-medium">Control biométrico mensual</span>
-            </div>
-            <div class="pt-4 border-t border-surface-container-low flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-              <div class="flex items-center gap-3 flex-1 max-w-sm">
-                <div class="w-full">
-                  <div class="flex justify-between font-label-sm text-label-sm mb-1">
-                    <span class="text-on-surface font-semibold">165 socios activos</span>
-                    <span class="text-tertiary">9% padrón</span>
-                  </div>
-                  <div class="w-full h-2 bg-surface-container rounded-full overflow-hidden">
-                    <div class="h-full bg-primary-container rounded-full" style="width: 18%"></div>
-                  </div>
-                </div>
-              </div>
-              <div class="flex items-center gap-3 self-end sm:self-auto">
-                <span class="font-label-sm text-label-sm text-tertiary hidden md:inline">Actualizado: 15/04/2025</span>
-                <label class="inline-flex items-center cursor-pointer">
-                  <input checked="" class="sr-only peer" type="checkbox" />
-                  <div class="w-9 h-5 bg-surface-container-high peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:rounded-full after:h-4 after:w-4 after:transition-all peer-checked:bg-primary-container relative"></div>
-                  <span class="ml-2 font-label-sm text-label-sm font-bold text-primary">Activo</span>
-                </label>
-                <button class="p-2 rounded-lg bg-surface-container-low hover:bg-surface-container text-on-surface transition-colors" type="button">
-                  <span class="material-symbols-outlined text-[18px]">edit</span>
-                </button>
-                <button class="p-2 rounded-lg bg-surface-container-low hover:bg-surface-container text-on-surface transition-colors" type="button">
-                  <span class="material-symbols-outlined text-[18px]">content_copy</span>
-                </button>
-              </div>
-            </div>
-          </div>
-          <!-- Card 5: Pase Matutino Off-Peak (Promocional) -->
-          <div class="p-6 rounded-xl bg-surface-container-lowest shadow-sm hover:shadow-md transition-all flex flex-col justify-between group">
-            <div class="flex flex-col sm:flex-row sm:items-start justify-between gap-4">
-              <div>
-                <div class="flex items-center gap-2 flex-wrap">
-                  <span class="px-2 py-0.5 rounded-full bg-surface-container text-tertiary font-label-sm text-label-sm font-semibold">Horario Reducido</span>
-                  <span class="font-body-sm text-body-sm text-tertiary">Código: OFF-PEAK-05</span>
-                </div>
-                <h2 class="font-headline-md text-headline-md text-on-surface mt-1.5 group-hover:text-primary transition-colors">
-                  Pase Matutino Off-Peak
-                </h2>
-                <p class="font-body-sm text-body-sm text-on-surface-variant mt-1 flex items-center gap-1.5">
-                  <span class="material-symbols-outlined text-[16px] text-primary">schedule</span>
-                  Lunes a Viernes 07:00 a 14:00 hs únicamente
-                </p>
-              </div>
-              <div class="text-left sm:text-right shrink-0">
-                <div class="font-display-lg text-display-lg text-on-surface font-extrabold tracking-tight">
-                  $ 24.000
-                  <span class="font-body-sm text-body-sm text-on-surface-variant font-normal">/mes</span>
-                </div>
-                <span class="font-label-sm text-label-sm text-tertiary">Ahorro 30%</span>
-              </div>
-            </div>
-            <div class="flex flex-wrap gap-1.5 my-4">
-              <span class="px-2.5 py-1 rounded-md bg-surface-container text-on-surface font-label-sm text-label-sm font-medium">Musculación matutina</span>
-              <span class="px-2.5 py-1 rounded-md bg-surface-container text-on-surface font-label-sm text-label-sm font-medium">Clases 08:00 a 13:00</span>
-              <span class="px-2.5 py-1 rounded-md bg-surface-container text-on-surface font-label-sm text-label-sm font-medium">Pileta Libre Turno Mañana</span>
-            </div>
-            <div class="pt-4 border-t border-surface-container-low flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-              <div class="flex items-center gap-3 flex-1 max-w-sm">
-                <div class="w-full">
-                  <div class="flex justify-between font-label-sm text-label-sm mb-1">
-                    <span class="text-on-surface font-semibold">110 socios activos</span>
-                    <span class="text-tertiary">6% padrón</span>
-                  </div>
-                  <div class="w-full h-2 bg-surface-container rounded-full overflow-hidden">
-                    <div class="h-full bg-primary-container rounded-full" style="width: 14%"></div>
-                  </div>
-                </div>
-              </div>
-              <div class="flex items-center gap-3 self-end sm:self-auto">
-                <span class="font-label-sm text-label-sm text-tertiary hidden md:inline">Actualizado: 15/04/2025</span>
-                <label class="inline-flex items-center cursor-pointer">
-                  <input checked="" class="sr-only peer" type="checkbox" />
-                  <div class="w-9 h-5 bg-surface-container-high peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:rounded-full after:h-4 after:w-4 after:transition-all peer-checked:bg-primary-container relative"></div>
-                  <span class="ml-2 font-label-sm text-label-sm font-bold text-primary">Activo</span>
-                </label>
-                <button class="p-2 rounded-lg bg-surface-container-low hover:bg-surface-container text-on-surface transition-colors" type="button">
-                  <span class="material-symbols-outlined text-[18px]">edit</span>
-                </button>
-                <button class="p-2 rounded-lg bg-surface-container-low hover:bg-surface-container text-on-surface transition-colors" type="button">
-                  <span class="material-symbols-outlined text-[18px]">content_copy</span>
-                </button>
-              </div>
-            </div>
+          <!-- Selector de vista Cuadrícula / Lista -->
+          <div role="group" aria-label="Cambiar disposición visual" class="flex items-center bg-surface-container-low p-1 rounded-lg">
+            <button class="p-1.5 rounded bg-surface-container-lowest text-primary shadow-sm" id="btn-grid-view" aria-label="Vista Cuadrícula" aria-pressed="true" title="Vista Cuadrícula" type="button">
+              <span class="material-symbols-outlined text-[18px]" aria-hidden="true">grid_view</span>
+            </button>
+            <button class="p-1.5 rounded text-on-surface-variant hover:text-on-surface" id="btn-table-view" aria-label="Vista Lista" aria-pressed="false" title="Vista Lista" type="button">
+              <span class="material-symbols-outlined text-[18px]" aria-hidden="true">table_rows</span>
+            </button>
           </div>
         </div>
-        <!-- COLUMNA LATERAL: DRAWER / DETALLE ANALÍTICO DE PLAN (4 cols) -->
-        <div class="lg:col-span-4 space-y-6">
-          <!-- Panel de Detalle del Plan Activo Seleccionado -->
-          <div class="rounded-xl bg-surface-container-lowest shadow-md overflow-hidden flex flex-col">
-            <!-- Header Drawer -->
-            <div class="p-5 bg-surface-container-low flex items-center justify-between">
+      </section>
+
+      <!-- ÁREA DE TRABAJO CENTRAL: PLANES FIJOS (8 COLS) + PANEL ANALÍTICO (4 COLS) -->
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+
+        <!-- COLUMNA PRINCIPAL: LOS 3 PLANES COMERCIALES FIJOS -->
+        <section aria-labelledby="planes-fijos-heading" class="lg:col-span-8 space-y-4">
+          <h2 id="planes-fijos-heading" class="sr-only">Listado de Planes Comerciales Fijos</h2>
+
+          <!-- TARJETA FIJA 1: MUSCULACIÓN + CLASES -->
+          <article aria-labelledby="plan-1-title" class="p-6 rounded-xl bg-surface-container-lowest shadow-sm hover:shadow-md transition-all relative overflow-hidden flex flex-col justify-between group">
+            <div class="absolute left-0 top-0 bottom-0 w-1.5 bg-primary-container" aria-hidden="true"></div>
+            <div class="flex flex-col sm:flex-row sm:items-start justify-between gap-4">
+              <header>
+                <div class="flex items-center gap-2 flex-wrap">
+                  <span class="px-2.5 py-0.5 rounded-full bg-surface-container text-on-surface-variant font-label-sm text-label-sm font-semibold">Plan Fijo #1</span>
+                  <span class="font-body-sm text-body-sm text-primary font-bold">Publicado en Web</span>
+                </div>
+                <h3 id="plan-1-title" class="font-headline-md text-headline-md text-on-surface mt-1.5 group-hover:text-primary transition-colors">
+                  {{ p1.nombre|default:"Musculación + Clases" }}
+                </h3>
+                <p class="font-body-sm text-body-sm text-on-surface-variant mt-1">
+                  Sala de musculación • Clases grupales incluidas • Seguimiento de rutina • Vestuarios y lockers
+                </p>
+              </header>
+
+              <!-- Lista de definición para los 2 precios según modalidad -->
+              <dl class="flex flex-col sm:flex-row gap-3 shrink-0 m-0">
+                <div class="p-3 rounded-xl bg-surface-container-low border border-surface-container text-left sm:text-right min-w-[140px]">
+                  <dt class="font-label-sm text-label-sm text-on-surface-variant uppercase block">{{ p1.modalidad_1_titulo|default:"3 x semana" }}</dt>
+                  <dd class="font-headline-md text-headline-md text-on-surface font-extrabold tracking-tight mt-0.5 m-0">
+                    $ {{ p1.modalidad_1_precio|default:"0" }}
+                  </dd>
+                </div>
+                <div class="p-3 rounded-xl bg-surface-container-low border border-surface-container text-left sm:text-right min-w-[140px]">
+                  <dt class="font-label-sm text-label-sm text-on-surface-variant uppercase block">{{ p1.modalidad_2_titulo|default:"Pase libre" }}</dt>
+                  <dd class="font-headline-md text-headline-md text-on-surface font-extrabold tracking-tight mt-0.5 m-0">
+                    $ {{ p1.modalidad_2_precio|default:"0" }}
+                  </dd>
+                </div>
+              </dl>
+            </div>
+
+            <footer class="pt-4 border-t border-surface-container-low flex flex-col sm:flex-row sm:items-center justify-between gap-4 mt-4">
+              <div class="flex items-center gap-2">
+                <span class="w-2 h-2 rounded-full bg-primary" aria-hidden="true"></span>
+                <span class="font-label-sm text-label-sm text-on-surface-variant">Estructura permanente del sitio (No eliminable)</span>
+              </div>
+              <div class="flex items-center gap-3 self-end sm:self-auto">
+                <button onclick="abrirModalPreciosWeb()" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg bg-surface-container-low hover:bg-surface-container text-on-surface font-label-sm text-label-sm font-bold transition-colors cursor-pointer" title="Actualizar precios de Musculación + Clases" type="button">
+                  <span class="material-symbols-outlined text-[18px] text-primary" aria-hidden="true">edit</span>
+                  <span>Editar Precios</span>
+                </button>
+              </div>
+            </footer>
+          </article>
+
+          <!-- TARJETA FIJA 2: COMBO PILATES + GYM (SIEMPRE RECOMENDADO) -->
+          <article aria-labelledby="plan-2-title" class="p-6 rounded-xl bg-surface-container-lowest shadow-sm hover:shadow-md transition-all relative overflow-hidden flex flex-col justify-between group ring-2 ring-primary/30">
+            <div class="absolute left-0 top-0 bottom-0 w-1.5 bg-primary" aria-hidden="true"></div>
+            <div class="flex flex-col sm:flex-row sm:items-start justify-between gap-4">
+              <header>
+                <div class="flex items-center gap-2 flex-wrap">
+                  <span class="px-2.5 py-0.5 rounded-full bg-primary-container text-on-primary font-label-sm text-label-sm font-bold uppercase">Recomendado Fijo</span>
+                  <span class="px-2.5 py-0.5 rounded-full bg-surface-container text-on-surface-variant font-label-sm text-label-sm font-semibold">Plan Fijo #2</span>
+                </div>
+                <h3 id="plan-2-title" class="font-headline-md text-headline-md text-on-surface mt-1.5 group-hover:text-primary transition-colors">
+                  {{ p2.nombre|default:"Combo Pilates + Gym" }}
+                </h3>
+                <p class="font-body-sm text-body-sm text-on-surface-variant mt-1">
+                  Clases de Pilates • Pase Libre a musculación • Clases grupales incluidas • Vestuarios y lockers
+                </p>
+              </header>
+
+              <!-- Lista de definición para los 2 precios según modalidad -->
+              <dl class="flex flex-col sm:flex-row gap-3 shrink-0 m-0">
+                <div class="p-3 rounded-xl bg-surface-container-low border border-primary/20 text-left sm:text-right min-w-[140px]">
+                  <dt class="font-label-sm text-label-sm text-primary font-bold uppercase block">{{ p2.modalidad_1_titulo|default:"2 x semana + gym libre" }}</dt>
+                  <dd class="font-headline-md text-headline-md text-on-surface font-extrabold tracking-tight mt-0.5 m-0">
+                    $ {{ p2.modalidad_1_precio|default:"0" }}
+                  </dd>
+                </div>
+                <div class="p-3 rounded-xl bg-surface-container-low border border-surface-container text-left sm:text-right min-w-[140px]">
+                  <dt class="font-label-sm text-label-sm text-on-surface-variant uppercase block">{{ p2.modalidad_2_titulo|default:"3 x semana + gym" }}</dt>
+                  <dd class="font-headline-md text-headline-md text-on-surface font-extrabold tracking-tight mt-0.5 m-0">
+                    $ {{ p2.modalidad_2_precio|default:"0" }}
+                  </dd>
+                </div>
+              </dl>
+            </div>
+
+            <footer class="pt-4 border-t border-surface-container-low flex flex-col sm:flex-row sm:items-center justify-between gap-4 mt-4">
+              <div class="flex items-center gap-2">
+                <span class="w-2 h-2 rounded-full bg-primary" aria-hidden="true"></span>
+                <span class="font-label-sm text-label-sm text-on-surface-variant">Única tarjeta destacada en portada (No eliminable)</span>
+              </div>
+              <div class="flex items-center gap-3 self-end sm:self-auto">
+                <button onclick="abrirModalPreciosWeb()" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg bg-primary-container text-on-primary hover:bg-primary font-label-sm text-label-sm font-bold transition-colors cursor-pointer" title="Actualizar precios de Combo Pilates + Gym" type="button">
+                  <span class="material-symbols-outlined text-[18px]" aria-hidden="true">edit</span>
+                  <span>Editar Precios</span>
+                </button>
+              </div>
+            </footer>
+          </article>
+
+          <!-- TARJETA FIJA 3: PILATES -->
+          <article aria-labelledby="plan-3-title" class="p-6 rounded-xl bg-surface-container-lowest shadow-sm hover:shadow-md transition-all relative overflow-hidden flex flex-col justify-between group">
+            <div class="absolute left-0 top-0 bottom-0 w-1.5 bg-primary-container" aria-hidden="true"></div>
+            <div class="flex flex-col sm:flex-row sm:items-start justify-between gap-4">
+              <header>
+                <div class="flex items-center gap-2 flex-wrap">
+                  <span class="px-2.5 py-0.5 rounded-full bg-surface-container text-on-surface-variant font-label-sm text-label-sm font-semibold">Plan Fijo #3</span>
+                  <span class="font-body-sm text-body-sm text-primary font-bold">Publicado en Web</span>
+                </div>
+                <h3 id="plan-3-title" class="font-headline-md text-headline-md text-on-surface mt-1.5 group-hover:text-primary transition-colors">
+                  {{ p3.nombre|default:"Pilates" }}
+                </h3>
+                <p class="font-body-sm text-body-sm text-on-surface-variant mt-1">
+                  Clases de Pilates • Grupos reducidos • Atención personalizada • Vestuarios y lockers
+                </p>
+              </header>
+
+              <!-- Lista de definición para los 2 precios según modalidad -->
+              <dl class="flex flex-col sm:flex-row gap-3 shrink-0 m-0">
+                <div class="p-3 rounded-xl bg-surface-container-low border border-surface-container text-left sm:text-right min-w-[140px]">
+                  <dt class="font-label-sm text-label-sm text-on-surface-variant uppercase block">{{ p3.modalidad_1_titulo|default:"2 x semana" }}</dt>
+                  <dd class="font-headline-md text-headline-md text-on-surface font-extrabold tracking-tight mt-0.5 m-0">
+                    $ {{ p3.modalidad_1_precio|default:"0" }}
+                  </dd>
+                </div>
+                <div class="p-3 rounded-xl bg-surface-container-low border border-surface-container text-left sm:text-right min-w-[140px]">
+                  <dt class="font-label-sm text-label-sm text-on-surface-variant uppercase block">{{ p3.modalidad_2_titulo|default:"3 x semana" }}</dt>
+                  <dd class="font-headline-md text-headline-md text-on-surface font-extrabold tracking-tight mt-0.5 m-0">
+                    $ {{ p3.modalidad_2_precio|default:"0" }}
+                  </dd>
+                </div>
+              </dl>
+            </div>
+
+            <footer class="pt-4 border-t border-surface-container-low flex flex-col sm:flex-row sm:items-center justify-between gap-4 mt-4">
+              <div class="flex items-center gap-2">
+                <span class="w-2 h-2 rounded-full bg-primary" aria-hidden="true"></span>
+                <span class="font-label-sm text-label-sm text-on-surface-variant">Estructura permanente del sitio (No eliminable)</span>
+              </div>
+              <div class="flex items-center gap-3 self-end sm:self-auto">
+                <button onclick="abrirModalPreciosWeb()" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg bg-surface-container-low hover:bg-surface-container text-on-surface font-label-sm text-label-sm font-bold transition-colors cursor-pointer" title="Actualizar precios de Pilates" type="button">
+                  <span class="material-symbols-outlined text-[18px] text-primary" aria-hidden="true">edit</span>
+                  <span>Editar Precios</span>
+                </button>
+              </div>
+            </footer>
+          </article>
+
+        </section>
+
+        <!-- COLUMNA LATERAL: PANEL ANALÍTICO DEL PLAN SELECCIONADO -->
+        <aside aria-labelledby="drawer-plan-heading" class="lg:col-span-4 space-y-6">
+          <article class="rounded-xl bg-surface-container-lowest shadow-md overflow-hidden flex flex-col">
+            <!-- Header del Panel Lateral -->
+            <header class="p-5 bg-surface-container-low flex items-center justify-between">
               <div class="flex items-center gap-2.5">
-                <div class="w-8 h-8 rounded-lg bg-primary-container text-on-primary flex items-center justify-center">
+                <div class="w-8 h-8 rounded-lg bg-primary-container text-on-primary flex items-center justify-center" aria-hidden="true">
                   <span class="material-symbols-outlined text-[18px]">tune</span>
                 </div>
                 <div>
-                  <span class="font-label-sm text-label-sm text-primary font-bold uppercase tracking-wider">Plan Seleccionado</span>
-                  <h3 class="font-headline-sm text-headline-sm text-on-surface leading-tight">Pase Libre Full</h3>
+                  <span class="font-label-sm text-label-sm text-primary font-bold uppercase tracking-wider block">Plan Seleccionado</span>
+                  <h2 id="drawer-plan-heading" class="font-headline-sm text-headline-sm text-on-surface leading-tight">Pase Libre Full</h2>
                 </div>
               </div>
               <span class="px-2 py-0.5 rounded-full bg-primary/15 text-primary font-label-sm text-label-sm font-bold">Activo</span>
-            </div>
-            <!-- Body Drawer -->
+            </header>
+
+            <!-- Cuerpo del Panel Lateral -->
             <div class="p-5 space-y-5">
               <!-- Desglose de Aranceles y Descuentos -->
-              <div>
+              <section aria-labelledby="estructura-tarifas-title">
                 <div class="flex items-center justify-between mb-3">
-                  <span class="font-label-md text-label-md text-on-surface font-bold">Estructura de Tarifas</span>
+                  <h3 id="estructura-tarifas-title" class="font-label-md text-label-md text-on-surface font-bold">Estructura de Tarifas</h3>
                   <span class="font-label-sm text-label-sm text-tertiary">Moneda: ARS</span>
                 </div>
-                <div class="space-y-2">
+                <dl class="space-y-2 m-0">
                   <div class="flex items-center justify-between p-2.5 rounded-lg bg-surface-container-low">
-                    <div>
+                    <dt>
                       <span class="font-body-sm text-body-sm font-semibold text-on-surface block">Mensual Regular</span>
                       <span class="font-label-sm text-label-sm text-on-surface-variant">Mes individual</span>
-                    </div>
-                    <span class="font-headline-sm text-headline-sm text-on-surface font-bold">$ 34.500</span>
+                    </dt>
+                    <dd class="font-headline-sm text-headline-sm text-on-surface font-bold m-0">$ 34.500</dd>
                   </div>
                   <div class="flex items-center justify-between p-2.5 rounded-lg bg-surface-container-low">
-                    <div>
+                    <dt>
                       <div class="flex items-center gap-1.5">
                         <span class="font-body-sm text-body-sm font-semibold text-on-surface">Pase Trimestral</span>
                         <span class="px-1.5 py-0.2 rounded bg-primary/10 text-primary font-label-sm text-label-sm font-bold">-15%</span>
                       </div>
                       <span class="font-label-sm text-label-sm text-on-surface-variant">3 meses por adelantado</span>
-                    </div>
-                    <div class="text-right">
+                    </dt>
+                    <dd class="text-right m-0">
                       <span class="font-headline-sm text-headline-sm text-on-surface font-bold">$ 87.975</span>
                       <span class="font-label-sm text-label-sm text-tertiary block">($29.325/mes)</span>
-                    </div>
+                    </dd>
                   </div>
                   <div class="flex items-center justify-between p-2.5 rounded-lg bg-surface-container-low">
-                    <div>
+                    <dt>
                       <div class="flex items-center gap-1.5">
                         <span class="font-body-sm text-body-sm font-semibold text-on-surface">Pase Anual VIP</span>
                         <span class="px-1.5 py-0.2 rounded bg-secondary-fixed text-on-secondary-fixed font-label-sm text-label-sm font-bold">-25%</span>
                       </div>
                       <span class="font-label-sm text-label-sm text-on-surface-variant">12 cuotas fijas c/tarjeta</span>
-                    </div>
-                    <div class="text-right">
+                    </dt>
+                    <dd class="text-right m-0">
                       <span class="font-headline-sm text-headline-sm text-on-surface font-bold">$ 310.500</span>
                       <span class="font-label-sm text-label-sm text-tertiary block">($25.875/mes)</span>
-                    </div>
+                    </dd>
                   </div>
-                </div>
-              </div>
+                </dl>
+              </section>
+
               <!-- Matriz de Sedes y Accesos -->
-              <div>
-                <span class="font-label-md text-label-md text-on-surface font-bold block mb-2">Sedes Habilitadas</span>
-                <div class="space-y-1.5">
-                  <div class="flex items-center gap-2 text-on-surface font-body-sm text-body-sm">
-                    <span class="material-symbols-outlined text-primary text-[18px]">check_circle</span>
+              <section aria-labelledby="sedes-habilitadas-title">
+                <h3 id="sedes-habilitadas-title" class="font-label-md text-label-md text-on-surface font-bold block mb-2">Sedes Habilitadas</h3>
+                <ul class="space-y-1.5 list-none m-0 p-0">
+                  <li class="flex items-center gap-2 text-on-surface font-body-sm text-body-sm">
+                    <span class="material-symbols-outlined text-primary text-[18px]" aria-hidden="true">check_circle</span>
                     <span>Sede Central San Justo (Pase irrestricto)</span>
-                  </div>
-                  <div class="flex items-center gap-2 text-on-surface font-body-sm text-body-sm">
-                    <span class="material-symbols-outlined text-primary text-[18px]">check_circle</span>
+                  </li>
+                  <li class="flex items-center gap-2 text-on-surface font-body-sm text-body-sm">
+                    <span class="material-symbols-outlined text-primary text-[18px]" aria-hidden="true">check_circle</span>
                     <span>Sede Ramos Mejía (Hasta 8 ingresos/mes)</span>
-                  </div>
-                  <div class="flex items-center gap-2 text-tertiary font-body-sm text-body-sm">
-                    <span class="material-symbols-outlined text-[18px]">cancel</span>
+                  </li>
+                  <li class="flex items-center gap-2 text-tertiary font-body-sm text-body-sm">
+                    <span class="material-symbols-outlined text-[18px]" aria-hidden="true">cancel</span>
                     <span>Sede Castelar (Requiere Up-grade VIP)</span>
-                  </div>
-                </div>
-              </div>
+                  </li>
+                </ul>
+              </section>
+
               <!-- Métricas de Rendimiento Financiero -->
-              <div class="p-3.5 rounded-xl bg-surface-container-low space-y-3">
-                <span class="font-label-md text-label-md text-on-surface font-bold block">Impacto en Facturación</span>
-                <div class="grid grid-cols-2 gap-3">
+              <section aria-labelledby="impacto-facturacion-title" class="p-3.5 rounded-xl bg-surface-container-low space-y-3">
+                <h3 id="impacto-facturacion-title" class="font-label-md text-label-md text-on-surface font-bold block">Impacto en Facturación</h3>
+                <dl class="grid grid-cols-2 gap-3 m-0">
                   <div>
-                    <span class="font-label-sm text-label-sm text-on-surface-variant block">Facturación Mensual</span>
-                    <span class="font-headline-sm text-headline-sm text-primary font-extrabold">$ 25.599.000</span>
+                    <dt class="font-label-sm text-label-sm text-on-surface-variant block">Facturación Mensual</dt>
+                    <dd class="font-headline-sm text-headline-sm text-primary font-extrabold m-0">$ 25.599.000</dd>
                   </div>
                   <div>
-                    <span class="font-label-sm text-label-sm text-on-surface-variant block">Retención Socios</span>
-                    <span class="font-headline-sm text-headline-sm text-on-surface font-extrabold">88%</span>
+                    <dt class="font-label-sm text-label-sm text-on-surface-variant block">Retención Socios</dt>
+                    <dd class="font-headline-sm text-headline-sm text-on-surface font-extrabold m-0">88%</dd>
                   </div>
-                </div>
+                </dl>
                 <div class="flex items-center justify-between pt-2 border-t border-surface-container">
                   <span class="font-label-sm text-label-sm text-on-surface-variant">Índice de Morosidad:</span>
                   <span class="font-label-sm text-label-sm font-bold text-secondary">4.2% (Excelente)</span>
                 </div>
-              </div>
+              </section>
+
               <!-- Línea de tiempo de precios recientes -->
-              <div>
-                <span class="font-label-md text-label-md text-on-surface font-bold block mb-3">Historial de Ajustes</span>
-                <div class="relative pl-6 space-y-3 before:content-[''] before:absolute before:left-2 before:top-2 before:bottom-2 before:w-0.5 before:bg-surface-container">
-                  <div class="relative">
-                    <div class="w-2.5 h-2.5 rounded-full bg-primary absolute -left-[21px] top-1"></div>
+              <section aria-labelledby="historial-ajustes-title">
+                <h3 id="historial-ajustes-title" class="font-label-md text-label-md text-on-surface font-bold block mb-3">Historial de Ajustes</h3>
+                <ol class="relative pl-6 space-y-3 list-none m-0 p-0 before:content-[''] before:absolute before:left-2 before:top-2 before:bottom-2 before:w-0.5 before:bg-surface-container">
+                  <li class="relative">
+                    <div class="w-2.5 h-2.5 rounded-full bg-primary absolute -left-[21px] top-1" aria-hidden="true"></div>
                     <div class="flex items-center justify-between">
-                      <span class="font-body-sm text-body-sm font-semibold text-on-surface">Abr 2025: $ 34.500</span>
+                      <span class="font-body-sm text-body-sm font-semibold text-on-surface"><time datetime="2025-04">Abr 2025</time>: $ 34.500</span>
                       <span class="font-label-sm text-label-sm text-primary font-bold">+18.9%</span>
                     </div>
-                    <span class="font-label-sm text-label-sm text-tertiary">Ajuste trimestral por inflación</span>
-                  </div>
-                  <div class="relative">
-                    <div class="w-2.5 h-2.5 rounded-full bg-tertiary absolute -left-[21px] top-1"></div>
+                    <p class="font-label-sm text-label-sm text-tertiary m-0">Ajuste trimestral por inflación</p>
+                  </li>
+                  <li class="relative">
+                    <div class="w-2.5 h-2.5 rounded-full bg-tertiary absolute -left-[21px] top-1" aria-hidden="true"></div>
                     <div class="flex items-center justify-between">
-                      <span class="font-body-sm text-body-sm font-semibold text-on-surface">Ene 2025: $ 29.000</span>
+                      <span class="font-body-sm text-body-sm font-semibold text-on-surface"><time datetime="2025-01">Ene 2025</time>: $ 29.000</span>
                       <span class="font-label-sm text-label-sm text-on-surface-variant">+20.8%</span>
                     </div>
-                    <span class="font-label-sm text-label-sm text-tertiary">Ajuste inicio de temporada</span>
-                  </div>
-                  <div class="relative">
-                    <div class="w-2.5 h-2.5 rounded-full bg-tertiary absolute -left-[21px] top-1"></div>
+                    <p class="font-label-sm text-label-sm text-tertiary m-0">Ajuste inicio de temporada</p>
+                  </li>
+                  <li class="relative">
+                    <div class="w-2.5 h-2.5 rounded-full bg-tertiary absolute -left-[21px] top-1" aria-hidden="true"></div>
                     <div class="flex items-center justify-between">
-                      <span class="font-body-sm text-body-sm font-semibold text-on-surface">Oct 2024: $ 24.000</span>
+                      <span class="font-body-sm text-body-sm font-semibold text-on-surface"><time datetime="2024-10">Oct 2024</time>: $ 24.000</span>
                       <span class="font-label-sm text-label-sm text-on-surface-variant">Lanzamiento</span>
                     </div>
-                    <span class="font-label-sm text-label-sm text-tertiary">Tarifa fijada en reestructuración</span>
-                  </div>
-                </div>
-              </div>
-              <!-- Botones de Acción Drawer -->
-              <div class="pt-2 flex flex-col gap-2">
-                <button class="w-full py-2.5 rounded-lg bg-primary-container text-on-primary font-label-md text-label-md font-bold shadow-sm hover:bg-primary transition-all" type="button">
+                    <p class="font-label-sm text-label-sm text-tertiary m-0">Tarifa fijada en reestructuración</p>
+                  </li>
+                </ol>
+              </section>
+
+              <!-- Botones de Acción del Panel Lateral -->
+              <footer class="pt-2 flex flex-col gap-2">
+                <button onclick="abrirModalPreciosWeb()" class="w-full py-2.5 rounded-lg bg-primary-container text-on-primary font-label-md text-label-md font-bold shadow-sm hover:bg-primary transition-all cursor-pointer" type="button">
                   Modificar Tarifas de Este Plan
                 </button>
                 <button class="w-full py-2.5 rounded-lg bg-surface-container-low text-on-surface font-label-md text-label-md hover:bg-surface-container transition-all" type="button">
                   Ver Padrón de Socios (742)
                 </button>
-              </div>
+              </footer>
             </div>
-          </div>
-          <!-- Widget Rápido: Cláusula de Ajuste Automático -->
-          <div class="p-4 rounded-xl bg-surface-container-low shadow-sm flex items-start gap-3">
-            <span class="material-symbols-outlined text-primary text-[22px] shrink-0 mt-0.5">verified_user</span>
+          </article>
+
+          <!-- Nota legal: Cláusula de Ajuste Automático -->
+          <aside aria-label="Aviso legal sobre actualización de tarifas" class="p-4 rounded-xl bg-surface-container-low shadow-sm flex items-start gap-3">
+            <span class="material-symbols-outlined text-primary text-[22px] shrink-0 mt-0.5" aria-hidden="true">verified_user</span>
             <div class="space-y-1">
-              <h4 class="font-headline-sm text-headline-sm text-on-surface">Cláusula de Actualización</h4>
-              <p class="font-body-sm text-body-sm text-on-surface-variant">
+              <h3 class="font-headline-sm text-headline-sm text-on-surface">Cláusula de Actualización</h3>
+              <p class="font-body-sm text-body-sm text-on-surface-variant m-0">
                 Las cuotas con débito en tarjeta cuentan con aviso previo de 15 días corridos a los clientes antes de la aplicación del nuevo valor.
               </p>
             </div>
-          </div>
-        </div>
+          </aside>
+        </aside>
       </div>
 
       <!-- SECCIÓN INFERIOR: PROMOCIONES Y DESCUENTOS ACTIVOS -->
-      <div class="space-y-4 pt-4">
-        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+      <section id="seccion-promociones" aria-labelledby="promociones-heading" class="space-y-4 pt-4">
+        <header class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
           <div>
-            <h2 class="font-headline-lg text-headline-lg text-on-surface">Promociones &amp; Descuentos Especiales</h2>
+            <h2 id="promociones-heading" class="font-headline-lg text-headline-lg text-on-surface">Promociones &amp; Descuentos Especiales</h2>
             <p class="font-body-md text-body-md text-on-surface-variant">
               Reglas comerciales automáticas aplicadas en la facturación y cobranza online.
             </p>
           </div>
-          <button id="btn-nueva-promo" onclick="toggleModalPromo()" class="inline-flex items-center gap-2 px-4 py-2 rounded-lg bg-surface-container-lowest text-primary font-label-md text-label-md font-bold shadow-sm hover:bg-surface-container transition-all self-start sm:self-auto" type="button">
-            <span class="material-symbols-outlined text-[18px]">add_circle</span>
+          <button id="btn-nueva-promo" onclick="toggleModalPromo()" aria-haspopup="dialog" aria-controls="modal-nueva-promo" class="inline-flex items-center gap-2 px-4 py-2 rounded-lg bg-surface-container-lowest text-primary font-label-md text-label-md font-bold shadow-sm hover:bg-surface-container transition-all self-start sm:self-auto cursor-pointer" type="button">
+            <span class="material-symbols-outlined text-[18px]" aria-hidden="true">add_circle</span>
             <span>+ Nueva Promoción</span>
           </button>
-        </div>
-        <!-- Cards de Promociones -->
+        </header>
+
+        <!-- Grilla de Tarjetas de Promociones -->
         <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
           <!-- Promo 1 -->
-          <div class="p-5 rounded-xl bg-surface-container-lowest shadow-sm flex flex-col justify-between relative overflow-hidden">
-            <div class="flex items-start justify-between">
+          <article class="p-5 rounded-xl bg-surface-container-lowest shadow-sm flex flex-col justify-between relative overflow-hidden">
+            <header class="flex items-start justify-between">
               <div class="flex items-center gap-2.5">
-                <div class="w-10 h-10 rounded-lg bg-surface-container flex items-center justify-center text-primary">
+                <div class="w-10 h-10 rounded-lg bg-surface-container flex items-center justify-center text-primary" aria-hidden="true">
                   <span class="material-symbols-outlined text-[22px]">group_add</span>
                 </div>
                 <div>
@@ -648,26 +531,27 @@
                   <h3 class="font-headline-sm text-headline-sm text-on-surface mt-0.5">Promo Familiar / Amigos</h3>
                 </div>
               </div>
-            </div>
+            </header>
             <div class="my-3">
-              <div class="flex items-baseline gap-2">
-                <span class="font-display-lg text-display-lg text-primary font-extrabold">-20%</span>
+              <p class="flex items-baseline gap-2 m-0">
+                <data value="-20" class="font-display-lg text-display-lg text-primary font-extrabold">-20%</data>
                 <span class="font-body-sm text-body-sm text-on-surface-variant">en la 2da membresía</span>
-              </div>
+              </p>
               <p class="font-body-sm text-body-sm text-on-surface-variant mt-1">
                 Aplica para miembros con el mismo domicilio o vínculo registrado. Descuento persistente mientras ambos continúen activos.
               </p>
             </div>
-            <div class="pt-3 border-t border-surface-container-low flex items-center justify-between">
+            <footer class="pt-3 border-t border-surface-container-low flex items-center justify-between">
               <span class="font-label-sm text-label-sm text-tertiary">142 socios adheridos</span>
               <button class="font-label-sm text-label-sm text-primary font-bold hover:underline" type="button">Configurar</button>
-            </div>
-          </div>
+            </footer>
+          </article>
+
           <!-- Promo 2 -->
-          <div class="p-5 rounded-xl bg-surface-container-lowest shadow-sm flex flex-col justify-between relative overflow-hidden">
-            <div class="flex items-start justify-between">
+          <article class="p-5 rounded-xl bg-surface-container-lowest shadow-sm flex flex-col justify-between relative overflow-hidden">
+            <header class="flex items-start justify-between">
               <div class="flex items-center gap-2.5">
-                <div class="w-10 h-10 rounded-lg bg-surface-container flex items-center justify-center text-secondary">
+                <div class="w-10 h-10 rounded-lg bg-surface-container flex items-center justify-center text-secondary" aria-hidden="true">
                   <span class="material-symbols-outlined text-[22px]">credit_card</span>
                 </div>
                 <div>
@@ -675,26 +559,27 @@
                   <h3 class="font-headline-sm text-headline-sm text-on-surface mt-0.5">Débito Automático</h3>
                 </div>
               </div>
-            </div>
+            </header>
             <div class="my-3">
-              <div class="flex items-baseline gap-2">
-                <span class="font-display-lg text-display-lg text-secondary font-extrabold">-10%</span>
+              <p class="flex items-baseline gap-2 m-0">
+                <data value="-10" class="font-display-lg text-display-lg text-secondary font-extrabold">-10%</data>
                 <span class="font-body-sm text-body-sm text-on-surface-variant">bonificación mensual</span>
-              </div>
+              </p>
               <p class="font-body-sm text-body-sm text-on-surface-variant mt-1">
                 Reducción de arancel vinculando tarjeta Visa o Mastercard al cobro recurrente del día 1 al 5 de cada mes.
               </p>
             </div>
-            <div class="pt-3 border-t border-surface-container-low flex items-center justify-between">
+            <footer class="pt-3 border-t border-surface-container-low flex items-center justify-between">
               <span class="font-label-sm text-label-sm text-tertiary">918 socios adheridos (51%)</span>
               <button class="font-label-sm text-label-sm text-secondary font-bold hover:underline" type="button">Configurar</button>
-            </div>
-          </div>
+            </footer>
+          </article>
+
           <!-- Promo 3 -->
-          <div class="p-5 rounded-xl bg-surface-container-lowest shadow-sm flex flex-col justify-between relative overflow-hidden">
-            <div class="flex items-start justify-between">
+          <article class="p-5 rounded-xl bg-surface-container-lowest shadow-sm flex flex-col justify-between relative overflow-hidden">
+            <header class="flex items-start justify-between">
               <div class="flex items-center gap-2.5">
-                <div class="w-10 h-10 rounded-lg bg-surface-container flex items-center justify-center text-tertiary">
+                <div class="w-10 h-10 rounded-lg bg-surface-container flex items-center justify-center text-tertiary" aria-hidden="true">
                   <span class="material-symbols-outlined text-[22px]">school</span>
                 </div>
                 <div>
@@ -702,66 +587,65 @@
                   <h3 class="font-headline-sm text-headline-sm text-on-surface mt-0.5">Estudiantes / UNLaM</h3>
                 </div>
               </div>
-            </div>
+            </header>
             <div class="my-3">
-              <div class="flex items-baseline gap-2">
-                <span class="font-display-lg text-display-lg text-on-surface font-extrabold">-15%</span>
+              <p class="flex items-baseline gap-2 m-0">
+                <data value="-15" class="font-display-lg text-display-lg text-on-surface font-extrabold">-15%</data>
                 <span class="font-body-sm text-body-sm text-on-surface-variant">turno mañana y tarde</span>
-              </div>
+              </p>
               <p class="font-body-sm text-body-sm text-on-surface-variant mt-1">
                 Convenio oficial para alumnos y docentes presentando certificado de alumno regular vigente. Ingreso de 07:00 a 16:00 hs.
               </p>
             </div>
-            <div class="pt-3 border-t border-surface-container-low flex items-center justify-between">
+            <footer class="pt-3 border-t border-surface-container-low flex items-center justify-between">
               <span class="font-label-sm text-label-sm text-tertiary">84 socios adheridos</span>
               <button class="font-label-sm text-label-sm text-tertiary font-bold hover:underline" type="button">Configurar</button>
-            </div>
-          </div>
+            </footer>
+          </article>
         </div>
-      </div>
+      </section>
       
     </div>
   </main>
 </div>
 
-<!-- MODAL: CREAR Y LANZAR NUEVA PROMOCIÓN COMERCIAL -->
-<div id="modal-nueva-promo" class="fixed inset-0 z-50 hidden flex items-center justify-center p-4 bg-inverse-surface/40 backdrop-blur-sm">
-  <div class="w-full max-w-xl bg-surface-container-lowest rounded-2xl shadow-2xl overflow-hidden border border-outline-variant/30 animate-in fade-in zoom-in duration-150">
+<!-- ========================================================================= -->
+<!-- MODAL: CREAR Y LANZAR NUEVA PROMOCIÓN COMERCIAL                           -->
+<!-- ========================================================================= -->
+<div id="modal-nueva-promo" role="dialog" aria-modal="true" aria-labelledby="modal-promo-title" class="fixed inset-0 z-50 hidden flex items-center justify-center p-4 bg-inverse-surface/40 backdrop-blur-sm">
+  <article class="w-full max-w-xl bg-surface-container-lowest rounded-2xl shadow-2xl overflow-hidden border border-outline-variant/30 animate-in fade-in zoom-in duration-150">
 
     <!-- Modal Header -->
-    <div class="p-5 bg-surface-container-low flex items-center justify-between border-b border-surface-container">
+    <header class="p-5 bg-surface-container-low flex items-center justify-between border-b border-surface-container">
       <div class="flex items-center gap-3">
-        <div class="w-10 h-10 rounded-xl bg-primary text-on-primary flex items-center justify-center shadow-sm">
+        <div class="w-10 h-10 rounded-xl bg-primary text-on-primary flex items-center justify-center shadow-sm" aria-hidden="true">
           <span class="material-symbols-outlined text-[24px]">local_activity</span>
         </div>
         <div>
-          <h3 class="font-headline-sm text-headline-sm text-on-surface">Crear Nueva Regla Promocional</h3>
+          <h2 id="modal-promo-title" class="font-headline-sm text-headline-sm text-on-surface">Crear Nueva Regla Promocional</h2>
           <p class="font-body-sm text-body-sm text-on-surface-variant">Configuración comercial con opción de difusión masiva</p>
         </div>
       </div>
-      <button type="button" onclick="toggleModalPromo()" class="w-8 h-8 rounded-lg flex items-center justify-center text-on-surface-variant hover:bg-surface-container-high transition-colors">
-        <span class="material-symbols-outlined text-[20px]">close</span>
+      <button type="button" onclick="toggleModalPromo()" aria-label="Cerrar ventana de promoción" class="w-8 h-8 rounded-lg flex items-center justify-center text-on-surface-variant hover:bg-surface-container-high transition-colors">
+        <span class="material-symbols-outlined text-[20px]" aria-hidden="true">close</span>
       </button>
-    </div>
+    </header>
 
     <!-- Modal Form -->
     <form id="form-nueva-promo" onsubmit="guardarYLanzarPromo(event)" class="p-6 space-y-4">
-
-      <!-- Nombre de la Promo y Descuento -->
       <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
         <div class="sm:col-span-2">
-          <label class="block font-label-md text-label-md text-on-surface font-semibold mb-1">Nombre de la Promoción *</label>
+          <label for="promo-titulo" class="block font-label-md text-label-md text-on-surface font-semibold mb-1">Nombre de la Promoción *</label>
           <input type="text" id="promo-titulo" required placeholder="Ej: Invierno Fitness 2026" class="w-full px-3.5 py-2 rounded-lg bg-surface-container-low text-on-surface font-body-sm text-body-sm focus:outline-none focus:ring-2 focus:ring-primary border-none" />
         </div>
         <div>
-          <label class="block font-label-md text-label-md text-on-surface font-semibold mb-1">Descuento (%) *</label>
+          <label for="promo-descuento" class="block font-label-md text-label-md text-on-surface font-semibold mb-1">Descuento (%) *</label>
           <input type="number" id="promo-descuento" min="1" max="100" required placeholder="Ej: 20" class="w-full px-3.5 py-2 rounded-lg bg-surface-container-low text-on-surface font-body-sm text-body-sm font-bold text-primary focus:outline-none focus:ring-2 focus:ring-primary border-none" />
         </div>
       </div>
 
-      <!-- Planes aplicables -->
       <div>
-        <label class="block font-label-md text-label-md text-on-surface font-semibold mb-1">Planes a los que aplica</label>
+        <label for="promo-plan-target" class="block font-label-md text-label-md text-on-surface font-semibold mb-1">Planes a los que aplica</label>
         <select id="promo-plan-target" class="w-full px-3.5 py-2 rounded-lg bg-surface-container-low text-on-surface font-body-sm text-body-sm focus:outline-none focus:ring-2 focus:ring-primary border-none">
           <option value="todos">Todos los Planes Activos</option>
           <option value="pase_full">Pase Libre Full (Musculación + Clases)</option>
@@ -771,26 +655,25 @@
         </select>
       </div>
 
-      <!-- Condiciones y Descripción -->
       <div>
-        <label class="block font-label-md text-label-md text-on-surface font-semibold mb-1">Condiciones Comerciales *</label>
+        <label for="promo-condiciones" class="block font-label-md text-label-md text-on-surface font-semibold mb-1">Condiciones Comerciales *</label>
         <textarea id="promo-condiciones" rows="2" required placeholder="Ej: Válido para socios nuevos o reactivaciones abonando con débito automático." class="w-full px-3.5 py-2 rounded-lg bg-surface-container-low text-on-surface font-body-sm text-body-sm focus:outline-none focus:ring-2 focus:ring-primary border-none resize-none"></textarea>
       </div>
 
       <!-- Switch Difusión por Email -->
-      <div class="p-3.5 rounded-xl bg-surface-container-low border border-surface-container flex flex-col gap-2.5">
+      <fieldset class="p-3.5 rounded-xl bg-surface-container-low border border-surface-container flex flex-col gap-2.5 m-0 min-w-0">
+        <legend class="sr-only">Configuración de difusión por correo electrónico</legend>
         <div class="flex items-center justify-between">
           <div class="flex items-center gap-2">
-            <span class="material-symbols-outlined text-primary text-[20px]">campaign</span>
-            <span class="font-label-md text-label-md font-bold text-on-surface">¿Lanzar por Email Marketing ahora?</span>
+            <span class="material-symbols-outlined text-primary text-[20px]" aria-hidden="true">campaign</span>
+            <label for="check-difundir-email" class="font-label-md text-label-md font-bold text-on-surface cursor-pointer">¿Lanzar por Email Marketing ahora?</label>
           </div>
           <input type="checkbox" id="check-difundir-email" onchange="toggleEmailOptions()" class="w-4 h-4 accent-primary cursor-pointer rounded" />
         </div>
 
-        <!-- Opciones de email -->
         <div id="bloque-email-options" class="hidden pt-2 border-t border-surface-container space-y-2">
           <div>
-            <label class="block font-label-sm text-label-sm text-on-surface-variant mb-1">Audiencia Objetivo</label>
+            <label for="promo-audiencia" class="block font-label-sm text-label-sm text-on-surface-variant mb-1">Audiencia Objetivo</label>
             <select id="promo-audiencia" class="w-full px-3 py-1.5 rounded-lg bg-surface-container-lowest text-on-surface font-body-sm text-body-sm border-none">
               <option value="inactivos">Ex-socios e Inactivos (Campaña de Reactivación - 186 contactos)</option>
               <option value="morosos">Socios en mora (Recupero de cuota - 564 contactos)</option>
@@ -798,31 +681,192 @@
             </select>
           </div>
           <p class="text-[11px] text-on-surface-variant flex items-center gap-1">
-            <span class="material-symbols-outlined text-[14px] text-primary">verified</span>
-            El servidor despachará el correo transaccional en segundo plano.
+            <span class="material-symbols-outlined text-[14px] text-primary" aria-hidden="true">verified</span>
+            <span>El servidor despachará el correo transaccional en segundo plano.</span>
           </p>
         </div>
-      </div>
+      </fieldset>
 
-      <!-- Botones de Acción -->
-      <div class="flex items-center justify-end gap-3 pt-2">
+      <footer class="flex items-center justify-end gap-3 pt-2">
         <button type="button" onclick="toggleModalPromo()" class="px-4 py-2 rounded-lg bg-surface-container text-on-surface font-label-md text-label-md hover:bg-surface-container-high transition-colors">
           Cancelar
         </button>
         <button type="submit" id="btn-guardar-promo" class="px-5 py-2 rounded-lg bg-primary text-on-primary font-label-md text-label-md font-bold hover:bg-primary-container hover:text-on-primary-container transition-all shadow-sm flex items-center gap-1.5">
-          <span class="material-symbols-outlined text-[18px]">check_circle</span>
+          <span class="material-symbols-outlined text-[18px]" aria-hidden="true">check_circle</span>
           <span>Guardar Promoción</span>
         </button>
-      </div>
+      </footer>
     </form>
-  </div>
+  </article>
+</div>
+
+<!-- ========================================================================= -->
+<!-- MODAL PRECIOS DE LA WEB (CON FIELDSETS Y LEGENDS SEMÁNTICOS)               -->
+<!-- ========================================================================= -->
+<div id="modal-precios-web" role="dialog" aria-modal="true" aria-labelledby="modal-precios-web-title" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-inverse-surface/40 backdrop-blur-sm">
+  <article class="bg-white rounded-3xl max-w-2xl w-full border border-slate-200 shadow-2xl overflow-hidden flex flex-col max-h-[92vh]">
+    
+    <!-- Cabecera del Modal -->
+    <header class="px-7 py-5 border-b border-slate-100 flex items-start justify-between">
+      <div class="flex items-center gap-3.5">
+        <span class="material-symbols-outlined text-emerald-600 text-2xl" aria-hidden="true">tune</span>
+        <div>
+          <h2 id="modal-precios-web-title" class="text-lg font-bold text-slate-900 leading-snug">Precios de la web</h2>
+          <p class="text-xs text-slate-500">Administrá los importes publicados en OESTE FITNESS Club.</p>
+        </div>
+      </div>
+      <button type="button" onclick="cerrarModalPreciosWeb()" aria-label="Cerrar ventana de precios" class="w-8 h-8 rounded-lg flex items-center justify-center text-slate-400 hover:text-slate-700 hover:bg-slate-100 transition cursor-pointer">
+        <span class="material-symbols-outlined text-lg" aria-hidden="true">close</span>
+      </button>
+    </header>
+
+    <!-- Formulario de los 6 Precios (Agrupados por Fieldset) -->
+    <form method="POST" action="" class="flex flex-col flex-1 overflow-hidden">
+      {% csrf_token %}
+      <input type="hidden" name="accion" value="actualizar_precios_web" />
+
+      <div class="px-7 py-5 overflow-y-auto divide-y divide-slate-100 space-y-6 flex-1">
+        
+        <!-- Grupo 1: Musculación + Clases -->
+        <fieldset class="pt-1 border-0 m-0 p-0 min-w-0">
+          <legend class="text-sm font-bold text-slate-900 mb-3 block w-full">Musculación + Clases</legend>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div>
+              <label for="input-p1-mod1" class="block text-xs text-slate-500 mb-1.5">3 x semana</label>
+              <div class="relative flex items-center">
+                <span class="absolute left-3.5 text-sm font-semibold text-slate-700" aria-hidden="true">$</span>
+                <input id="input-p1-mod1" type="text" name="p1_mod1_precio" value="{{ p1.modalidad_1_precio|default:'0' }}" required class="w-full pl-8 pr-4 py-2.5 rounded-xl border border-slate-200 bg-white text-sm font-semibold text-slate-900 outline-none focus:border-emerald-500 focus:ring-2 focus:ring-emerald-100 transition" />
+              </div>
+            </div>
+            <div>
+              <label for="input-p1-mod2" class="block text-xs text-slate-500 mb-1.5">Pase libre</label>
+              <div class="relative flex items-center">
+                <span class="absolute left-3.5 text-sm font-semibold text-slate-700" aria-hidden="true">$</span>
+                <input id="input-p1-mod2" type="text" name="p1_mod2_precio" value="{{ p1.modalidad_2_precio|default:'0' }}" required class="w-full pl-8 pr-4 py-2.5 rounded-xl border border-slate-200 bg-white text-sm font-semibold text-slate-900 outline-none focus:border-emerald-500 focus:ring-2 focus:ring-emerald-100 transition" />
+              </div>
+            </div>
+          </div>
+        </fieldset>
+
+        <!-- Grupo 2: Combo Pilates + Gym (Recomendado Fijo) -->
+        <fieldset class="pt-5 border-0 m-0 p-0 min-w-0">
+          <div class="flex items-center justify-between mb-3">
+            <legend class="text-sm font-bold text-slate-900">Combo Pilates + Gym</legend>
+            <span class="px-3 py-0.5 rounded-full text-[11px] font-bold bg-emerald-100 text-emerald-800">Recomendado</span>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div>
+              <label for="input-p2-mod1" class="block text-xs text-slate-500 mb-1.5">2 x semana + gym libre</label>
+              <div class="relative flex items-center">
+                <span class="absolute left-3.5 text-sm font-semibold text-slate-700" aria-hidden="true">$</span>
+                <input id="input-p2-mod1" type="text" name="p2_mod1_precio" value="{{ p2.modalidad_1_precio|default:'0' }}" required class="w-full pl-8 pr-4 py-2.5 rounded-xl border border-slate-200 bg-white text-sm font-semibold text-slate-900 outline-none focus:border-emerald-500 focus:ring-2 focus:ring-emerald-100 transition" />
+              </div>
+            </div>
+            <div>
+              <label for="input-p2-mod2" class="block text-xs text-slate-500 mb-1.5">3 x semana + gym</label>
+              <div class="relative flex items-center">
+                <span class="absolute left-3.5 text-sm font-semibold text-slate-700" aria-hidden="true">$</span>
+                <input id="input-p2-mod2" type="text" name="p2_mod2_precio" value="{{ p2.modalidad_2_precio|default:'0' }}" required class="w-full pl-8 pr-4 py-2.5 rounded-xl border border-slate-200 bg-white text-sm font-semibold text-slate-900 outline-none focus:border-emerald-500 focus:ring-2 focus:ring-emerald-100 transition" />
+              </div>
+            </div>
+          </div>
+        </fieldset>
+
+        <!-- Grupo 3: Pilates -->
+        <fieldset class="pt-5 border-0 m-0 p-0 min-w-0">
+          <legend class="text-sm font-bold text-slate-900 mb-3 block w-full">Pilates</legend>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div>
+              <label for="input-p3-mod1" class="block text-xs text-slate-500 mb-1.5">2 x semana</label>
+              <div class="relative flex items-center">
+                <span class="absolute left-3.5 text-sm font-semibold text-slate-700" aria-hidden="true">$</span>
+                <input id="input-p3-mod1" type="text" name="p3_mod1_precio" value="{{ p3.modalidad_1_precio|default:'0' }}" required class="w-full pl-8 pr-4 py-2.5 rounded-xl border border-slate-200 bg-white text-sm font-semibold text-slate-900 outline-none focus:border-emerald-500 focus:ring-2 focus:ring-emerald-100 transition" />
+              </div>
+            </div>
+            <div>
+              <label for="input-p3-mod2" class="block text-xs text-slate-500 mb-1.5">3 x semana</label>
+              <div class="relative flex items-center">
+                <span class="absolute left-3.5 text-sm font-semibold text-slate-700" aria-hidden="true">$</span>
+                <input id="input-p3-mod2" type="text" name="p3_mod2_precio" value="{{ p3.modalidad_2_precio|default:'0' }}" required class="w-full pl-8 pr-4 py-2.5 rounded-xl border border-slate-200 bg-white text-sm font-semibold text-slate-900 outline-none focus:border-emerald-500 focus:ring-2 focus:ring-emerald-100 transition" />
+              </div>
+            </div>
+          </div>
+        </fieldset>
+
+      </div>
+
+      <!-- Footer del Modal -->
+      <footer class="px-7 py-4 bg-white border-t border-slate-100 flex items-center justify-end gap-3">
+        <button type="button" onclick="cerrarModalPreciosWeb()" class="px-4 py-2.5 rounded-xl border border-slate-200 text-slate-600 text-xs font-bold hover:bg-slate-50 transition cursor-pointer">
+          Cancelar
+        </button>
+        <button type="submit" class="px-6 py-2.5 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-bold shadow-sm transition cursor-pointer">
+          Guardar precios
+        </button>
+      </footer>
+    </form>
+  </article>
+</div>
+
+<!-- ========================================================================= -->
+<!-- MODAL DE REGISTRO HISTÓRICO DE PRECIOS                                    -->
+<!-- ========================================================================= -->
+<div id="modal-historial-precios" role="dialog" aria-modal="true" aria-labelledby="modal-historial-title" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-inverse-surface/40 backdrop-blur-sm">
+  <article class="bg-white rounded-3xl max-w-3xl w-full border border-slate-200 shadow-2xl overflow-hidden flex flex-col max-h-[85vh]">
+    <header class="px-6 py-4 border-b border-slate-100 flex items-center justify-between bg-slate-50">
+      <div class="flex items-center gap-2.5">
+        <span class="material-symbols-outlined text-emerald-600 text-xl" aria-hidden="true">history</span>
+        <div>
+          <h2 id="modal-historial-title" class="text-base font-extrabold text-slate-900">Historial de Actualizaciones de Precios</h2>
+          <p class="text-[11px] text-slate-500">Registro cronológico de cada cambio de importe en las membresías.</p>
+        </div>
+      </div>
+      <button type="button" onclick="cerrarModalHistorialPrecios()" aria-label="Cerrar ventana de historial" class="w-8 h-8 rounded-lg flex items-center justify-center text-slate-400 hover:text-slate-700 hover:bg-slate-200 transition cursor-pointer">
+        <span class="material-symbols-outlined text-lg" aria-hidden="true">close</span>
+      </button>
+    </header>
+
+    <div class="p-6 overflow-y-auto flex-1">
+      <table class="w-full text-left border-collapse text-xs">
+        <caption class="sr-only">Auditoría histórica de cambios de precios en planes comerciales</caption>
+        <thead>
+          <tr class="border-b border-slate-200 bg-slate-50 text-[11px] font-bold text-slate-500 uppercase">
+            <th scope="col" class="py-2.5 px-3">Fecha y Hora</th>
+            <th scope="col" class="py-2.5 px-3">Plan</th>
+            <th scope="col" class="py-2.5 px-3">Modalidad</th>
+            <th scope="col" class="py-2.5 px-3 text-right">Precio Anterior</th>
+            <th scope="col" class="py-2.5 px-3 text-right">Precio Nuevo</th>
+          </tr>
+        </thead>
+        <tbody class="divide-y divide-slate-100">
+          {% for item in historial_precios %}
+            <tr class="hover:bg-slate-50/80">
+              <td class="py-3 px-3 text-slate-500 font-medium">
+                <time datetime="{{ item.fecha_cambio|date:'c' }}">{{ item.fecha_cambio|date:"d/m/Y H:i" }} hs</time>
+              </td>
+              <th scope="row" class="py-3 px-3 font-bold text-slate-900">{{ item.nombre_plan }}</th>
+              <td class="py-3 px-3 text-slate-600">{{ item.modalidad }}</td>
+              <td class="py-3 px-3 text-right text-slate-400 line-through">$ {{ item.precio_anterior }}</td>
+              <td class="py-3 px-3 text-right font-black text-emerald-700">$ {{ item.precio_nuevo }}</td>
+            </tr>
+          {% empty %}
+            <tr>
+              <td colspan="5" class="py-10 text-center text-slate-400">
+                Todavía no hay cambios de precios registrados en el historial.
+              </td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </article>
 </div>
 {% endblock %}
 
 {% block extra_js %}
 <script src="{% static 'js/oeste_club_planes_y_precios.js' %}"></script>
 <script>
-    // SCRIPT PARA ILUMINAR LA PESTAÑA "PLANES" EN EL MENÚ LATERAL
+    // ILUMINAR LA PESTAÑA "PLANES" EN EL MENÚ LATERAL
     document.addEventListener('DOMContentLoaded', () => {
         const activeMenu = document.querySelector('aside nav a[data-menu="planes"]');
         if (activeMenu) {
@@ -836,5 +880,30 @@
             }
         }
     });
+
+    // === LÓGICA DE APERTURA Y CIERRE DE LOS MODALES ===
+    function abrirModalPreciosWeb() {
+        const modal = document.getElementById('modal-precios-web');
+        modal.classList.remove('hidden');
+        modal.classList.add('flex');
+    }
+
+    function cerrarModalPreciosWeb() {
+        const modal = document.getElementById('modal-precios-web');
+        modal.classList.add('hidden');
+        modal.classList.remove('flex');
+    }
+
+    function abrirModalHistorialPrecios() {
+        const modal = document.getElementById('modal-historial-precios');
+        modal.classList.remove('hidden');
+        modal.classList.add('flex');
+    }
+
+    function cerrarModalHistorialPrecios() {
+        const modal = document.getElementById('modal-historial-precios');
+        modal.classList.add('hidden');
+        modal.classList.remove('flex');
+    }
 </script>
 {% endblock %}

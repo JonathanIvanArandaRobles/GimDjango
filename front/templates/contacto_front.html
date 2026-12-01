@@ -126,6 +126,9 @@
 
                 <div class="about-cta">
                     <a href="{% url 'about_front' %}" class="btn-primary btn-lift">CONOCÉ MÁS SOBRE OESTE</a>
+                    <button type="button" class="btn-wa-outline btn-abrir-consulta">
+                        <i class='bx bxl-whatsapp'></i> CONSULTA DIRECTA
+                    </button>
                 </div>
             </div>
 
@@ -265,14 +268,20 @@
                     <li><i class='bx bx-check-circle'></i> <span>Atención <strong>personalizada y
                                 cercana</strong>.</span></li>
                 </ul>
+
+                <div class="contact-wa-cta">
+                    <button type="button" class="btn-wa-outline btn-abrir-consulta">
+                        <i class='bx bxl-whatsapp'></i> CONSULTA DIRECTA
+                    </button>
+                </div>
             </div>
 
             <!-- Formulario Unificado -->
             <div class="contact-form-col">
-                <form id="formspreeForm" action="https://formspree.io/f/maqrakpg" method="POST"
-                    class="form-split-layout">
-                    <input type="hidden" name="_subject"
-                        value="Consulta de un potencial cliente para Oeste Fitness Club">
+            <!-- Reemplazamos la ruta de Formspree por tu propia vista, y agregamos el token de seguridad -->
+                    <form action="{% url 'contacto_front' %}#form" method="POST" class="form-split-layout">
+                        {% csrf_token %}
+                    
 
                     <div class="form-row-3">
                         <div class="form-group">
@@ -366,5 +375,37 @@
 <!-- JS ESPECÍFICO           -->
 <!-- ======================= -->
 {% block extra_js %}
-<script src="{% static 'js/pages/contact_front.js' %}"></script>
+<script src="{% static 'js/pages/contact_front.js' %}?v=2"></script>
+
+{% if consulta_enviada %}
+<script>
+    document.addEventListener("DOMContentLoaded", function() {
+        const modal = document.getElementById('successModal');
+        const closeBtn = document.getElementById('modalCloseBtn');
+
+        if (modal) {
+            // Activamos el modal usando la clase de tu CSS
+            modal.classList.add('active');
+            modal.setAttribute('aria-hidden', 'false');
+
+            // Función para cerrar al tocar la cruz
+            if (closeBtn) {
+                closeBtn.addEventListener('click', function() {
+                    modal.classList.remove('active');
+                    modal.setAttribute('aria-hidden', 'true');
+                });
+            }
+
+            // Cerrar también si hace clic en el fondo oscuro fuera de la tarjeta
+            modal.addEventListener('click', function(e) {
+                if (e.target === modal) {
+                    modal.classList.remove('active');
+                    modal.setAttribute('aria-hidden', 'true');
+                }
+            });
+        }
+    });
+</script>
+{% endif %}
+
 {% endblock %}

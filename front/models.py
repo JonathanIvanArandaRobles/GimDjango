@@ -1,4 +1,9 @@
 from django.db import models
+from django.conf import settings
+from gerente.models import Empleado # Importamos el empleado operativo
+
+
+
 
 # ==========================================
 # 1. CONFIGURACIÓN DE CONTACTO Y HORARIOS
@@ -13,10 +18,7 @@ class ConfiguracionContacto(models.Model):
     horario_sabados = models.CharField("Sábados", max_length=50, default="09:00 — 17:00 HS")
     horario_feriados = models.CharField("Feriados", max_length=50, default="09:00 — 15:00 HS")
 
-    # Redes Sociales
-    instagram = models.URLField("Link de Instagram", blank=True, null=True)
-    facebook = models.URLField("Link de Facebook", blank=True, null=True)
-    tiktok = models.URLField("Link de TikTok", blank=True, null=True)
+    # ¡Fueron eliminados los campos fijos de instagram, facebook y tiktok!
 
     class Meta:
         verbose_name = "Configuración de Contacto"
@@ -25,13 +27,40 @@ class ConfiguracionContacto(models.Model):
     def __str__(self):
         return "Configuración de Contacto y Horarios"
 
+# NUEVA TABLA DINÁMICA PARA REDES SOCIALES
+class RedSocial(models.Model):
+    configuracion = models.ForeignKey(ConfiguracionContacto, related_name='redes', on_delete=models.CASCADE)
+    nombre = models.CharField("Nombre de la red (Ej: Instagram)", max_length=50)
+    url = models.URLField("Enlace / URL de tu perfil")
+    icono = models.CharField("Ícono (Ej: photo_camera, thumb_up)", max_length=50, default="link")
+
+    class Meta:
+        verbose_name = "Red Social"
+        verbose_name_plural = "Redes Sociales"
+
+    def __str__(self):
+        return self.nombre
         
+
+
+
+
 
 
 # ==========================================
 # 2. PLANES Y PRECIOS
 # ==========================================
 class Plan(models.Model):
+    
+    # CONEXIÓN AL PLAN OPERATIVO:
+    plan_operativo = models.OneToOneField(
+        'gerente.PlanOperativo', 
+        on_delete=models.CASCADE, 
+        related_name='perfil_web', 
+        null=True, 
+        blank=True
+    )
+    
     nombre = models.CharField("Nombre del Plan", max_length=100)
     destacado = models.BooleanField("¿Es el plan recomendado?", default=False)
     
@@ -58,27 +87,64 @@ class BeneficioPlan(models.Model):
         return f"{self.plan.nombre} - {self.descripcion}"
 
 
+class HistorialPrecioPlan(models.Model):
+    id_historial_precio = models.AutoField(primary_key=True)
+    plan = models.ForeignKey(Plan, on_delete=models.CASCADE, related_name='historial_precios')
+    nombre_plan = models.CharField("Plan", max_length=100)
+    modalidad = models.CharField("Modalidad modificada", max_length=100)
+    precio_anterior = models.CharField("Precio Anterior", max_length=50)
+    precio_nuevo = models.CharField("Precio Nuevo", max_length=50)
+    fecha_cambio = models.DateTimeField("Fecha de actualización", auto_now_add=True)
+    usuario = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        on_delete=models.SET_NULL,
+        null=True,
+        blank=True,
+        verbose_name="Modificado por"
+    )
+
+    class Meta:
+        db_table = 'historial_precios_planes'
+        ordering = ['-fecha_cambio']
+        verbose_name = "Historial de Precio"
+        verbose_name_plural = "Historial de Precios"
+
+    def __str__(self):
+        return f"{self.nombre_plan} ({self.modalidad}): ${self.precio_anterior} -> ${self.precio_nuevo}"
+
+
+
+
+
 # ==========================================
 # 3. STAFF / PROFESORES
 # ==========================================
 class Profesor(models.Model):
-    nombre = models.CharField("Nombre completo", max_length=100)
-    disciplinas = models.CharField("Disciplinas (separadas por coma)", max_length=200)
-    foto = models.ImageField("Foto del profesor", upload_to="profesores/")
+    # La clave del éxito: No tipeamos nombres, elegimos un empleado real.
+    empleado = models.OneToOneField(
+        Empleado, 
+        on_delete=models.CASCADE, null=True, blank=True, 
+        db_column='empleado_id', 
+        related_name='perfil_web'
+    )
     
-    # Redes
-    instagram = models.URLField("Instagram", blank=True, null=True)
-    facebook = models.URLField("Facebook", blank=True, null=True)
-    tiktok = models.URLField("TikTok", blank=True, null=True)
-    linkedin = models.URLField("LinkedIn", blank=True, null=True)
-    youtube = models.URLField("YouTube", blank=True, null=True)
+    # Textos comerciales, fotos limpias y redes sociales
+    disciplinas = models.CharField("Disciplinas (Comerciales)", max_length=200)
+    foto = models.ImageField(upload_to="profesores/")
+    instagram = models.URLField(null=True, blank=True)
+    facebook = models.URLField(null=True, blank=True)
+    tiktok = models.URLField(null=True, blank=True)
+    linkedin = models.URLField(null=True, blank=True)
+    youtube = models.URLField(null=True, blank=True)
+    twitter = models.URLField("X / Twitter", null=True, blank=True)
 
-    class Meta:
-        verbose_name = "Profesor"
-        verbose_name_plural = "Profesores"
-
-    def __str__(self):
-        return self.nombre
+    class Meta: 
+        db_table = 'front_profesor'
+        
+    # Método mágico para el frontend: {{ profe.nombre }} sacará los datos del Usuario
+    @property
+    def nombre(self):
+        return f"{self.empleado.usuario.first_name} {self.empleado.usuario.last_name}"
 
 
 # ==========================================
@@ -133,6 +199,7 @@ class Clase(models.Model):
 
 class HorarioClase(models.Model):
     clase = models.ForeignKey(Clase, on_delete=models.CASCADE, related_name="horarios")
+    profesor = models.ForeignKey(Empleado, on_delete=models.SET_NULL, null=True, blank=True, related_name='horarios_clases')
     dias = models.CharField(max_length=50, verbose_name="Días (Ej: Mar · Jue)")
     turnos = models.CharField(max_length=50, verbose_name="Turnos (Ej: 09:00 hs · 18:00 hs)")
     duracion = models.CharField(max_length=30, default="50-60 min", verbose_name="Duración")
@@ -167,6 +234,7 @@ class Resena(models.Model):
     texto = models.TextField("Texto de la reseña")
     tiempo = models.CharField("Tiempo (Ej: Hace 1 mes)", max_length=50)
     link_google = models.URLField("Link a la reseña en Google Maps")
+    estrellas = models.PositiveSmallIntegerField("Calificación (1 a 5 estrellas)", default=5)
 
     class Meta:
         verbose_name = "Reseña de Google"
@@ -234,3 +302,27 @@ class FotoComunidad(models.Model):
 
     def __str__(self):
         return f"Foto #{self.orden}"
+    
+    
+
+
+
+# ==========================================
+# REGISTRO DE CONSULTAS (CONTACTO)
+# ==========================================
+class ConsultaContacto(models.Model):
+    nombre = models.CharField("Nombre", max_length=100)
+    apellido = models.CharField("Apellido", max_length=100)
+    celular = models.CharField("Celular", max_length=20, blank=True, null=True)
+    email = models.EmailField("Correo Electrónico")
+    asunto = models.CharField("Asunto / Consulta", max_length=100)
+    mensaje = models.TextField("Mensaje")
+    fecha = models.DateTimeField("Fecha de consulta", auto_now_add=True)
+
+    class Meta:
+        verbose_name = "Consulta Web"
+        verbose_name_plural = "Consultas Web"
+        ordering = ['-fecha'] # Las más nuevas primero
+
+    def __str__(self):
+        return f"{self.nombre} {self.apellido} - {self.asunto}"

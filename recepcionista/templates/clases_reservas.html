@@ -1,0 +1,743 @@
+{% extends "base_recepcion.html" %}
+{% load static %}
+
+{% block title %}Clases y Reservas · Recepción Oeste Fitness{% endblock title %}
+
+{% block extra_css %}
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    #clasesReservasApp,
+    #reservationWizardModal,
+    #detailsModal,
+    #cancelReasonModal,
+    #toastNotification {
+      font-family: 'Plus Jakarta Sans', 'Inter', system-ui, sans-serif;
+    }
+  </style>
+{% endblock extra_css %}
+
+{% block content %}
+<div
+  id="clasesReservasApp"
+  data-api-url="{% url 'recepcionista:api_reservas_sync' %}"
+  data-usuario="{{ request.user.get_full_name|default:'María González' }}"
+  data-hoy="{% now 'Y-m-d' %}"
+  class="flex flex-col w-full gap-6 pt-4">
+
+  <!-- =========================================================================
+       1. ENCABEZADO PRINCIPAL DE CLASES
+       ========================================================================= -->
+  <header class="flex flex-col md:flex-row md:items-center justify-between gap-4">
+    <div class="flex items-center gap-3.5">
+      <div class="w-12 h-12 rounded-2xl bg-[#008F65] text-white flex items-center justify-center shadow-sm shrink-0">
+        <span class="material-symbols-outlined text-[26px]">groups</span>
+      </div>
+      <div>
+        <h1 class="text-2xl sm:text-3xl font-extrabold tracking-tight text-[#17263B] m-0">Clases</h1>
+        <p class="text-sm font-semibold text-slate-600 mt-0.5 m-0">
+          Gestioná las clases del gimnasio y reservá o inscribí socios.
+        </p>
+      </div>
+    </div>
+
+    <!-- Derecha: Vencer provisionales + Reservar cupo + Botón Hamburguesa (base_recepcion.html) -->
+    <div class="flex items-center gap-2.5">
+      <button
+        id="btnRunProvisionalExpiry"
+        type="button"
+        title="Ejecutar proceso diario de vencimiento de reservas provisionales"
+        class="inline-flex items-center justify-center gap-1.5 px-3.5 h-11 rounded-2xl bg-amber-50 hover:bg-amber-100 border border-amber-300 text-amber-950 font-extrabold text-xs sm:text-sm transition-colors cursor-pointer">
+        <span class="material-symbols-outlined text-[19px] text-amber-700">schedule_send</span>
+        <span class="hidden sm:inline">Vencer provisionales</span>
+        <span id="badgeProvisionalCount" class="hidden px-1.5 py-0.5 rounded-full bg-amber-600 text-white text-[10px] font-extrabold leading-none">0</span>
+      </button>
+
+      <button
+        id="openQuickReserveBtn"
+        type="button"
+        class="inline-flex items-center justify-center gap-2 px-5 h-11 rounded-2xl bg-[#008F65] hover:bg-[#006B4D] text-white font-extrabold text-sm shadow-sm transition-all cursor-pointer">
+        <span class="material-symbols-outlined text-[20px]">bolt</span>
+        <span>Reservar cupo</span>
+      </button>
+
+      <button
+        id="hamburger-btn"
+        type="button"
+        aria-label="Abrir menú lateral"
+        title="Abrir menú de navegación"
+        class="w-11 h-11 rounded-2xl bg-white hover:bg-slate-100 border border-slate-200/90 text-[#17263B] flex items-center justify-center shadow-sm transition-colors cursor-pointer shrink-0">
+        <span class="material-symbols-outlined text-[22px] text-[#17263B]">menu</span>
+      </button>
+    </div>
+  </header>
+
+  <!-- =========================================================================
+       2. BARRA DE BÚSQUEDA Y FILTROS POR CATEGORÍA
+       ========================================================================= -->
+  <section aria-label="Buscador y filtros de clases" class="flex flex-col lg:flex-row lg:items-center justify-between gap-4 bg-white p-4 rounded-2xl border border-slate-200/90 shadow-sm">
+    <!-- Buscador por texto -->
+    <search class="relative w-full lg:w-96">
+      <span class="material-symbols-outlined absolute left-3.5 top-1/2 -translate-y-1/2 text-black text-[20px]">search</span>
+      <input
+        id="classSearchInput"
+        type="search"
+        placeholder="Buscar clase..."
+        class="w-full pl-11 pr-4 py-2.5 bg-[#F4F6FC] border border-slate-200 rounded-xl text-sm font-bold text-[#17263B] placeholder:text-slate-500 placeholder:font-semibold focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#008F65] transition-all" />
+    </search>
+
+    <!-- Píldoras de Categorías -->
+    <nav aria-label="Categorías de clases" class="flex items-center gap-2 overflow-x-auto pb-1 lg:pb-0 no-scrollbar">
+      <button data-category="all" type="button" class="filter-pill active inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-[#008F65] text-white font-extrabold text-xs sm:text-sm shadow-sm shrink-0 cursor-pointer">
+        <span class="material-symbols-outlined text-[18px] text-black">grid_view</span>
+        <span>Todas</span>
+      </button>
+      <button data-category="Funcional" type="button" class="filter-pill inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-[#F4F6FC] text-[#17263B] border border-slate-200/90 font-extrabold text-xs sm:text-sm shrink-0 cursor-pointer">
+        <span class="material-symbols-outlined text-[18px] text-black">fitness_center</span>
+        <span>Funcional</span>
+      </button>
+      <button data-category="Spinning" type="button" class="filter-pill inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-[#F4F6FC] text-[#17263B] border border-slate-200/90 font-extrabold text-xs sm:text-sm shrink-0 cursor-pointer">
+        <span class="material-symbols-outlined text-[18px] text-black">directions_bike</span>
+        <span>Spinning</span>
+      </button>
+      <button data-category="Yoga" type="button" class="filter-pill inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-[#F4F6FC] text-[#17263B] border border-slate-200/90 font-extrabold text-xs sm:text-sm shrink-0 cursor-pointer">
+        <span class="material-symbols-outlined text-[18px] text-black">self_improvement</span>
+        <span>Yoga</span>
+      </button>
+      <button data-category="Pilates" type="button" class="filter-pill inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-[#F4F6FC] text-[#17263B] border border-slate-200/90 font-extrabold text-xs sm:text-sm shrink-0 cursor-pointer">
+        <span class="material-symbols-outlined text-[18px] text-black">accessibility_new</span>
+        <span>Pilates</span>
+      </button>
+      <button data-category="Musculación" type="button" class="filter-pill inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-[#F4F6FC] text-[#17263B] border border-slate-200/90 font-extrabold text-xs sm:text-sm shrink-0 cursor-pointer">
+        <span class="material-symbols-outlined text-[18px] text-black">exercise</span>
+        <span>Musculación</span>
+      </button>
+    </nav>
+  </section>
+
+  <!-- =========================================================================
+       3. CUADRÍCULA DE TARJETAS DE CLASES
+       ========================================================================= -->
+  <section aria-label="Listado de clases" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6" id="classesGrid">
+    <!-- Poblado dinámicamente por static/js/clases_reservas.js -->
+  </section>
+
+  <!-- Estado sin resultados -->
+  <div id="noResultsState" class="hidden text-center py-16 bg-white rounded-2xl border border-dashed border-slate-300">
+    <span class="material-symbols-outlined text-5xl text-black mb-2">search_off</span>
+    <p class="text-lg font-extrabold text-[#17263B] m-0">No encontramos clases con ese criterio</p>
+    <p class="text-sm font-semibold text-slate-500 mt-1">Probá buscando otro nombre o restableciendo la categoría.</p>
+    <button id="resetFiltersBtn" type="button" class="mt-4 px-5 py-2.5 text-xs font-extrabold text-white bg-[#008F65] rounded-xl cursor-pointer">
+      Ver todas las clases
+    </button>
+  </div>
+
+</div>
+{% endblock content %}
+
+{% block modals %}
+  <!-- =========================================================================
+       MODAL MAESTRO: SISTEMA SECUENCIAL DE RESERVAS EN 3 PASOS
+       (Paso 1: Seleccionar clase | Paso 2: Seleccionar socio | Paso 3: Configurar reserva)
+       ========================================================================= -->
+  <div id="reservationWizardModal" role="dialog" aria-modal="true" aria-labelledby="wizardModalTitle" class="fixed inset-0 z-[70] overflow-y-auto hidden">
+    <div id="wizardBackdrop" class="fixed inset-0 bg-slate-950/60 backdrop-blur-sm transition-opacity"></div>
+
+    <div class="flex min-h-full items-center justify-center p-3 sm:p-5">
+      <div class="relative w-[96vw] max-w-[1040px] rounded-2xl bg-white text-left shadow-2xl border border-slate-200 overflow-visible flex flex-col">
+
+        <!-- CABECERA COMPARTIDA Y STEPPER DE 3 ETAPAS -->
+        <header class="px-6 py-4 border-b border-slate-200 flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-white rounded-t-2xl">
+          <div class="flex items-center gap-3">
+            <div class="w-10 h-10 rounded-full bg-emerald-100 text-[#008F65] flex items-center justify-center shrink-0">
+              <span id="wizardHeaderIcon" class="material-symbols-outlined text-[22px]">event_available</span>
+            </div>
+            <div>
+              <h2 id="wizardModalTitle" class="text-lg sm:text-xl font-extrabold text-[#17263B] leading-tight m-0">
+                Seleccionar clase
+              </h2>
+              <p id="wizardModalSubtitle" class="text-xs font-bold text-slate-500 mt-0.5 m-0">
+                Paso 1 de 3 · Elegí la actividad del gimnasio para continuar
+              </p>
+            </div>
+          </div>
+
+          <!-- Indicador de etapas + Cruz de cancelación general -->
+          <div class="flex items-center justify-between sm:justify-end gap-4">
+            <ol class="flex items-center gap-1.5 text-xs font-extrabold list-none p-0 m-0">
+              <li id="stepIndicator1" class="px-2.5 py-1 rounded-lg bg-[#008F65] text-white flex items-center gap-1">
+                <span>1. Clase</span>
+              </li>
+              <span class="text-slate-300">›</span>
+              <li id="stepIndicator2" class="px-2.5 py-1 rounded-lg bg-[#F4F6FC] text-slate-500 flex items-center gap-1">
+                <span>2. Socio</span>
+              </li>
+              <span class="text-slate-300">›</span>
+              <li id="stepIndicator3" class="px-2.5 py-1 rounded-lg bg-[#F4F6FC] text-slate-500 flex items-center gap-1">
+                <span>3. Reserva</span>
+              </li>
+            </ol>
+
+            <button
+              id="wizardCloseXBtn"
+              type="button"
+              title="Cancelar proceso de reserva"
+              aria-label="Cancelar proceso"
+              class="p-1.5 rounded-xl text-slate-500 hover:text-[#17263B] hover:bg-slate-100 transition-colors cursor-pointer">
+              <span class="material-symbols-outlined text-[24px]">close</span>
+            </button>
+          </div>
+        </header>
+
+        <!-- ===================================================================
+             MODAL 1 (PASO 1): SELECCIONAR CLASE
+             =================================================================== -->
+        <div id="wizardStep1" class="p-6 space-y-4">
+          <div class="relative">
+            <span class="material-symbols-outlined absolute left-3.5 top-1/2 -translate-y-1/2 text-black text-[20px]">search</span>
+            <input
+              id="step1ClassSearchInput"
+              type="search"
+              autocomplete="off"
+              placeholder="Buscar actividad por nombre o categoría..."
+              class="w-full pl-11 pr-4 py-2.5 bg-[#F4F6FC] border border-slate-300 rounded-xl text-sm sm:text-base font-bold text-[#17263B] placeholder:text-slate-500 focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#008F65]" />
+          </div>
+
+          <!-- Grilla de tarjetas seleccionables de actividades -->
+          <div id="step1ClassesGrid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3.5 max-h-[420px] overflow-y-auto pr-1">
+            <!-- Poblado dinámicamente -->
+          </div>
+        </div>
+
+        <!-- ===================================================================
+             MODAL 2 (PASO 2): SELECCIONAR SOCIO
+             =================================================================== -->
+        <div id="wizardStep2" class="hidden p-6 space-y-4">
+          <!-- Resumen compacto de la clase seleccionada -->
+          <div class="bg-[#dcfce7]/70 border border-emerald-300 rounded-xl px-4 py-2.5 flex items-center justify-between gap-3">
+            <div class="flex items-center gap-3 min-w-0">
+              <span id="step2ClassEmoji" class="text-xl shrink-0">🪷</span>
+              <div class="min-w-0">
+                <span class="text-[10px] font-extrabold uppercase tracking-wider text-[#006B4D] block">Actividad seleccionada</span>
+                <p id="step2ClassName" class="text-sm sm:text-base font-extrabold text-[#17263B] truncate m-0">Pilates Reformer</p>
+              </div>
+            </div>
+            <div class="text-right shrink-0">
+              <span id="step2ClassSchedule" class="text-xs font-bold text-slate-700 block">Lun a Sáb</span>
+              <span id="step2ClassSpots" class="text-xs font-extrabold text-[#006B4D]">Capacidad: 12 cupos por turno</span>
+            </div>
+          </div>
+
+          <!-- Buscador de socio por nombre o DNI -->
+          <div class="relative">
+            <label for="step2ClientSearchInput" class="block text-xs sm:text-sm font-extrabold text-[#17263B] uppercase tracking-wider mb-1.5">
+              Buscar socio por nombre o DNI <span class="text-rose-600">*</span>
+            </label>
+            <div class="relative">
+              <span class="material-symbols-outlined absolute left-3.5 top-1/2 -translate-y-1/2 text-black text-[20px]">search</span>
+              <input
+                id="step2ClientSearchInput"
+                type="text"
+                autocomplete="off"
+                placeholder="Escribí nombre, apellido o DNI del socio..."
+                class="w-full pl-11 pr-4 py-2.5 bg-[#F4F6FC] border border-slate-300 rounded-xl text-sm sm:text-base font-bold text-[#17263B] placeholder:text-slate-500 focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#008F65]" />
+            </div>
+            <!-- Desplegable de resultados -->
+            <ul id="step2ClientDropdown" class="hidden absolute left-0 right-0 mt-1 bg-white border border-slate-200 rounded-xl shadow-2xl z-30 max-h-60 overflow-y-auto divide-y divide-slate-100 list-none p-0 m-0"></ul>
+          </div>
+
+          <!-- Estado vacío antes de elegir un socio -->
+          <div id="step2EmptySocioState" class="py-8 px-4 rounded-xl bg-[#F4F6FC] border border-dashed border-slate-300 text-center">
+            <span class="material-symbols-outlined text-3xl text-slate-400">person_search</span>
+            <p class="text-sm font-extrabold text-[#17263B] mt-1 m-0">Seleccioná un socio del buscador</p>
+            <p class="text-xs font-bold text-slate-500 mt-0.5 m-0">Verás el estado de su cuota, plan contratado, vencimiento y reservas actuales.</p>
+          </div>
+
+          <!-- Ficha completa del socio seleccionado -->
+          <div id="step2SocioCard" class="hidden rounded-2xl bg-[#F4F6FC] border border-slate-200 p-4 space-y-3.5">
+            <!-- Encabezado del Socio -->
+            <div class="flex flex-wrap items-start justify-between gap-2 pb-3 border-b border-slate-200">
+              <div class="flex items-center gap-3">
+                <div class="w-11 h-11 rounded-full bg-[#17263B] text-white flex items-center justify-center font-extrabold text-sm shrink-0">
+                  <span class="material-symbols-outlined text-[22px]">person</span>
+                </div>
+                <div>
+                  <h3 id="step2SocioName" class="text-base sm:text-lg font-extrabold text-[#17263B] leading-tight m-0">Juan Pérez</h3>
+                  <p id="step2SocioMeta" class="text-xs sm:text-sm font-bold text-slate-600 mt-0.5 m-0">DNI 42.345.678 · Socio #1042</p>
+                </div>
+              </div>
+
+              <div class="flex items-center gap-2">
+                <span id="step2SocioCuotaBadge" class="px-3 py-1 rounded-lg text-xs font-extrabold">✓ Cuota al día</span>
+                <button id="step2ClearSocioBtn" type="button" title="Cambiar socio" class="p-1.5 rounded-lg text-slate-500 hover:text-rose-600 hover:bg-slate-200/60 cursor-pointer">
+                  <span class="material-symbols-outlined text-[18px]">close</span>
+                </button>
+              </div>
+            </div>
+
+            <!-- Grilla de 3 datos clave del plan y cobertura -->
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5 text-xs">
+              <div class="bg-white p-3 rounded-xl border border-slate-200">
+                <span class="text-slate-500 font-bold block">Plan contratado</span>
+                <span id="step2SocioPlanName" class="text-sm font-extrabold text-[#17263B] mt-0.5 block">Gim Libre + 3 veces por semana de clases</span>
+              </div>
+              <div class="bg-white p-3 rounded-xl border border-slate-200">
+                <span class="text-slate-500 font-bold block">Alcance y límite semanal</span>
+                <span id="step2SocioPlanScope" class="text-sm font-extrabold text-[#006B4D] mt-0.5 block">Hasta 3 clases por semana</span>
+              </div>
+              <div class="bg-white p-3 rounded-xl border border-slate-200">
+                <span class="text-slate-500 font-bold block">Cuota pagada hasta</span>
+                <span id="step2SocioPaidUntil" class="text-sm font-extrabold text-[#17263B] mt-0.5 block">05/06/2025</span>
+              </div>
+            </div>
+
+            <!-- Reservas actuales del socio -->
+            <div>
+              <div class="flex items-center justify-between mb-1.5">
+                <span class="text-xs font-extrabold uppercase tracking-wider text-[#17263B]">Reservas actuales del socio</span>
+                <span id="step2SocioWeeklyCount" class="text-xs font-extrabold text-slate-600"></span>
+              </div>
+              <div id="step2SocioCurrentReservations" class="grid grid-cols-1 sm:grid-cols-2 gap-1.5 text-xs font-extrabold">
+                <!-- Poblado dinámicamente -->
+              </div>
+            </div>
+
+            <!-- Diagnóstico de validación del Paso 2 -->
+            <div id="step2ValidationAlert" class="hidden px-3.5 py-2.5 rounded-xl text-xs sm:text-sm font-extrabold flex items-center gap-2"></div>
+          </div>
+        </div>
+
+        <!-- ===================================================================
+             MODAL 3 (PASO 3): CONFIGURAR RESERVA (1 FILA DE 3 COLUMNAS COMPACTA)
+             =================================================================== -->
+        <div id="wizardStep3" class="hidden px-6 py-4 space-y-3">
+          <!-- Banner visible únicamente al reprogramar un turno -->
+          <div id="step3RescheduleBanner" class="hidden px-4 py-2.5 rounded-xl bg-sky-50 border border-sky-300 text-sky-950 text-xs sm:text-sm font-extrabold flex items-center justify-between gap-2">
+            <div class="flex items-center gap-2">
+              <span class="material-symbols-outlined text-[19px] text-sky-700">update</span>
+              <span id="step3RescheduleText">Reprogramando turno actual...</span>
+            </div>
+            <span class="text-[11px] font-bold text-sky-800 shrink-0">Liberará el lugar anterior</span>
+          </div>
+
+          <!-- Resumen dual compacto: Clase + Socio -->
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-3 bg-[#F4F6FC] p-2.5 rounded-xl border border-slate-200">
+            <div class="flex items-center gap-3 bg-white px-3.5 py-2 rounded-lg border border-slate-200/80">
+              <span id="step3ClassEmoji" class="text-xl shrink-0">🪷</span>
+              <div class="min-w-0 flex-1">
+                <span class="text-[10px] font-extrabold uppercase tracking-wider text-[#006B4D] block">Actividad</span>
+                <p id="step3ClassName" class="text-sm font-extrabold text-[#17263B] truncate m-0">Pilates Reformer</p>
+                <p id="step3ClassMeta" class="text-xs font-bold text-slate-500 truncate m-0">Lun a Sáb · Estudio Pilates</p>
+              </div>
+            </div>
+
+            <div class="flex items-center justify-between gap-2 bg-white px-3.5 py-2 rounded-lg border border-slate-200/80">
+              <div class="min-w-0">
+                <span class="text-[10px] font-extrabold uppercase tracking-wider text-slate-500 block">Socio seleccionado</span>
+                <p id="step3SocioName" class="text-sm font-extrabold text-[#17263B] truncate m-0">Juan Pérez</p>
+                <p id="step3SocioMeta" class="text-xs font-bold text-slate-600 truncate m-0">Máx. 3/sem · Cuota hasta 05/06/2025</p>
+              </div>
+              <span class="px-2.5 py-0.5 rounded-md bg-emerald-100 text-[#006B4D] text-[11px] font-extrabold shrink-0">Habilitado</span>
+            </div>
+          </div>
+
+          <!-- FILA PRINCIPAL DE 3 COLUMNAS: 1. MODALIDAD | 2. FECHAS (DESDE/HASTA) | 3. HORARIO -->
+          <div class="grid grid-cols-1 lg:grid-cols-12 gap-3 items-end">
+
+            <!-- COLUMNA 1 (4 cols): 1. MODALIDAD -->
+            <div class="lg:col-span-4">
+              <span class="block text-xs font-extrabold uppercase tracking-wider text-[#17263B] mb-1.5">
+                1. Modalidad
+              </span>
+              <div id="step3ModalityTabs" class="grid grid-cols-3 gap-1 bg-[#F4F6FC] p-1 rounded-xl border border-slate-300 h-11">
+                <button type="button" data-modality="dia" class="mod-tab h-full px-2 rounded-lg text-xs sm:text-sm font-extrabold bg-[#008F65] text-white cursor-pointer">
+                  Por día
+                </button>
+                <button type="button" data-modality="semanal" class="mod-tab h-full px-2 rounded-lg text-xs sm:text-sm font-extrabold text-[#17263B] cursor-pointer">
+                  Semanal
+                </button>
+                <button type="button" data-modality="mensual" class="mod-tab h-full px-2 rounded-lg text-xs sm:text-sm font-extrabold text-[#17263B] cursor-pointer">
+                  Mensual
+                </button>
+              </div>
+            </div>
+
+            <!-- COLUMNA 2 (5 cols): 2. FECHAS (HUECOS DESDE Y HASTA POR SEPARADO + CALENDARIO EMERGENTE) -->
+            <div class="lg:col-span-5 relative">
+
+              <!-- 2A. Por día (1 fecha) -->
+              <div id="dateControlDia">
+                <label class="block text-xs font-extrabold uppercase tracking-wider text-[#17263B] mb-1.5">
+                  2. Fecha
+                </label>
+                <button
+                  id="btnToggleCalendarDia"
+                  type="button"
+                  class="w-full h-11 flex items-center justify-between px-3.5 bg-[#F4F6FC] hover:bg-slate-100 border border-slate-300 rounded-xl text-sm font-extrabold text-[#17263B] cursor-pointer">
+                  <span id="labelSelectedDateDia">Jueves 22/05/2025</span>
+                  <span class="material-symbols-outlined text-[19px] text-[#008F65]">calendar_month</span>
+                </button>
+              </div>
+
+              <!-- 2B. Semanal (Desde y Hasta por separado) -->
+              <div id="dateControlSemanal" class="hidden grid grid-cols-2 gap-2">
+                <div>
+                  <label class="block text-xs font-extrabold uppercase tracking-wider text-[#17263B] mb-1.5">Desde</label>
+                  <button
+                    id="btnSemanalDesde"
+                    type="button"
+                    class="w-full h-11 flex items-center justify-between px-3 bg-[#F4F6FC] hover:bg-slate-100 border border-slate-300 rounded-xl text-xs sm:text-sm font-extrabold text-[#17263B] cursor-pointer">
+                    <span id="labelSemanalDesde">21/05/2025</span>
+                    <span class="material-symbols-outlined text-[18px] text-[#008F65]">calendar_month</span>
+                  </button>
+                </div>
+                <div>
+                  <label class="block text-xs font-extrabold uppercase tracking-wider text-[#17263B] mb-1.5">Hasta</label>
+                  <button
+                    id="btnSemanalHasta"
+                    type="button"
+                    class="w-full h-11 flex items-center justify-between px-3 bg-[#F4F6FC] hover:bg-slate-100 border border-slate-300 rounded-xl text-xs sm:text-sm font-extrabold text-[#17263B] cursor-pointer">
+                    <span id="labelSemanalHasta">27/05/2025</span>
+                    <span class="material-symbols-outlined text-[18px] text-[#008F65]">calendar_month</span>
+                  </button>
+                </div>
+              </div>
+
+              <!-- 2C. Mensual (Desde y Hasta por separado; ambos abren el calendario desplegable) -->
+              <div id="dateControlMensual" class="hidden grid grid-cols-2 gap-2">
+                <div>
+                  <label class="block text-xs font-extrabold uppercase tracking-wider text-[#17263B] mb-1.5">Desde</label>
+                  <button
+                    id="btnMensualDesde"
+                    type="button"
+                    class="w-full h-11 flex items-center justify-between px-3 bg-[#F4F6FC] hover:bg-slate-100 border border-slate-300 rounded-xl text-xs sm:text-sm font-extrabold text-[#17263B] cursor-pointer">
+                    <span id="labelMensualDesde">21/05/2025</span>
+                    <span class="material-symbols-outlined text-[18px] text-[#008F65]">calendar_month</span>
+                  </button>
+                </div>
+                <div>
+                  <label class="block text-xs font-extrabold uppercase tracking-wider text-[#17263B] mb-1.5">Hasta</label>
+                  <button
+                    id="btnMensualHasta"
+                    type="button"
+                    class="w-full h-11 flex items-center justify-between px-3 bg-[#F4F6FC] hover:bg-slate-100 border border-slate-300 rounded-xl text-xs sm:text-sm font-extrabold text-[#17263B] cursor-pointer">
+                    <span id="labelMensualHasta">20/06/2025</span>
+                    <span class="material-symbols-outlined text-[18px] text-[#008F65]">edit_calendar</span>
+                  </button>
+                </div>
+              </div>
+
+              <!-- CALENDARIO EMERGENTE DESPLEGABLE (OCULTO POR DEFECTO) -->
+              <div
+                id="floatingCalendarPopover"
+                class="hidden absolute left-0 top-full mt-2 z-40 w-full sm:w-[330px] bg-white rounded-2xl shadow-2xl border-2 border-slate-200 p-3.5 space-y-2.5">
+                <div class="flex items-center justify-between pb-2 border-b border-slate-100">
+                  <button type="button" id="calPrevMonthBtn" class="p-1 rounded-lg hover:bg-slate-100 text-[#17263B] cursor-pointer">
+                    <span class="material-symbols-outlined text-[20px]">chevron_left</span>
+                  </button>
+                  <span id="calMonthYearLabel" class="text-sm font-extrabold text-[#17263B] capitalize">Mayo 2025</span>
+                  <div class="flex items-center gap-1">
+                    <button type="button" id="calNextMonthBtn" class="p-1 rounded-lg hover:bg-slate-100 text-[#17263B] cursor-pointer">
+                      <span class="material-symbols-outlined text-[20px]">chevron_right</span>
+                    </button>
+                    <button type="button" id="calClosePopoverBtn" class="p-1 rounded-lg hover:bg-rose-50 text-slate-500 hover:text-rose-600 cursor-pointer" title="Cerrar calendario">
+                      <span class="material-symbols-outlined text-[18px]">close</span>
+                    </button>
+                  </div>
+                </div>
+
+                <div class="grid grid-cols-7 gap-1 text-center text-[11px] font-extrabold text-slate-500">
+                  <span>Do</span><span>Lu</span><span>Ma</span><span>Mi</span><span>Ju</span><span>Vi</span><span>Sá</span>
+                </div>
+
+                <div id="calDaysGrid" class="grid grid-cols-7 gap-1 text-center"></div>
+
+                <div class="pt-2 border-t border-slate-100 flex flex-wrap items-center justify-between gap-2 text-[10px] font-extrabold text-slate-600">
+                  <span class="flex items-center gap-1"><span class="w-2 h-2 rounded-full bg-[#008F65]"></span> Disponible</span>
+                  <span class="flex items-center gap-1"><span class="w-2 h-2 rounded-full bg-amber-500"></span> Fuera de cuota</span>
+                  <span class="flex items-center gap-1"><span class="w-2 h-2 rounded-full bg-indigo-500"></span> Turno lleno (Espera)</span>
+                  <span class="flex items-center gap-1"><span class="w-2 h-2 rounded-full bg-slate-300"></span> Sin clase</span>
+                </div>
+              </div>
+            </div>
+
+            <!-- COLUMNA 3 (3 cols): 3. HORARIOS DISPONIBLES EN LISTA DESPLEGABLE -->
+            <div class="lg:col-span-3">
+              <label for="step3ShiftSelect" class="block text-xs font-extrabold uppercase tracking-wider text-[#17263B] mb-1.5">
+                3. Horario
+              </label>
+              <select
+                id="step3ShiftSelect"
+                class="w-full h-11 px-3 bg-[#F4F6FC] border border-slate-300 rounded-xl text-xs sm:text-sm font-extrabold text-[#17263B] focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#008F65] cursor-pointer">
+                <!-- Opciones generadas dinámicamente con cupos y conflictos -->
+              </select>
+            </div>
+
+          </div>
+
+          <!-- FILA 2 (SOLO EN SEMANAL): DÍAS DE CURSADA + ATAJOS DE PERÍODO -->
+          <div id="extraControlSemanal" class="hidden bg-[#F4F6FC] px-4 py-2.5 rounded-xl border border-slate-200 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
+            <div class="flex flex-wrap items-center gap-2">
+              <span class="text-xs font-extrabold uppercase tracking-wider text-[#17263B]">Días de cursada</span>
+              <button type="button" id="btnPresetProx7" class="px-2 py-0.5 rounded bg-emerald-50 text-[#006B4D] border border-emerald-200 text-[11px] font-extrabold cursor-pointer">Próx. 7 días</button>
+              <button type="button" id="btnPresetProxSem" class="px-2 py-0.5 rounded bg-white text-[#17263B] border border-slate-200 text-[11px] font-extrabold cursor-pointer">Próx. semana</button>
+            </div>
+            <div id="semanalDaysPills" class="grid grid-cols-6 gap-1.5 sm:min-w-[330px]"></div>
+          </div>
+
+          <!-- FILA 2 (SOLO EN MENSUAL): DÍAS DE CURSADA DEL MES -->
+          <div id="extraControlMensual" class="hidden bg-[#F4F6FC] px-4 py-2.5 rounded-xl border border-slate-200 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
+            <div>
+              <span class="text-xs font-extrabold uppercase tracking-wider text-[#17263B] block">Días de cursada del mes</span>
+              <span class="text-[11px] font-bold text-slate-500">Activá días fijos o elegí fechas puntuales en el calendario</span>
+            </div>
+            <div id="mensualQuickWeekdays" class="grid grid-cols-6 gap-1.5 sm:min-w-[330px]"></div>
+          </div>
+
+          <!-- Alerta de conflictos o exceso de límite semanal -->
+          <div id="step3ConflictAlert" class="hidden px-4 py-2 rounded-xl bg-rose-50 border-2 border-rose-200 text-rose-900 text-xs sm:text-sm font-extrabold flex items-center gap-2"></div>
+
+          <!-- FILA 3: VISTA PREVIA DE RESERVAS A GENERAR -->
+          <div class="rounded-xl bg-[#F4F6FC] border border-slate-200 px-4 py-3 space-y-2">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div class="flex items-center gap-2">
+                <span class="text-xs sm:text-sm font-extrabold text-[#17263B]">Vista previa de inscripción</span>
+                <span id="step3PreviewTotalBadge" class="px-2.5 py-0.5 rounded-full bg-[#17263B] text-white text-xs font-extrabold">0 reservas</span>
+              </div>
+              <div id="step3PreviewStatusBreakdown" class="flex flex-wrap items-center gap-1.5 text-xs font-extrabold"></div>
+            </div>
+
+            <div id="step3PreviewList" class="flex flex-wrap gap-1.5 max-h-24 overflow-y-auto"></div>
+
+            <p id="step3ProvisionalNotice" class="hidden text-[11px] font-extrabold text-amber-900 bg-amber-100/80 border border-amber-300 rounded-lg px-3 py-1.5 m-0">
+              ⚠ Las fechas posteriores a la cobertura de la cuota actual quedarán en estado PROVISIONAL (Pendiente de pago). Si no regulariza su cuota antes del vencimiento, se cancelarán liberando el cupo.
+            </p>
+            <p id="step3WaitlistNotice" class="hidden text-[11px] font-extrabold text-indigo-950 bg-indigo-100/80 border border-indigo-300 rounded-lg px-3 py-1.5 m-0">
+              ⏳ El turno seleccionado está completo. El socio ingresará en LISTA DE ESPERA por orden de llegada y pasará a confirmada automáticamente si se libera un cupo.
+            </p>
+          </div>
+        </div>
+
+        <!-- PIE COMPARTIDO DE NAVEGACIÓN (Volver a la izquierda | Siguiente / Inscribir socio a la derecha) -->
+        <footer class="px-6 py-3.5 bg-[#F4F6FC] border-t border-slate-200 rounded-b-2xl flex items-center justify-between gap-3">
+          <div>
+            <button
+              id="wizardBackBtn"
+              type="button"
+              class="hidden inline-flex items-center gap-1.5 px-5 py-2.5 text-sm font-extrabold text-[#17263B] bg-white border border-slate-300 hover:bg-slate-100 rounded-xl transition-colors cursor-pointer">
+              <span class="material-symbols-outlined text-[18px]">arrow_back</span>
+              <span>Volver</span>
+            </button>
+          </div>
+
+          <div class="flex items-center gap-4">
+
+            <button
+              id="wizardNextBtn"
+              type="button"
+              disabled
+              class="inline-flex items-center gap-1.5 px-6 py-2.5 text-sm sm:text-base font-extrabold bg-[#008F65] hover:bg-[#006B4D] disabled:opacity-40 disabled:pointer-events-none text-white rounded-xl shadow-sm transition-all cursor-pointer">
+              <span id="wizardNextBtnLabel">Siguiente</span>
+              <span id="wizardNextBtnIcon" class="material-symbols-outlined text-[18px]">arrow_forward</span>
+            </button>
+          </div>
+        </footer>
+
+      </div>
+    </div>
+  </div>
+
+  <!-- =========================================================================
+       MODAL INFORMATIVO: VER DETALLES DE LA CLASE + FILTRO POR FECHA Y HORARIO
+       ========================================================================= -->
+  <div id="detailsModal" role="dialog" aria-modal="true" class="fixed inset-0 z-[70] overflow-y-auto hidden">
+    <div id="detailsModalBackdrop" class="fixed inset-0 bg-slate-950/60 backdrop-blur-sm transition-opacity"></div>
+    <div class="flex min-h-full items-center justify-center p-4 sm:p-6">
+      <div class="relative w-[95vw] max-w-[720px] rounded-2xl bg-white text-left shadow-2xl overflow-hidden border border-slate-200">
+        <div class="relative h-64 sm:h-72 bg-slate-900">
+          <img id="detailImage" src="" alt="Clase" class="w-full h-full object-cover object-center" />
+          <div class="absolute inset-0 bg-gradient-to-t from-black/85 via-black/25 to-transparent"></div>
+          <button id="closeDetailModalBtn" type="button" class="absolute top-3 right-3 p-1.5 bg-white/90 text-black rounded-full cursor-pointer">
+            <span class="material-symbols-outlined text-[20px] text-black">close</span>
+          </button>
+          <div class="absolute bottom-4 left-6 text-white">
+            <span id="detailCategory" class="px-3 py-0.5 rounded-full text-xs font-extrabold bg-[#008F65] text-white inline-block mb-1">Categoría</span>
+            <h3 id="detailTitle" class="text-xl font-extrabold text-white leading-tight m-0">Título</h3>
+          </div>
+        </div>
+
+        <div class="p-5 space-y-3 text-sm">
+          <p id="detailDescription" class="text-slate-700 font-semibold leading-relaxed m-0"></p>
+
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 text-xs">
+            <div class="bg-[#F4F6FC] p-3 rounded-xl border border-slate-200">
+              <span class="text-slate-500 block font-bold">Profesor a cargo</span>
+              <span id="detailTrainer" class="font-extrabold text-[#17263B] text-sm mt-0.5 block"></span>
+            </div>
+            <div class="bg-[#F4F6FC] p-3 rounded-xl border border-slate-200">
+              <span class="text-slate-500 block font-bold">Días y horario</span>
+              <span id="detailTime" class="font-extrabold text-[#17263B] mt-0.5 block"></span>
+            </div>
+            <div class="bg-[#F4F6FC] p-3 rounded-xl border border-slate-200">
+              <span class="text-slate-500 block font-bold">Cupos (Solo lectura)</span>
+              <span id="detailSpots" class="font-extrabold text-[#006B4D] mt-0.5 block"></span>
+            </div>
+          </div>
+
+          <div class="space-y-2.5">
+            <!-- Filtro compacto por Fecha y Horario -->
+            <div class="bg-[#F4F6FC] p-2.5 rounded-xl border border-slate-200 flex flex-wrap items-center justify-between gap-2">
+              <div class="flex flex-wrap items-center gap-2 flex-1">
+                <select
+                  id="detailFilterDate"
+                  aria-label="Filtrar nómina por fecha"
+                  class="py-1.5 px-2.5 bg-white border border-slate-300 rounded-lg text-xs font-extrabold text-[#17263B] focus:outline-none focus:ring-2 focus:ring-[#008F65] cursor-pointer">
+                  <option value="all">Todas las fechas</option>
+                </select>
+
+                <select
+                  id="detailFilterShift"
+                  aria-label="Filtrar nómina por horario"
+                  class="py-1.5 px-2.5 bg-white border border-slate-300 rounded-lg text-xs font-extrabold text-[#17263B] focus:outline-none focus:ring-2 focus:ring-[#008F65] cursor-pointer">
+                  <option value="all">Todos los horarios</option>
+                </select>
+
+                <button
+                  id="btnDetailClearFilters"
+                  type="button"
+                  class="hidden text-[11px] font-extrabold text-[#006B4D] hover:underline px-1.5 cursor-pointer">
+                  Ver todo
+                </button>
+              </div>
+
+              <span id="detailSessionSpotBadge" class="text-[11px] font-extrabold px-2.5 py-1 rounded-lg bg-white border border-slate-200 text-[#17263B] shrink-0">
+                Capacidad: 12 cupos/turno
+              </span>
+            </div>
+
+            <!-- Pestañas: Inscriptos vs Lista de Espera -->
+            <div class="flex items-center justify-between gap-2 border-b border-slate-200 pb-2">
+              <div class="flex items-center gap-1.5" id="detailRosterTabs">
+                <button
+                  id="tabDetailInscriptos"
+                  type="button"
+                  data-detail-tab="inscriptos"
+                  class="px-3 py-1 rounded-lg text-xs font-extrabold bg-[#008F65] text-white cursor-pointer">
+                  Inscriptos (<span id="countDetailInscriptos">0</span>)
+                </button>
+                <button
+                  id="tabDetailEspera"
+                  type="button"
+                  data-detail-tab="espera"
+                  class="px-3 py-1 rounded-lg text-xs font-extrabold bg-[#F4F6FC] text-[#17263B] border border-slate-200 cursor-pointer">
+                  Lista de espera (<span id="countDetailEspera">0</span>)
+                </button>
+              </div>
+              <span class="text-[11px] font-bold text-slate-500">Orden FIFO por fecha y turno</span>
+            </div>
+
+            <div id="detailEnrolledList" class="max-h-44 overflow-y-auto space-y-1.5 pr-1"></div>
+          </div>
+        </div>
+
+        <footer class="px-6 py-3.5 bg-[#F4F6FC] border-t border-slate-200 flex items-center justify-between">
+          <span class="text-xs font-extrabold text-slate-600">Oeste Fitness · Sede San Justo</span>
+          <button id="detailActionEnrollBtn" type="button" class="px-5 py-2 text-xs sm:text-sm font-extrabold rounded-xl bg-[#008F65] text-white hover:bg-[#006B4D] transition-colors cursor-pointer">
+            Inscribir socio en esta clase
+          </button>
+        </footer>
+      </div>
+    </div>
+  </div>
+
+  <!-- =========================================================================
+       MODAL DE MOTIVO DE BAJA (AUDITORÍA)
+       ========================================================================= -->
+  <div id="cancelReasonModal" role="dialog" aria-modal="true" aria-labelledby="cancelModalTitle" class="fixed inset-0 z-[80] overflow-y-auto hidden">
+    <div id="cancelModalBackdrop" class="fixed inset-0 bg-slate-950/60 backdrop-blur-sm"></div>
+    <div class="flex min-h-full items-center justify-center p-4">
+      <div class="relative w-full max-w-md rounded-2xl bg-white shadow-2xl border border-slate-200 overflow-hidden">
+        <header class="px-5 py-4 border-b border-slate-200 flex items-center justify-between">
+          <div class="flex items-center gap-2.5">
+            <div class="w-9 h-9 rounded-full bg-rose-100 text-rose-700 flex items-center justify-center shrink-0">
+              <span class="material-symbols-outlined text-[20px]">event_busy</span>
+            </div>
+            <div>
+              <h3 id="cancelModalTitle" class="text-base font-extrabold text-[#17263B] leading-tight m-0">Confirmar baja de reserva</h3>
+              <p class="text-[11px] font-bold text-slate-500 m-0">Quedará registrada en auditoría sin borrar historial</p>
+            </div>
+          </div>
+          <button id="closeCancelModalBtn" type="button" class="p-1 rounded-lg text-slate-500 hover:text-[#17263B] cursor-pointer">
+            <span class="material-symbols-outlined text-[20px]">close</span>
+          </button>
+        </header>
+
+        <div class="p-5 space-y-3.5">
+          <div id="cancelTargetSummary" class="p-3 rounded-xl bg-[#F4F6FC] border border-slate-200 text-xs font-extrabold text-[#17263B]"></div>
+
+          <div>
+            <span class="block text-xs font-extrabold uppercase tracking-wider text-[#17263B] mb-2">Motivo de la baja</span>
+            <div id="cancelReasonOptions" class="grid grid-cols-2 gap-2">
+              <button type="button" data-reason="Pedido del socio" class="cancel-reason-pill py-2 px-3 rounded-xl text-xs font-extrabold bg-[#17263B] text-white border border-[#17263B] cursor-pointer text-left">
+                Pedido del socio
+              </button>
+              <button type="button" data-reason="Cambio de horario" class="cancel-reason-pill py-2 px-3 rounded-xl text-xs font-extrabold bg-[#F4F6FC] text-[#17263B] border border-slate-200 cursor-pointer text-left">
+                Cambio de horario
+              </button>
+              <button type="button" data-reason="Cancelación por club" class="cancel-reason-pill py-2 px-3 rounded-xl text-xs font-extrabold bg-[#F4F6FC] text-[#17263B] border border-slate-200 cursor-pointer text-left">
+                Cancelación por club
+              </button>
+              <button type="button" data-reason="Aviso de inasistencia" class="cancel-reason-pill py-2 px-3 rounded-xl text-xs font-extrabold bg-[#F4F6FC] text-[#17263B] border border-slate-200 cursor-pointer text-left">
+                Aviso de inasistencia
+              </button>
+            </div>
+          </div>
+
+          <div>
+            <label for="cancelNoteInput" class="block text-xs font-extrabold uppercase tracking-wider text-[#17263B] mb-1">
+              Observación (opcional)
+            </label>
+            <input
+              id="cancelNoteInput"
+              type="text"
+              placeholder="Ej: Avisó por WhatsApp a las 15:30..."
+              class="w-full px-3 py-2 bg-[#F4F6FC] border border-slate-300 rounded-xl text-xs font-bold text-[#17263B] placeholder:text-slate-400 focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#008F65]" />
+          </div>
+        </div>
+
+        <footer class="px-5 py-3.5 bg-[#F4F6FC] border-t border-slate-200 flex items-center justify-between gap-2">
+          <button id="cancelModalBackBtn" type="button" class="px-4 py-2 rounded-xl bg-white border border-slate-300 text-xs font-extrabold text-[#17263B] cursor-pointer">
+            Volver
+          </button>
+          <button id="confirmCancelReasonBtn" type="button" class="px-5 py-2 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs font-extrabold shadow-sm cursor-pointer">
+            Confirmar baja
+          </button>
+        </footer>
+      </div>
+    </div>
+  </div>
+
+  <!-- =========================================================================
+       NOTIFICACIÓN TOAST FLOTANTE (CON ACCIÓN WHATSAPP AL PROMOVER)
+       ========================================================================= -->
+  <div id="toastNotification" class="fixed bottom-5 right-5 z-[90] transform translate-y-24 opacity-0 pointer-events-none transition-all duration-300 flex flex-col gap-2.5 bg-[#17263B] text-white px-4 py-3.5 rounded-2xl shadow-2xl border border-slate-700 max-w-md">
+    <div class="flex items-start justify-between gap-3">
+      <div class="flex items-start gap-3">
+        <div id="toastIconContainer" class="w-8 h-8 rounded-lg bg-emerald-500/20 text-emerald-400 flex items-center justify-center shrink-0 mt-0.5"></div>
+        <div>
+          <p id="toastTitle" class="text-sm font-extrabold text-white m-0">Operación exitosa</p>
+          <p id="toastMessage" class="text-xs font-semibold text-slate-300 mt-0.5 m-0"></p>
+        </div>
+      </div>
+      <button id="toastCloseBtn" type="button" aria-label="Cerrar aviso" class="text-slate-400 hover:text-white p-0.5 cursor-pointer shrink-0">
+        <span class="material-symbols-outlined text-[18px]">close</span>
+      </button>
+    </div>
+    <div id="toastActionWrap" class="hidden pt-2 border-t border-slate-700/80 flex flex-col gap-1.5"></div>
+  </div>
+{% endblock modals %}
+
+{% block extra_js %}
+  <script src="{% static 'js/clases_reservas.js' %}"></script>
+{% endblock extra_js %}

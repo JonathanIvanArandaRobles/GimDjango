@@ -10,7 +10,8 @@ from .models import (
     Resena,
     PreguntaFrecuente,
     FotoInstalacion,
-    FotoComunidad
+    FotoComunidad,
+    ConsultaContacto,
 )
 
 # 1. Beneficios anidados dentro de cada Plan
@@ -113,3 +114,20 @@ class PreguntaFrecuenteAdmin(admin.ModelAdmin):
     list_display = ('pregunta', 'columna')
     list_filter = ('columna',)
     search_fields = ('pregunta', 'respuesta')
+    
+    
+
+@admin.register(ConsultaContacto)
+class ConsultaContactoAdmin(admin.ModelAdmin):
+    # Qué columnas mostrar en la tabla principal
+    list_display = ('nombre', 'email', 'asunto', 'fecha')
+    # Filtro lateral para buscar por fecha
+    list_filter = ('fecha',)
+    # Barra de búsqueda
+    search_fields = ('nombre', 'apellido', 'email', 'asunto', 'mensaje')
+    # Hacemos que todos los campos sean de solo lectura
+    readonly_fields = ('nombre', 'apellido', 'celular', 'email', 'asunto', 'mensaje', 'fecha')
+    
+    # Esto desactiva el botón de "Añadir" una consulta manual desde el panel
+    def has_add_permission(self, request):
+        return False

@@ -1,0 +1,1260 @@
+{% extends 'base_gerente.html' %}
+{% load static %}
+
+{% block title %}Oeste Club - Kiosco / Gestión de Inventario{% endblock %}
+
+{% block extra_head %}
+  <!-- Google Fonts: Plus Jakarta Sans & JetBrains Mono -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <!-- Font Awesome 6 Icons -->
+  <link crossorigin="anonymous" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" rel="stylesheet" />
+
+  <style>
+    .font-mono-tech {
+      font-family: 'JetBrains Mono', monospace;
+    }
+
+    /* Scrollbars personalizados estilo Light SaaS */
+    ::-webkit-scrollbar {
+      width: 8px;
+      height: 8px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #f1f5f9;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #cbd5e1;
+      border-radius: 9999px;
+      border: 2px solid #f1f5f9;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #94a3b8;
+    }
+
+    /* Animación suave para modales y tarjetas */
+    @keyframes fadeInScale {
+      from { opacity: 0; transform: scale(0.97) translateY(6px); }
+      to { opacity: 1; transform: scale(1) translateY(0); }
+    }
+    .animate-modal {
+      animation: fadeInScale 0.2s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+  </style>
+{% endblock %}
+
+{% block content %}
+<!-- Contenedor principal con min-h-0 para permitir scroll interno -->
+<div class="flex-1 flex flex-col h-full min-h-0 overflow-hidden min-w-0 w-full bg-slate-50 text-slate-900 antialiased selection:bg-emerald-500 selection:text-white">
+
+
+  <!-- ========================================================================= -->
+  <!-- ÁREA DE TRABAJO PRINCIPAL FULL-WIDTH (1600PX CON SCROLL FLUIDO)           -->
+  <!-- ========================================================================= -->
+  <main class="flex-1 overflow-y-auto min-h-0 px-4 sm:px-8 py-6 bg-slate-50" aria-label="Gestión de Kiosco">
+    <div class="max-w-[1600px] mx-auto space-y-6 pb-16">
+
+      <!-- Mensajes de feedback del Backend Django -->
+      {% if messages %}
+        <section class="space-y-2" aria-label="Notificaciones del sistema">
+          {% for message in messages %}
+            <div class="flex items-center gap-2.5 px-4 py-3 rounded-2xl {% if message.tags == 'error' %}bg-rose-50 border-rose-200 text-rose-700{% elif message.tags == 'warning' %}bg-amber-50 border-amber-200 text-amber-800{% else %}bg-emerald-50 border-emerald-200 text-emerald-800{% endif %} border text-xs font-bold shadow-xs">
+              <i class="fa-solid {% if message.tags == 'error' %}fa-circle-exclamation{% elif message.tags == 'warning' %}fa-triangle-exclamation{% else %}fa-circle-check{% endif %} text-sm"></i>
+              <span>{{ message }}</span>
+            </div>
+          {% endfor %}
+        </section>
+      {% endif %}
+
+      <!-- ===================================================================== -->
+      <!-- 1. CABECERA PRINCIPAL EN 1 FILA LIMPIA (BOTÓN NUEVO JUNTO AL MENÚ)    -->
+      <!-- ===================================================================== -->
+      <header class="bg-white border border-slate-300 rounded-3xl p-6 shadow-[0_4px_20px_rgba(15,23,42,0.08)] flex flex-col sm:flex-row sm:items-center justify-between gap-4">        
+        <!-- Izquierda: Ícono de Tienda + Título y Subtítulo Dinámicos -->
+        <div class="flex items-start sm:items-center gap-4">
+          <div class="w-14 h-14 rounded-2xl bg-emerald-50 border border-emerald-200/80 text-emerald-600 flex items-center justify-center text-2xl shadow-2xs shrink-0">
+            <i class="fa-solid fa-store"></i>
+          </div>
+          <div class="space-y-1">
+            <h1 id="header-main-title" class="text-xl sm:text-2xl font-extrabold text-slate-900 tracking-tight leading-tight">
+              Gestión de Inventario
+            </h1>
+            <p id="header-main-subtitle" class="text-xs sm:text-sm text-slate-500 font-medium">
+              Control de stock y costo de los productos del kiosco
+            </p>
+          </div>
+        </div>
+
+        <!-- Derecha: Botón Acción Principal (+ Nuevo Producto / Proveedor) a la izquierda del Botón Hamburguesa -->
+        <div class="flex items-center gap-3 self-end sm:self-auto shrink-0">
+          <button type="button" id="mainActionBtn" onclick="accionPrincipalHeader()" class="px-5 py-2.5 rounded-2xl bg-emerald-600 hover:bg-emerald-500 text-white font-black text-xs transition flex items-center gap-2 shadow-md shadow-emerald-600/20 active:scale-95 cursor-pointer">
+            <i class="fa-solid fa-plus text-xs"></i>
+            <span id="mainActionBtnLabel">Nuevo Producto</span>
+          </button>
+
+          <!-- Botón Hamburguesa (Controlado por menu_lateral_common.js de base_gerente.html) -->
+          <button id="hamburger-btn" type="button" class="flex items-center justify-center w-11 h-11 rounded-2xl border border-slate-200 bg-slate-50 hover:bg-slate-100 text-slate-700 hover:text-emerald-700 transition shadow-2xs active:scale-95 cursor-pointer shrink-0" title="Abrir menú lateral" aria-label="Abrir menú lateral">
+            <svg id="hamburger-icon" class="w-5 h-5 transition-transform duration-200" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16"></path>
+            </svg>
+          </button>
+        </div>
+
+      </header>
+
+      <!-- ===================================================================== -->
+      <!-- 1. TARJETAS DE INDICADORES FINANCIEROS & STOCK (KPIs EN TIEMPO REAL)  -->
+      <!-- ===================================================================== -->
+      <section aria-label="Métricas de Inventario" class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
+        
+        <!-- KPI 1: Catálogo & Unidades -->
+        <article class="bg-white border border-slate-300 rounded-3xl p-5 flex items-center justify-between shadow-[0_4px_20px_rgba(15,23,42,0.08)] hover:shadow-md transition">
+          <div class="space-y-1">
+            <span class="text-[11px] font-mono-tech uppercase tracking-wider text-slate-500 font-bold block">Catálogo Registrado</span>
+            <div class="flex items-baseline gap-2">
+              <span id="kpi-total-productos" class="text-2xl font-black text-slate-900 font-mono-tech">{{ total_productos|default:0 }}</span>
+              <span class="text-xs text-slate-500 font-semibold">SKUs (<span id="kpi-productos-activos">{{ productos_activos|default:0 }}</span> activos)</span>
+            </div>
+            <p id="kpi-total-unidades" class="text-xs text-emerald-600 font-mono-tech font-bold">0 unidades físicas en salón</p>
+          </div>
+          <div class="w-12 h-12 rounded-2xl bg-emerald-50 border border-emerald-200 text-emerald-600 flex items-center justify-center text-xl shrink-0">
+            <i class="fa-solid fa-boxes-stacked"></i>
+          </div>
+        </article>
+
+        <!-- KPI 2: Valorización a Precio de Venta -->
+        <article class="bg-white border border-slate-300 rounded-3xl p-5 flex items-center justify-between shadow-[0_4px_20px_rgba(15,23,42,0.08)] hover:shadow-md transition">
+          <div class="space-y-1">
+            <span class="text-[11px] font-mono-tech uppercase tracking-wider text-slate-500 font-bold block">Valorización Venta</span>
+            <div class="flex items-baseline gap-2">
+              <span id="kpi-valorizacion-stock" class="text-2xl font-black text-emerald-600 font-mono-tech">$ {{ valorizacion_total|default:0|floatformat:0 }}</span>
+            </div>
+            <p id="kpi-valor-costo" class="text-xs text-slate-500 font-mono-tech font-medium">Costo inmovilizado: $ 0</p>
+          </div>
+          <div class="w-12 h-12 rounded-2xl bg-teal-50 border border-teal-200 text-teal-600 flex items-center justify-center text-xl shrink-0">
+            <i class="fa-solid fa-sack-dollar"></i>
+          </div>
+        </article>
+
+        <!-- KPI 3: Margen Promedio del Kiosco -->
+        <article class="bg-white border border-slate-300 rounded-3xl p-5 flex items-center justify-between shadow-[0_4px_20px_rgba(15,23,42,0.08)] hover:shadow-md transition">
+          <div class="space-y-1">
+            <span class="text-[11px] font-mono-tech uppercase tracking-wider text-slate-500 font-bold block">Rentabilidad Media</span>
+            <div class="flex items-baseline gap-2">
+              <span id="kpi-margen-promedio" class="text-2xl font-black text-slate-900 font-mono-tech">+0.0%</span>
+              <span class="text-xs text-emerald-600 font-bold">sobre costo</span>
+            </div>
+            <p id="kpi-ganancia-neta" class="text-xs text-slate-500 font-mono-tech font-medium">Ganancia proyectada: $ 0</p>
+          </div>
+          <div class="w-12 h-12 rounded-2xl bg-purple-50 border border-purple-200 text-purple-600 flex items-center justify-center text-xl shrink-0">
+            <i class="fa-solid fa-chart-line"></i>
+          </div>
+        </article>
+
+        <!-- KPI 4: Alertas de Stock Crítico (Interactivo para filtrar) -->
+        <article onclick="filtrarPorStockCritico()" class="bg-white border-2 border-rose-200 hover:border-rose-400 rounded-3xl p-5 flex items-center justify-between shadow-xs hover:shadow-md cursor-pointer transition group">
+          <div class="space-y-1">
+            <div class="flex items-center gap-2">
+              <span class="text-[11px] font-mono-tech uppercase tracking-wider text-rose-600 font-bold block">Reposición Urgente</span>
+              <span class="w-2 h-2 rounded-full bg-rose-500 animate-ping"></span>
+            </div>
+            <div class="flex items-baseline gap-2">
+              <span id="kpi-stock-critico" class="text-2xl font-black text-rose-600 font-mono-tech">{{ stock_critico|default:0 }}</span>
+              <span class="text-xs text-rose-600 font-bold">productos críticos</span>
+            </div>
+            <p class="text-xs text-slate-500 group-hover:text-rose-600 transition flex items-center gap-1 font-medium">
+              <span>Clic para filtrar faltantes (bajo su mínimo)</span>
+              <i class="fa-solid fa-arrow-right text-[10px]"></i>
+            </p>
+          </div>
+          <div class="w-12 h-12 rounded-2xl bg-rose-50 border border-rose-200 text-rose-600 flex items-center justify-center text-xl group-hover:scale-110 transition-transform shrink-0">
+            <i class="fa-solid fa-triangle-exclamation"></i>
+          </div>
+        </article>
+
+      </section>
+
+      <!-- ===================================================================== -->
+      <!-- 3. BARRA DE FILTROS + FILA DE BUSCADOR CON CONMUTADORES A SU LADO     -->
+      <!-- ===================================================================== -->
+      <section aria-label="Controles de filtrado y navegación" class="space-y-4">
+
+        <!-- FILA 1: TODOS LOS FILTROS EN UNA MISMA FILA ENCIMA DEL BUSCADOR -->
+        <!-- Filtros de Productos -->
+        <div id="filters-products-bar" class="bg-white border border-slate-300 rounded-3xl p-4 flex flex-col xl:flex-row xl:items-center justify-between gap-4 shadow-[0_4px_20px_rgba(15,23,42,0.08)]">
+          <div class="w-full xl:w-72">
+            <select id="select-filtro-categoria" onchange="setFiltroCategoria(this.value)" class="w-full bg-slate-50 border border-slate-200 focus:bg-white focus:border-emerald-500 rounded-full pl-4 pr-10 py-2 text-xs font-bold text-slate-700 focus:outline-none cursor-pointer shadow-2xs">
+              <option value="TODOS">Categoría: Todas</option>
+              <option value="suplementos">💊 Suplementos &amp; Proteínas</option>
+              <option value="snacks">🍫 Snacks &amp; Barras</option>
+              <option value="bebidas">🥤 Bebidas &amp; Hidratación</option>
+              <option value="lacteos">🥛 Lácteos &amp; Yogures</option>
+              <option value="accesorios">🧤 Accesorios Deportivos</option>
+            </select>
+          </div>
+
+          <div class="flex flex-wrap items-center gap-2.5">
+            <!-- Filtro Estado Stock -->
+            <select id="filter-estado" onchange="renderizarInventario()" class="bg-slate-50 border border-slate-200 focus:bg-white focus:border-emerald-500 rounded-full pl-4 pr-10 py-2 text-xs font-bold text-slate-700 focus:outline-none cursor-pointer shadow-2xs">
+              <option value="TODOS">Estado: Todos</option>
+              <option value="OK">🟢 En Stock Normal (≥ mínimo)</option>
+              <option value="CRITICO">🔴 Stock Crítico (bajo el mínimo)</option>
+              <option value="AGOTADO">⚫ Sin Stock (0 un.)</option>
+              <option value="INACTIVO">⚪ Inactivos</option>
+            </select>
+
+            <!-- Filtro Proveedor (Espacio ampliado + sincronizado con Django y tarjetas) -->
+            <!-- Filtro Proveedor Dinámico -->
+              <select id="filter-proveedor" onchange="renderizarInventario()" class="bg-slate-50 border border-slate-200 focus:bg-white focus:border-emerald-500 rounded-full pl-4 pr-10 py-2 text-xs font-bold text-slate-700 focus:outline-none cursor-pointer shadow-2xs min-w-[210px]">
+                <option value="TODOS">Proveedor: Todos</option>
+                {% for prov in proveedores %}
+                  <option value="{{ prov.razon_social }}">{{ prov.razon_social }}</option>
+                {% endfor %}
+              </select>
+
+            <!-- Ordenar por (Sin iconos en las primeras opciones) -->
+            <select id="sort-by" onchange="renderizarInventario()" class="bg-slate-50 border border-slate-200 focus:bg-white focus:border-emerald-500 rounded-full pl-4 pr-10 py-2 text-xs font-bold text-slate-700 focus:outline-none cursor-pointer shadow-2xs">
+              <option value="recientes">Orden: Destacados</option>
+              <option value="mas_vendidos">Más Vendidos Primero</option>
+              <option value="menos_vendidos">Menos Vendidos Primero</option>
+              <option value="stock_asc">Menor Stock Primero</option>
+              <option value="margen_desc">Mayor % Margen</option>
+              <option value="precio_desc">Mayor Precio Venta</option>
+              <option value="precio_asc">Menor Precio Venta</option>
+              <option value="nombre_asc">Nombre (A - Z)</option>
+            </select>
+
+            <!-- Botón Limpiar -->
+            <button type="button" onclick="resetearFiltros()" class="px-4 py-2 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold transition flex items-center gap-1.5 cursor-pointer border border-slate-200/80" title="Restablecer filtros">
+              <i class="fa-solid fa-rotate-left text-[11px]"></i>
+              <span>Limpiar</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Filtros de Proveedores -->
+        <div id="filters-providers-bar" class="hidden bg-white border border-slate-300 rounded-3xl p-4 flex-col xl:flex-row xl:items-center justify-between gap-4 shadow-[0_4px_20px_rgba(15,23,42,0.08)]">
+          <div class="w-full xl:w-72">
+            <select id="filterSupplierCategory" onchange="filterSuppliers()" class="w-full bg-slate-50 border border-slate-200/90 text-slate-700 text-xs font-bold pl-4 pr-10 py-2 rounded-full shadow-2xs focus:outline-none focus:border-emerald-500 cursor-pointer">
+              <option value="">Categoría: Todas</option>
+              <option value="suplementos">💊 Suplementos &amp; Proteínas</option>
+              <option value="snacks">🍫 Snacks &amp; Barras</option>
+              <option value="bebidas">🥤 Bebidas &amp; Hidratación</option>
+              <option value="lacteos">🥛 Lácteos &amp; Yogures</option>
+              <option value="accesorios">🧤 Accesorios Deportivos</option>
+            </select>
+          </div>
+
+          <div class="flex flex-wrap items-center gap-2.5">
+            <!-- Nuevo Filtro por Estado (Activos / Inactivos) -->
+            <select id="filterSupplierState" onchange="filterSuppliers()" class="bg-slate-50 border border-slate-200/90 text-slate-700 text-xs font-bold pl-4 pr-10 py-2 rounded-full shadow-2xs focus:outline-none focus:border-emerald-500 cursor-pointer">
+              <option value="">Estado: Todos</option>
+              <option value="activo">Activos</option>
+              <option value="inactivo">Inactivos</option>
+            </select>
+
+            <select id="filterDeliverySelect" onchange="filterSuppliers()" class="bg-slate-50 border border-slate-200/90 text-slate-700 text-xs font-bold pl-4 pr-10 py-2 rounded-full shadow-2xs focus:outline-none focus:border-emerald-500 cursor-pointer min-w-[195px]">
+              <option value="">Frecuencia: Todas</option>
+              <option value="diaria">Entrega Diaria</option>
+              <option value="semanal">Entrega Semanal</option>
+              <option value="quincenal">Entrega Quincenal</option>
+              <option value="lunes">Lunes</option>
+              <option value="martes">Martes</option>
+              <option value="miércoles">Miércoles</option>
+              <option value="jueves">Jueves</option>
+              <option value="viernes">Viernes</option>
+            </select>
+
+            <select id="sortSuppliersBy" onchange="filterSuppliers()" class="bg-slate-50 border border-slate-200/90 text-slate-700 text-xs font-bold pl-4 pr-10 py-2 rounded-full shadow-2xs focus:outline-none focus:border-emerald-500 cursor-pointer">
+              <option value="default">Orden: Destacados</option>
+              <option value="volume_desc">Mayor volumen de productos</option>
+              <option value="volume_asc">Menor volumen de productos</option>
+              <option value="name_asc">Nombre (A - Z)</option>
+            </select>
+
+            <button type="button" onclick="resetSupplierFilters()" class="flex items-center gap-1.5 px-4 py-2 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-xs transition cursor-pointer border border-slate-200/80">
+              <i class="fa-solid fa-rotate-left text-[11px]"></i>
+              <span>Limpiar</span>
+            </button>
+          </div>
+        </div>
+
+
+        <!-- Filtros de Movimientos de Stock -->
+        <div id="filters-movements-bar" class="hidden bg-white border border-slate-300 rounded-3xl p-4 flex-col xl:flex-row xl:items-center justify-between gap-4 shadow-[0_4px_20px_rgba(15,23,42,0.08)]">
+          <div class="w-full xl:w-72">
+            <!-- Categoría Reutilizada -->
+            <select id="mov-filtro-categoria" onchange="renderizarMovimientos()" class="w-full bg-slate-50 border border-slate-200 focus:bg-white focus:border-emerald-500 rounded-full pl-4 pr-10 py-2 text-xs font-bold text-slate-700 focus:outline-none cursor-pointer shadow-2xs">
+              <option value="TODOS">Categoría: Todas</option>
+              <option value="suplementos">💊 Suplementos &amp; Proteínas</option>
+              <option value="snacks">🍫 Snacks &amp; Barras</option>
+              <option value="bebidas">🥤 Bebidas &amp; Hidratación</option>
+              <option value="lacteos">🥛 Lácteos &amp; Yogures</option>
+              <option value="accesorios">🧤 Accesorios Deportivos</option>
+            </select>
+          </div>
+
+          <div class="flex flex-wrap items-center gap-2.5">
+            <!-- Tipo de Movimiento Sincronizado -->
+            <select id="mov-filtro-tipo" onchange="renderizarMovimientos()" class="bg-slate-50 border border-slate-200 focus:bg-white focus:border-emerald-500 rounded-full pl-4 pr-10 py-2 text-xs font-bold text-slate-700 focus:outline-none cursor-pointer shadow-2xs">
+              <option value="">Tipo: Todos</option>
+              <option value="stock_inicial">📦 Stock inicial</option>
+              <option value="compra_recibida">🚚 Compra recibida</option>
+              <option value="venta">🛒 Venta en mostrador</option>
+              <option value="devolucion">↩️ Devolución (+)</option>
+              <option value="sobrante">📈 Sobrante (+)</option>
+              <option value="merma">🗑️ Merma (−)</option>
+              <option value="faltante">📉 Faltante (−)</option>
+              <option value="anulacion_venta">↩️ Anulación de venta (+)</option>
+            </select>
+
+            <!-- Período / Fecha -->
+            <select id="mov-filtro-fecha" onchange="renderizarMovimientos()" class="bg-slate-50 border border-slate-200 focus:bg-white focus:border-emerald-500 rounded-full pl-4 pr-10 py-2 text-xs font-bold text-slate-700 focus:outline-none cursor-pointer shadow-2xs">
+              <option value="todos">Período: Histórico</option>
+              <option value="hoy">Hoy</option>
+              <option value="7_dias">Últimos 7 días</option>
+              <option value="este_mes">Este mes</option>
+            </select>
+
+            <!-- Responsable / Usuario -->
+            <select id="mov-filtro-usuario" onchange="renderizarMovimientos()" class="bg-slate-50 border border-slate-200 focus:bg-white focus:border-emerald-500 rounded-full pl-4 pr-10 py-2 text-xs font-bold text-slate-700 focus:outline-none cursor-pointer shadow-2xs">
+              <option value="">Responsable: Todos</option>
+              <option value="Dueño">Dueño</option>
+              <option value="Recepción">Recepción</option>
+              <option value="Sistema">Sistema</option>
+            </select>
+
+            <!-- Botón Limpiar -->
+            <button type="button" onclick="resetearFiltrosMovimientos()" class="px-4 py-2 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold transition flex items-center gap-1.5 cursor-pointer border border-slate-200/80" title="Restablecer filtros">
+              <i class="fa-solid fa-rotate-left text-[11px]"></i>
+              <span>Limpiar</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Filtros de Pedidos a Proveedores -->
+        <div id="filters-orders-bar" class="hidden bg-white border border-slate-300 rounded-3xl p-4 flex-col xl:flex-row xl:items-center justify-between gap-4 shadow-[0_4px_20px_rgba(15,23,42,0.08)]">
+          <div class="w-full xl:w-72">
+            <!-- Proveedor Reutilizado -->
+            <select id="ped-filtro-proveedor" onchange="renderizarPedidos()" class="w-full bg-slate-50 border border-slate-200 focus:bg-white focus:border-emerald-500 rounded-full pl-4 pr-10 py-2 text-xs font-bold text-slate-700 focus:outline-none cursor-pointer shadow-2xs">
+              <option value="">Proveedor: Todos</option>
+              {% for prov in proveedores %}
+                <option value="{{ prov.razon_social }}">{{ prov.razon_social }}</option>
+              {% endfor %}
+            </select>
+          </div>
+
+          <div class="flex flex-wrap items-center gap-2.5">
+            <!-- Estado del Pedido -->
+            <select id="ped-filtro-estado" onchange="renderizarPedidos()" class="bg-slate-50 border border-slate-200 focus:bg-white focus:border-emerald-500 rounded-full pl-4 pr-10 py-2 text-xs font-bold text-slate-700 focus:outline-none cursor-pointer shadow-2xs">
+              <option value="">Estado: Todos</option>
+              <option value="borrador">📝 Borrador</option>
+              <option value="enviado">📨 Enviado</option>
+              <option value="parcial">⏳ Recepción parcial</option>
+              <option value="recibido">✅ Recepción completa</option>
+              <option value="cerrado">⚠️ Cerrado con faltantes</option>
+              <option value="cancelado">❌ Cancelado</option>
+            </select>
+
+            <!-- Solo con Diferencias / Faltantes -->
+            <select id="ped-filtro-diferencias" onchange="renderizarPedidos()" class="bg-slate-50 border border-slate-200 focus:bg-white focus:border-emerald-500 rounded-full pl-4 pr-10 py-2 text-xs font-bold text-slate-700 focus:outline-none cursor-pointer shadow-2xs">
+              <option value="todos">Alertas: Todas</option>
+              <option value="con_diferencias">⚠️ Solo con diferencias</option>
+              <option value="sin_diferencias">🟢 Sin diferencias</option>
+            </select>
+
+            <!-- Período / Fecha -->
+            <select id="ped-filtro-fecha" onchange="renderizarPedidos()" class="bg-slate-50 border border-slate-200 focus:bg-white focus:border-emerald-500 rounded-full pl-4 pr-10 py-2 text-xs font-bold text-slate-700 focus:outline-none cursor-pointer shadow-2xs">
+              <option value="todos">Período: Histórico</option>
+              <option value="hoy">Hoy</option>
+              <option value="7_dias">Últimos 7 días</option>
+              <option value="este_mes">Este mes</option>
+            </select>
+
+            <!-- Botón Limpiar -->
+            <button type="button" onclick="resetearFiltrosPedidos()" class="px-4 py-2 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold transition flex items-center gap-1.5 cursor-pointer border border-slate-200/80" title="Restablecer filtros">
+              <i class="fa-solid fa-rotate-left text-[11px]"></i>
+              <span>Limpiar</span>
+            </button>
+          </div>
+        </div>
+
+
+        <!-- FILA 2: BUSCADOR JUSTO ENCIMA DE LAS TARJETAS + LOS 2 CONMUTADORES A SU LADO -->
+        <div class="bg-white border border-slate-300 rounded-3xl p-4 shadow-[0_4px_20px_rgba(15,23,42,0.08)] flex flex-col lg:flex-row items-stretch lg:items-center justify-between gap-3">
+          
+          <div class="relative flex-1">
+            <i class="fa-solid fa-magnifying-glass absolute left-4 top-1/2 -translate-y-1/2 text-slate-400 text-xs"></i>
+            <input 
+              type="text" 
+              id="search-input" 
+              oninput="manejarBusquedaUnificada(this.value)" 
+              placeholder="Buscar producto, SKU, categoría o proveedor..." 
+              class="w-full pl-10 pr-9 py-2.5 bg-white border border-slate-300 focus:border-emerald-500 rounded-2xl text-xs text-slate-900 placeholder-slate-400 focus:outline-none transition font-semibold shadow-sm"
+            />
+            <button id="btn-clear-search" type="button" onclick="limpiarBusqueda()" class="hidden absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 text-xs cursor-pointer">
+              <i class="fa-solid fa-circle-xmark"></i>
+            </button>
+          </div>
+
+          <div class="flex flex-wrap items-center justify-between sm:justify-end gap-3 shrink-0">
+            <!-- CONMUTADOR 1: Productos / Proveedores / Movimientos / Pedidos -->
+            <div class="inline-flex items-center p-1 rounded-2xl bg-slate-100/90 border border-slate-200/80 shadow-2xs">
+              <button type="button" id="subTabProductos" onclick="switchKioskTab('products')" class="px-4 py-2 rounded-xl bg-emerald-600 text-white font-extrabold text-xs transition flex items-center gap-2 shadow-xs cursor-pointer">
+                <i id="iconTabProductos" class="fa-solid fa-boxes-stacked text-xs"></i>
+                <span id="tabProductCounter" class="hidden sm:inline">Productos ({{ total_productos|default:0 }})</span>
+              </button>
+              <button type="button" id="subTabProveedores" onclick="switchKioskTab('providers')" class="px-4 py-2 rounded-xl text-slate-600 hover:text-slate-900 font-bold text-xs transition flex items-center gap-2 cursor-pointer">
+                <i id="iconTabProveedores" class="fa-solid fa-truck text-xs"></i>
+                <span id="tabProviderCounter" class="hidden sm:inline">Proveedores ({{ proveedores.count|default:0 }})</span>
+              </button>
+              <button type="button" id="subTabMovimientos" onclick="switchKioskTab('movements')" class="px-4 py-2 rounded-xl text-slate-600 hover:text-slate-900 font-bold text-xs transition flex items-center gap-2 cursor-pointer">
+                <i id="iconTabMovimientos" class="fa-solid fa-clock-rotate-left text-xs"></i>
+                <span class="hidden sm:inline">Movimientos</span>
+              </button>
+              <button type="button" id="subTabPedidos" onclick="switchKioskTab('orders')" class="px-4 py-2 rounded-xl text-slate-600 hover:text-slate-900 font-bold text-xs transition flex items-center gap-2 cursor-pointer">
+                <i id="iconTabPedidos" class="fa-solid fa-file-invoice text-xs"></i>
+                <span id="tabOrderCounter" class="hidden sm:inline">Pedidos</span>
+              </button>
+            </div>
+
+            <!-- CONMUTADOR 2: Tarjetas / Tablas -->
+            <div class="inline-flex items-center p-1 rounded-2xl bg-slate-100/90 border border-slate-200/80 shadow-2xs">
+              <button type="button" id="btn-vista-grid" onclick="cambiarVista('grid')" class="px-4 py-2 rounded-xl bg-emerald-600 text-white font-extrabold text-xs transition flex items-center gap-2 shadow-xs cursor-pointer">
+                <i class="fa-solid fa-grip text-xs"></i>
+                <span>Tarjetas</span>
+              </button>
+              <button type="button" id="btn-vista-table" onclick="cambiarVista('table')" class="px-4 py-2 rounded-xl text-slate-600 hover:text-slate-900 font-bold text-xs transition flex items-center gap-2 cursor-pointer">
+                <i class="fa-solid fa-table-list text-xs"></i>
+                <span>Tablas</span>
+              </button>
+            </div>
+          </div>
+
+        </div>
+
+      </section>
+
+      <!-- ===================================================================== -->
+      <!-- SECCIÓN A: MÓDULO DE PRODUCTOS (TARJETAS / TABLA CRUD)                -->
+      <!-- ===================================================================== -->
+      <div id="section-products-wrapper" class="space-y-5">
+
+        <section id="vista-grid-container" class="space-y-4">
+          <div id="productos-grid" class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-7">
+            <!-- Se inyecta dinámicamente -->
+          </div>
+        </section>
+
+        <section id="vista-table-container" class="hidden bg-white border border-slate-200 rounded-3xl overflow-hidden shadow-sm">
+          <div class="overflow-x-auto">
+            <table class="w-full text-left border-collapse" id="tabla-kiosco">
+              <thead class="border-b border-slate-200 bg-slate-50/90 text-[11px] font-mono-tech uppercase text-slate-500">
+                <tr>
+                  <th scope="col" class="py-4 px-5">Producto / SKU</th>
+                  <th scope="col" class="py-4 px-4">Categoría</th>
+                  <th scope="col" class="py-4 px-4">Proveedor</th>
+                  <th scope="col" class="py-4 px-4 text-center">Ventas Mes</th>
+                  <th scope="col" class="py-4 px-4 text-right">P. Venta</th>
+                  <th scope="col" class="py-4 px-4 text-right">P. Costo</th>
+                  <th scope="col" class="py-4 px-4 text-center">Margen</th>
+                  <th scope="col" class="py-4 px-4 text-center">Stock Actual</th>
+                  <th scope="col" class="py-4 px-5 text-right">Acciones CRUD</th>
+                </tr>
+              </thead>
+              <tbody id="productos-table-body" class="divide-y divide-slate-200/70 text-xs">
+                <!-- Se inyecta dinámicamente -->
+              </tbody>
+            </table>
+          </div>
+        </section>
+
+        <div id="empty-state" class="hidden bg-white border-2 border-dashed border-slate-200 rounded-3xl p-12 text-center max-w-lg mx-auto my-8 space-y-4 shadow-xs">
+          <div class="w-16 h-16 rounded-3xl bg-slate-100 text-slate-400 flex items-center justify-center text-2xl mx-auto">
+            <i class="fa-solid fa-box-open"></i>
+          </div>
+          <div class="space-y-1">
+            <h3 class="text-base font-black text-slate-900">No encontramos productos con ese criterio</h3>
+            <p class="text-xs text-slate-500">Probá ajustando los filtros de categoría, proveedor o términos de búsqueda.</p>
+          </div>
+          <div class="flex items-center justify-center gap-3 pt-2">
+            <button type="button" onclick="resetearFiltros()" class="px-4 py-2.5 rounded-2xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-xs transition cursor-pointer">
+              Mostrar todo el inventario
+            </button>
+            <button type="button" onclick="abrirModalKioscoCrear()" class="px-4 py-2.5 rounded-2xl bg-emerald-600 hover:bg-emerald-500 text-white font-black text-xs transition cursor-pointer shadow-sm">
+              + Crear Producto
+            </button>
+          </div>
+        </div>
+
+      </div>
+
+      <!-- ===================================================================== -->
+      <!-- SECCIÓN B: MÓDULO DE PROVEEDORES (GRILLA DE 8 PROVEEDORES + TABLA)    -->
+      <!-- ===================================================================== -->
+      <section id="viewProviders" class="hidden flex-col space-y-5">
+
+        <!-- GRILLA DINÁMICA DE PROVEEDORES -->
+          <div id="suppliers-grid-container" class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-6 items-stretch">
+            
+            {% if proveedores %}
+              {% for prov in proveedores %}
+                  <div class="supplier-card bg-white border {% if prov.activo %}border-slate-300 hover:border-emerald-500 hover:ring-2 hover:ring-emerald-500 hover:shadow-xl{% else %}border-rose-300 hover:border-rose-500 hover:ring-2 hover:ring-rose-500 hover:shadow-[0_10px_28px_rgba(244,63,94,0.28)]{% endif %} rounded-[28px] shadow-[0_4px_20px_rgba(15,23,42,0.08)] flex flex-col overflow-hidden transition-all duration-300 hover:-translate-y-1"
+                     data-id="prov-{{ prov.id_proveedor }}" 
+                     data-active="{{ prov.activo|yesno:'true,false' }}"
+                     data-name="{{ prov.razon_social|lower }} {{ prov.cuit|default:'' }} {{ prov.persona_contacto|lower }} {{ prov.email|lower }}" 
+                     data-cat-keys="general" 
+                     data-delivery="{{ prov.frecuencia_entrega|lower }}" 
+                     data-products="{{ prov.productos.count }}" 
+                     data-title="{{ prov.razon_social }}" 
+                     data-cuit="{{ prov.cuit|default:'Sin CUIT' }}" 
+                     data-contact="{{ prov.persona_contacto|default:'Sin contacto' }}" 
+                     data-email="{{ prov.email|default:'-' }}" 
+                     data-phone="{{ prov.telefono|default:'' }}" 
+                     data-categories="Varias">
+                  
+                  <!-- Cabecera con fondo fotográfico y gradiente -->
+                  <div class="relative h-44 w-full overflow-hidden bg-gradient-to-br {% if prov.activo %}from-emerald-800 via-teal-900{% else %}from-rose-900 via-rose-950{% endif %} to-slate-900 flex-shrink-0 p-5 flex flex-col justify-between">
+                    <div class="absolute inset-0 bg-cover bg-center opacity-30 mix-blend-overlay" style="background-image: url('https://images.unsplash.com/photo-1534438327276-14e5300c3a48?auto=format&fit=crop&w=600&q=80');"></div>
+                    <div class="absolute inset-0 bg-gradient-to-t from-slate-950/80 via-slate-950/40 to-transparent"></div>
+
+                    <!-- Badge Activo / Inactivo -->
+                    <div class="relative z-10 flex items-center justify-end">
+                      <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full {% if prov.activo %}bg-slate-950/60 text-emerald-400 border-emerald-500/30{% else %}bg-rose-950/80 text-rose-300 border-rose-400/50{% endif %} backdrop-blur-md text-xs font-bold border shadow-sm">
+                        <span class="w-2 h-2 rounded-full {% if prov.activo %}bg-emerald-400{% else %}bg-rose-400{% endif %} animate-pulse"></span> {% if prov.activo %}Activo{% else %}Inactivo{% endif %}
+                      </span>
+                    </div>
+
+                    <!-- Título y Subtítulo -->
+                    <div class="relative z-10 flex items-center gap-3.5">
+                      <div class="w-12 h-12 rounded-2xl {% if prov.activo %}bg-emerald-600 border-emerald-400/40{% else %}bg-rose-600 border-rose-400/50{% endif %} text-white flex items-center justify-center text-xl shadow-md shrink-0 border">
+                        <i class="fa-solid fa-truck-fast"></i>
+                      </div>
+                      <div class="min-w-0">
+                        <h3 class="text-white font-black text-base tracking-tight leading-snug truncate" title="{{ prov.razon_social }}">{{ prov.razon_social }}</h3>
+                        <span class="text-[10px] font-mono-tech font-extrabold {% if prov.activo %}text-emerald-300{% else %}text-rose-300{% endif %} uppercase tracking-wider block">Distribuidor Oficial</span>
+                      </div>
+                    </div>
+                  </div>
+                  
+                  <!-- Cuerpo de la Tarjeta -->
+                  <div class="p-5 flex-1 flex flex-col justify-between space-y-4 bg-white">
+                    <div class="space-y-3">
+                      <!-- CUIT -->
+                      <div class="text-xs text-slate-500 font-mono-tech font-semibold">
+                        CUIT: <span class="text-slate-800">{{ prov.cuit|default:'No registrado' }}</span>
+                      </div>
+
+                      <!-- Datos de Contacto + Frecuencia de Entrega sin calendario -->
+                      <div class="space-y-2 text-xs">
+                        <div class="flex items-center gap-2.5 text-slate-600 font-medium">
+                          <span class="w-7 h-7 rounded-xl bg-slate-100 flex items-center justify-center text-slate-800 shrink-0"><i class="fa-regular fa-user text-xs"></i></span>
+                          <span>Contacto: <strong class="text-slate-900 font-bold">{{ prov.persona_contacto|default:'-' }}</strong></span>
+                        </div>
+                        <div class="flex items-center gap-2.5 text-slate-600 font-medium">
+                          <span class="w-7 h-7 rounded-xl bg-slate-100 flex items-center justify-center text-slate-800 shrink-0"><i class="fa-regular fa-envelope text-xs"></i></span>
+                          <span class="truncate">{{ prov.email|default:'-' }}</span>
+                        </div>
+                        <div class="flex items-center gap-2.5">
+                          <span class="w-7 h-7 rounded-xl bg-emerald-100/80 flex items-center justify-center text-emerald-700 shrink-0"><i class="fa-brands fa-whatsapp text-sm"></i></span>
+                          <a class="text-emerald-600 font-extrabold hover:underline text-xs" href="https://wa.me/{{ prov.telefono|default:''|cut:' '|cut:'+'|cut:'-' }}" target="_blank">{{ prov.telefono|default:'-' }}</a>
+                        </div>
+                        <div class="flex items-center text-xs text-slate-600 font-medium">
+                          <div class="flex items-center gap-2.5">
+                            <i class="fa-solid fa-truck w-7 h-7 rounded-xl bg-slate-100 flex items-center justify-center text-slate-800 text-xs shrink-0"></i>
+                            <span>Entrega: <strong class="text-slate-900 font-bold">{{ prov.frecuencia_entrega|default:'Semanal' }}</strong></span>
+                          </div>
+                        </div>
+                      </div>
+
+                      <!-- Bloque de Productos Estilizado -->
+                      <div onclick="abrirModalDetalleProveedor('{{ prov.cuit|default:prov.id_proveedor }}')" class="p-3 rounded-2xl bg-slate-50 border border-slate-200 flex items-center justify-between cursor-pointer hover:bg-slate-100 transition group/prod">
+                        <div class="flex items-center gap-2.5">
+                          <div class="w-8 h-8 rounded-xl {% if prov.activo %}bg-slate-900{% else %}bg-rose-600{% endif %} text-white flex items-center justify-center text-xs shadow-2xs">
+                            <i class="fa-solid fa-cube"></i>
+                          </div>
+                          <span class="text-xs font-black text-slate-900">{{ prov.productos.count|default:0 }} productos</span>
+                        </div>
+                        <i class="fa-solid fa-chevron-right text-xs text-slate-700 group-hover/prod:text-slate-950 transition-transform group-hover/prod:translate-x-0.5"></i>
+                      </div>
+                    </div>
+
+                    <!-- Botones de Acción -->
+                    <div class="pt-3.5 border-t border-slate-100 flex items-center justify-end gap-2">
+                      <button type="button" onclick="abrirModalDetalleProveedor('{{ prov.cuit|default:prov.id_proveedor }}')" class="w-10 h-10 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 flex items-center justify-center transition cursor-pointer shadow-2xs" title="Ver Detalle">
+                        <i class="fa-regular fa-eye text-xs"></i>
+                      </button>
+                      <button type="button" onclick="editSupplier('{{ prov.razon_social|escapejs }}', '{{ prov.cuit|default:'' }}', '{{ prov.persona_contacto|escapejs }}', '{{ prov.telefono|default:'' }}', '{{ prov.frecuencia_entrega|default:'' }}', '{{ prov.email|default:'' }}')" class="w-10 h-10 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white flex items-center justify-center transition cursor-pointer shadow-sm shadow-emerald-600/20" title="Editar Proveedor">
+                        <i class="fa-solid fa-pen text-xs"></i>
+                      </button>
+                      <button type="button" onclick="solicitarEliminarProveedor('{{ prov.cuit|default:prov.id_proveedor }}')" class="w-10 h-10 rounded-xl bg-rose-50 hover:bg-rose-600 text-rose-600 hover:text-white border border-rose-200 flex items-center justify-center transition cursor-pointer shadow-2xs" title="Eliminar Proveedor">
+                        <i class="fa-regular fa-trash-can text-xs"></i>
+                      </button>
+                    </div>
+                  </div>
+                </div>
+              {% endfor %}
+            {% else %}
+              <div class="col-span-1 md:col-span-2 xl:col-span-4 p-12 bg-white border-2 border-dashed border-slate-200 rounded-3xl text-center shadow-xs">
+                <div class="w-16 h-16 mx-auto rounded-full bg-slate-100 flex items-center justify-center mb-3">
+                  <i class="fa-solid fa-truck-field-un text-2xl text-slate-400"></i>
+                </div>
+                <h3 class="text-base font-bold text-slate-900">Aún no hay proveedores registrados</h3>
+                <p class="text-xs text-slate-500 mt-1">Registrá tu primer distribuidor haciendo clic en "Nuevo Proveedor".</p>
+              </div>
+            {% endif %}
+            
+          </div>
+
+          <!-- VISTA TABLA DE PROVEEDORES -->
+          <div id="suppliers-table-container" class="hidden bg-white border border-slate-200 rounded-3xl overflow-hidden shadow-sm">
+            <div class="overflow-x-auto">
+              <table class="w-full text-left border-collapse">
+                <thead class="border-b border-slate-200 bg-slate-50/90 text-[11px] font-mono-tech uppercase text-slate-500">
+                  <tr>
+                    <th class="py-4 px-5">Razón Social</th>
+                    <th class="py-4 px-4">CUIT</th>
+                    <th class="py-4 px-4">Nombre</th>
+                    <th class="py-4 px-4">Mail</th>
+                    <th class="py-4 px-4">Contacto (WhatsApp)</th>
+                    <th class="py-4 px-4">Rubros Suministrados</th>
+                    <th class="py-4 px-4 text-center">Productos</th>
+                    <th class="py-4 px-4 text-center">Frecuencia Entrega</th>
+                    <th class="py-4 px-5 text-right">Acciones CRUD</th>
+                  </tr>
+                </thead>
+                <tbody id="suppliers-table-body" class="divide-y divide-slate-200/70 text-xs">
+                  <!-- Se inyecta dinámicamente -->
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+
+
+      </section>
+
+
+
+
+
+
+        <!-- =================================================================== -->
+        <!-- SECCIÓN C: HISTORIAL GLOBAL DE MOVIMIENTOS DE STOCK                 -->
+        <!-- =================================================================== -->
+        <section id="viewMovements" class="hidden flex-col space-y-5">
+          <div class="bg-white border border-slate-200/90 rounded-3xl p-5 shadow-xs flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+            <div class="space-y-0.5">
+              <h2 class="text-lg font-bold text-slate-900 tracking-tight">Registro de Movimientos de Stock</h2>
+              <p class="text-xs text-slate-500 font-medium">Historial inmutable de entradas, salidas, ventas y ajustes manuales.</p>
+            </div>
+          </div>
+
+          <div class="bg-white border border-slate-200 rounded-3xl overflow-hidden shadow-sm">
+            <div class="overflow-x-auto">
+              <table class="w-full text-left border-collapse">
+                <thead class="border-b border-slate-200 bg-slate-50/90 text-[11px] font-mono-tech uppercase text-slate-500">
+                  <tr>
+                    <th class="py-4 px-4 w-1 whitespace-nowrap">Fecha</th>
+                    <th class="py-4 px-3 w-1 whitespace-nowrap">Hora</th>
+                    <th class="py-4 px-4">Producto</th>
+                    <th class="py-4 px-3 text-center w-1 whitespace-nowrap">Tipo</th>
+                    <th class="py-4 px-3 text-center w-1 whitespace-nowrap">Cant.</th>
+                    <th class="py-4 px-3 text-center w-1 whitespace-nowrap">Stock Result.</th>
+                    <th class="py-4 px-4">Actor</th>
+                    <th class="py-4 px-5">Motivo</th>
+                    <th class="py-4 px-4 text-right w-1 whitespace-nowrap">Responsable</th>
+                  </tr>
+                </thead>
+                <tbody id="movimientos-table-body" class="divide-y divide-slate-200/70 text-xs">
+                  <!-- Se inyecta dinámicamente -->
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- =================================================================== -->
+        <!-- SECCIÓN D: PEDIDOS A PROVEEDORES                                    -->
+        <!-- =================================================================== -->
+        <section id="viewOrders" class="hidden flex-col space-y-5">
+          <div class="bg-white border border-slate-200/90 rounded-3xl p-5 shadow-xs flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+            <div class="space-y-0.5">
+              <h2 class="text-lg font-bold text-slate-900 tracking-tight">Pedidos a Proveedores</h2>
+              <p class="text-xs text-slate-500 font-medium">Armá el pedido, enviáselo por WhatsApp y auditá las recepciones cargadas desde recepción.</p>
+            </div>
+          </div>
+
+          <div class="bg-white border border-slate-200 rounded-3xl overflow-hidden shadow-sm">
+            <div class="overflow-x-auto">
+              <table class="w-full text-left border-collapse">
+                <thead class="border-b border-slate-200 bg-slate-50/90 text-[11px] font-mono-tech uppercase text-slate-500">
+                  <tr>
+                    <th class="py-4 px-5">N° Pedido</th>
+                    <th class="py-4 px-4">Proveedor</th>
+                    <th class="py-4 px-4">Fecha</th>
+                    <th class="py-4 px-4 text-center">Contenido</th>
+                    <th class="py-4 px-4 text-right">Total</th>
+                    <th class="py-4 px-4">Estado</th>
+                    <th class="py-4 px-5 text-right">Acciones</th>
+                  </tr>
+                </thead>
+                <tbody id="pedidos-table-body" class="divide-y divide-slate-200/70 text-xs"></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+
+
+
+      
+
+      <!-- ===================================================================== -->
+      <!-- PUENTE DE DATOS SERVIDOR DJANGO -> JAVASCRIPT                         -->
+      <!-- ===================================================================== -->
+      <div id="django-products-source" class="hidden" aria-hidden="true">
+        {% if productos %}
+          {% for prod in productos %}
+            <div class="django-prod-item"
+                 data-id="{{ prod.id_producto }}"
+                 data-sku="KIO-{{ prod.id_producto|stringformat:'03d' }}"
+                 data-codigo-barras="{{ prod.codigo_barras|default:'' }}"
+                 data-nombre="{{ prod.nombre_producto }}"
+                 data-descripcion="{{ prod.descripcion|default:'' }}"
+                 data-categoria="{{ prod.categoria|default:'suplementos' }}"
+                 data-proveedor-id="{{ prod.proveedor.id_proveedor|default:'' }}"
+                 data-proveedor-nombre="{{ prod.proveedor.razon_social|default:'Sin proveedor asignado' }}"
+                 data-precio="{{ prod.precio_venta|stringformat:'f' }}"
+                 data-costo="{{ prod.precio_costo|stringformat:'f' }}"
+                 data-stock="{{ prod.stock }}"
+                 data-min-stock="{{ prod.stock_minimo|default:10 }}"
+                 data-ventas-mes="{{ prod.ventas_mes_calc|default:0 }}"
+                 data-activo="{{ prod.activo|yesno:'true,false' }}"
+                 data-imagen="{% if prod.imagen %}{{ prod.imagen.url }}{% endif %}">
+            </div>
+          {% endfor %}
+        {% endif %}
+      </div>
+
+      <script id="django-owner-movements-source" type="application/json">
+        [
+          {% for m in movimientos_db %}
+            {
+              "id": "db-{{ m.id_movimiento }}",
+              "fecha": "{{ m.fecha_hora|date:'c' }}",
+              "productoId": "{{ m.producto.id_producto }}",
+              "productoNombre": "{{ m.producto.nombre_producto|escapejs }}",
+              "sku": "KIO-{{ m.producto.id_producto|stringformat:'03d' }}",
+              "tipo": "{{ m.tipo_movimiento|escapejs }}",
+              "cantidad": {{ m.cantidad }},
+              "stockDespues": {{ m.stock_resultante }},
+              "motivo": "{{ m.motivo|escapejs }}",
+              "usuario": "{% if m.usuario %}{{ m.usuario.get_full_name|default:m.usuario.username|escapejs }}{% else %}Recepción{% endif %}"
+            }{% if not forloop.last %},{% endif %}
+          {% endfor %}
+        ]
+      </script>
+
+      
+
+
+      <script id="django-owner-orders-source" type="application/json">
+        [
+          {% for ped in pedidos_db %}
+            {
+              "id": "db-ped-{{ ped.id_pedido }}",
+              "numero": "{{ ped.numero_pedido|escapejs }}",
+              "fecha": "{{ ped.fecha_creacion|date:'c' }}",
+              "proveedor": "{{ ped.proveedor.razon_social|escapejs }}",
+              "estado": "{{ ped.estado|escapejs }}",
+              "notas": "{{ ped.notas|default:''|escapejs }}",
+              "lineas": [
+                {% for l in ped.lineas.all %}
+                  {
+                    "productoId": "{{ l.producto.id_producto }}",
+                    "nombre": "{{ l.producto.nombre_producto|escapejs }}",
+                    "sku": "KIO-{{ l.producto.id_producto|stringformat:'03d' }}",
+                    "cantidad": {{ l.cantidad_pedida }},
+                    "costo": {{ l.costo_unitario_estimado|stringformat:'f' }},
+                    "recibida": {{ l.cantidad_recibida }}
+                  }{% if not forloop.last %},{% endif %}
+                {% endfor %}
+              ],
+              "recepciones": [
+                {% for r in ped.recepciones.all %}
+                  {
+                    "fecha": "{{ r.fecha_recepcion|date:'c' }}",
+                    "usuario": "{% if r.usuario_receptor %}{{ r.usuario_receptor.get_full_name|default:r.usuario_receptor.username|escapejs }}{% else %}Recepción{% endif %}",
+                    "remito": "{{ r.remito|default:''|escapejs }}",
+                    "items": []
+                  }{% if not forloop.last %},{% endif %}
+                {% endfor %}
+              ],
+              "diferencias": []
+            }{% if not forloop.last %},{% endif %}
+          {% endfor %}
+        ]
+      </script>
+
+    </div>
+  </main>
+</div>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<!-- ========================================================================= -->
+  <!-- MODAL 1: CREAR / EDITAR PRODUCTO (CON SIMULADOR DE MARGEN EN VIVO)        -->
+  <!-- ========================================================================= -->
+  <div id="modal-kiosco" role="dialog" aria-modal="true" aria-labelledby="modal-title" class="fixed inset-0 bg-slate-900/50 backdrop-blur-xs z-50 hidden items-center justify-center p-4 overflow-y-auto">
+    <div class="bg-white rounded-3xl max-w-2xl w-full border border-slate-200 shadow-2xl overflow-hidden flex flex-col max-h-[92vh] animate-modal my-8">
+      
+      <header class="px-6 sm:px-8 py-5 border-b border-slate-200 flex items-center justify-between bg-slate-50/80 shrink-0">
+        <div class="flex items-center gap-3">
+          <div class="w-10 h-10 rounded-2xl bg-emerald-50 text-emerald-600 flex items-center justify-center font-bold text-base border border-emerald-200">
+            <i id="modal-icon" class="fa-solid fa-plus"></i>
+          </div>
+          <div>
+            <h2 id="modal-title" class="text-base sm:text-lg font-black text-slate-900 leading-tight">Nuevo Producto de Kiosco</h2>
+            <p id="modal-subtitle" class="text-xs text-slate-500">Completá la ficha comercial y verificá el margen automático</p>
+          </div>
+        </div>
+        <button type="button" onclick="cerrarModalKiosco()" class="w-9 h-9 rounded-xl bg-slate-100 hover:bg-slate-200 flex items-center justify-center text-slate-500 hover:text-slate-900 transition cursor-pointer">
+          <i class="fa-solid fa-xmark"></i>
+        </button>
+      </header>
+
+      <!-- SE MANTIENEN TUS TAGS DE DJANGO -->
+      <form id="form-producto-kiosco" method="POST" action="" enctype="multipart/form-data" onsubmit="guardarProductoForm(event)" class="flex flex-col flex-1 overflow-hidden">
+        {% csrf_token %}
+        <input type="hidden" name="accion" id="prod-accion" value="crear" />
+        <input type="hidden" name="producto_id" id="prod-id" value="" />
+
+        <div class="p-6 sm:p-8 overflow-y-auto space-y-5 bg-white flex-1">
+          
+          <div class="grid grid-cols-1 sm:grid-cols-12 gap-4">
+            <div class="sm:col-span-5 space-y-1.5">
+              <label class="block text-xs font-bold text-slate-700" for="prod-nombre">Nombre Comercial <span class="text-rose-500">*</span></label>
+              <input id="prod-nombre" name="nombre_producto" required class="w-full text-sm bg-slate-50 border border-slate-200 rounded-2xl px-4 py-2.5 focus:outline-none focus:bg-white focus:border-emerald-500 font-bold text-slate-900 transition" placeholder="Ej: Proteína Whey Pro 1kg" type="text" />
+            </div>
+            <div class="sm:col-span-3 space-y-1.5">
+              <label class="block text-xs font-bold text-slate-700" for="prod-codigo-barras">Código EAN (Barras)</label>
+              <div class="relative">
+                <i class="fa-solid fa-barcode absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400 text-xs"></i>
+                <input id="prod-codigo-barras" name="codigo_barras" maxlength="50" class="w-full pl-9 pr-3 py-2.5 text-sm font-mono-tech bg-slate-50 border border-slate-200 rounded-2xl focus:outline-none focus:bg-white focus:border-emerald-500 font-bold text-slate-900 transition" placeholder="7790001" type="text" />
+              </div>
+            </div>
+            <div class="sm:col-span-2 space-y-1.5">
+              <label class="block text-xs font-bold text-slate-700" for="prod-stock">Stock <span class="text-rose-500">*</span></label>
+              <div class="flex gap-1.5">
+                <input id="prod-stock" name="stock" required min="0" class="w-full min-w-0 text-sm font-mono-tech bg-slate-50 border border-slate-200 rounded-2xl px-3 py-2.5 focus:outline-none focus:bg-white focus:border-emerald-500 font-bold text-slate-900 transition" placeholder="18" type="number" />
+                <button type="button" id="btn-ajustar-stock" onclick="abrirModalAjuste(document.getElementById('prod-id').value)" class="hidden shrink-0 items-center justify-center w-9 rounded-2xl bg-slate-900 hover:bg-slate-700 text-white text-xs font-bold cursor-pointer transition shadow-sm" title="Registrar ajuste de stock con motivo">
+                  <i class="fa-solid fa-sliders"></i>
+                </button>
+              </div>
+            </div>
+            <div class="sm:col-span-2 space-y-1.5">
+              <label class="block text-xs font-bold text-slate-700" for="prod-stock-minimo">Mínimo <span class="text-rose-500">*</span></label>
+              <input id="prod-stock-minimo" name="stock_minimo" required min="0" value="10" class="w-full text-sm font-mono-tech bg-slate-50 border border-slate-200 rounded-2xl px-3 py-2.5 focus:outline-none focus:bg-white focus:border-emerald-500 font-bold text-slate-900 transition" placeholder="10" type="number" />
+            </div>
+            <p class="sm:col-span-12 text-[11px] text-slate-500 font-medium">
+              Pasá el lector láser en "Código EAN" para que recepción pueda escanearlo con F2/F3. Cuando el stock baje del mínimo, se marcará en rojo.
+            </p>
+          </div>
+
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1.5" for="prod-descripcion">Descripción / Presentación</label>
+            <textarea id="prod-descripcion" name="descripcion" rows="2" class="w-full text-xs bg-slate-50 border border-slate-200 rounded-2xl px-4 py-2.5 focus:outline-none focus:bg-white focus:border-emerald-500 resize-none transition text-slate-700 font-medium" placeholder="Presentación, gramaje, sabor o detalles del artículo..."></textarea>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div class="space-y-1.5">
+              <label class="block text-xs font-bold text-slate-700" for="prod-categoria">Categoría <span class="text-rose-500">*</span></label>
+              <select id="prod-categoria" name="categoria" required class="w-full text-sm bg-slate-50 border border-slate-200 rounded-2xl px-4 py-2.5 focus:outline-none focus:bg-white focus:border-emerald-500 text-slate-800 font-semibold transition cursor-pointer">
+                <option value="suplementos">💊 Suplementos &amp; Proteínas</option>
+                <option value="snacks">🍫 Snacks &amp; Barras</option>
+                <option value="bebidas">🥤 Bebidas &amp; Hidratación</option>
+                <option value="lacteos">🥛 Lácteos &amp; Yogures</option>
+                <option value="accesorios">🧤 Accesorios Deportivos</option>
+              </select>
+            </div>
+
+            <div class="space-y-1.5">
+              <label class="block text-xs font-bold text-slate-700" for="prod-proveedor">Proveedor Asignado</label>
+              <select id="prod-proveedor" name="proveedor_id" class="w-full text-sm bg-slate-50 border border-slate-200 rounded-2xl px-4 py-2.5 focus:outline-none focus:bg-white focus:border-emerald-500 text-slate-800 font-semibold transition cursor-pointer">
+                <option value="">Sin proveedor asignado</option>
+                {% for prov in proveedores %}
+                  <option value="{{ prov.id_proveedor }}">{{ prov.razon_social }}</option>
+                {% endfor %}
+              </select>
+            </div>
+          </div>
+
+          <!-- Simulador Financiero -->
+          <div class="p-4 rounded-2xl bg-slate-50 border border-slate-200/90 space-y-3">
+            <div class="flex items-center justify-between">
+              <span class="text-[11px] font-mono-tech font-extrabold uppercase text-emerald-700">Simulador Financiero en Tiempo Real</span>
+              <span id="form-ganancia-unitaria" class="text-xs font-mono-tech font-bold text-slate-600">Ganancia neta: $ 0 / un.</span>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 items-center">
+              <div class="space-y-1">
+                <label class="text-[11px] font-mono-tech uppercase text-slate-500 font-bold block" for="prod-precio-costo">Precio Costo ($)</label>
+                <input id="prod-precio-costo" name="precio_costo" min="0" step="0.01" oninput="calcularMargenFormulario()" placeholder="21500" class="w-full px-3.5 py-2 rounded-xl bg-white border border-slate-200 focus:border-emerald-500 text-sm font-mono-tech font-bold text-slate-800 focus:outline-none" type="number" />
+              </div>
+
+              <div class="space-y-1">
+                <label class="text-[11px] font-mono-tech uppercase text-emerald-700 font-bold block" for="prod-precio-venta">Precio Venta ($) <span class="text-rose-500">*</span></label>
+                <input id="prod-precio-venta" name="precio_venta" required min="0" step="0.01" oninput="calcularMargenFormulario()" placeholder="32990" class="w-full px-3.5 py-2 rounded-xl bg-white border-2 border-emerald-500/40 focus:border-emerald-600 text-sm font-mono-tech font-black text-emerald-600 focus:outline-none" type="number" />
+              </div>
+
+              <div class="bg-white border border-slate-200 rounded-xl p-2.5 text-center shadow-2xs">
+                <span class="text-[10px] font-mono-tech uppercase text-slate-400 font-bold block">Margen Calculado</span>
+                <span id="form-margen-preview" class="text-base font-mono-tech font-black text-emerald-600">+0.0%</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Packshot Imagen -->
+          <div>
+            <span class="block text-xs font-bold text-slate-700 mb-1.5">Packshot / Imagen del Producto</span>
+            <label id="dropzone-kiosco" for="prod-imagen-input" class="border-2 border-dashed border-slate-300 rounded-2xl p-5 text-center bg-slate-50/50 hover:bg-slate-50 hover:border-emerald-400 transition cursor-pointer block relative overflow-hidden">
+              <input id="prod-imagen-input" name="imagen" type="file" accept="image/jpeg,image/png,image/webp" onchange="previsualizarImagenSubida(this)" class="sr-only" />
+              
+              <div id="img-preview-Wrapper" class="hidden flex-col items-center justify-center">
+                <img id="img-preview-el" src="" alt="Vista previa" class="h-28 w-28 object-contain rounded-xl border border-slate-200 bg-white p-1.5 mb-2 shadow-sm mx-auto" />
+                <span id="img-preview-name" class="text-xs font-bold text-emerald-600 truncate max-w-full block">Hacé clic para cambiar la imagen</span>
+              </div>
+
+              <div id="img-placeholder-wrapper">
+                <i class="fa-regular fa-image text-slate-400 text-2xl mb-1.5 block"></i>
+                <p class="text-xs font-semibold text-slate-700">Arrastrá una imagen o hacé clic para seleccionar archivo</p>
+                <p class="text-[10px] text-slate-400 mt-0.5">JPG, PNG o WEBP - Fondo limpio recomendado</p>
+              </div>
+            </label>
+          </div>
+
+          <!-- Switch Producto Activo -->
+          <div class="pt-3 flex items-center justify-between border-t border-slate-100">
+            <div>
+              <span class="text-xs font-bold text-slate-800 block mb-0.5">Producto Activo en Mostrador</span>
+              <span class="text-[11px] text-slate-500">Habilitado para cobro en el punto de venta</span>
+            </div>
+            <label class="relative inline-flex items-center cursor-pointer">
+              <input id="prod-activo" name="activo" checked class="sr-only peer" type="checkbox" />
+              <div class="w-11 h-6 bg-slate-200 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-slate-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-emerald-600"></div>
+            </label>
+          </div>
+
+        </div>
+        
+        <footer class="px-6 sm:px-8 py-4 bg-slate-50 border-t border-slate-200 flex items-center justify-end gap-3 shrink-0">
+          <button type="button" onclick="cerrarModalKiosco()" class="px-5 py-2.5 rounded-2xl border border-slate-200 bg-white text-slate-700 font-bold text-xs hover:bg-slate-100 transition cursor-pointer">
+            Cancelar
+          </button>
+          <button class="inline-flex items-center gap-2 px-6 py-2.5 rounded-2xl bg-emerald-600 hover:bg-emerald-500 text-white font-black text-xs shadow-md shadow-emerald-600/20 transition cursor-pointer" type="submit">
+            <i class="fa-solid fa-floppy-disk"></i>
+            <span id="btn-submit-text">Guardar Producto</span>
+          </button>
+        </footer>
+      </form>
+    </div>
+  </div>
+
+  <!-- ========================================================================= -->
+  <!-- MODAL 2: REGISTRAR / EDITAR PROVEEDOR                                     -->
+  <!-- ========================================================================= -->
+  <div class="hidden fixed inset-0 z-50 items-center justify-center p-4 bg-slate-900/60 backdrop-blur-xs" id="supplierModal">
+    <div class="bg-white rounded-3xl max-w-xl w-full p-6 sm:p-7 shadow-2xl space-y-5 animate-modal border border-slate-200">
+      <div class="flex items-center justify-between pb-3 border-b border-slate-100">
+        <div class="flex items-center gap-3">
+          <span class="w-10 h-10 rounded-2xl bg-emerald-50 border border-emerald-200 text-emerald-600 flex items-center justify-center">
+            <i class="fa-solid fa-truck-field text-base"></i>
+          </span>
+          <div>
+            <h3 class="text-base font-black text-slate-900" id="modalSupplierTitle">Nuevo Proveedor</h3>
+            <p class="text-xs text-slate-500">Completá los datos fiscales y logísticos del distribuidor oficial.</p>
+          </div>
+        </div>
+        <button type="button" class="w-9 h-9 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-500 hover:text-slate-900 flex items-center justify-center cursor-pointer" onclick="closeSupplierModal()">
+          <i class="fa-solid fa-xmark"></i>
+        </button>
+      </div>
+
+      <form class="space-y-4" id="supplierForm" onsubmit="saveSupplier(event)">
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+          <div class="space-y-1">
+            <label class="text-xs font-bold text-slate-700">Razón Social / Distribuidor *</label>
+            <input class="w-full px-3.5 py-2.5 rounded-2xl bg-slate-50 border border-slate-200 text-slate-800 text-xs font-semibold focus:outline-none focus:bg-white focus:border-emerald-500" id="inputSupplierName" placeholder="Ej: NutriSport Argentina S.A." required type="text"/>
+          </div>
+          <div class="space-y-1">
+            <label class="text-xs font-bold text-slate-700">CUIT *</label>
+            <input class="w-full px-3.5 py-2.5 rounded-2xl bg-slate-50 border border-slate-200 text-slate-800 text-xs font-mono-tech font-semibold focus:outline-none focus:bg-white focus:border-emerald-500" id="inputSupplierCuit" placeholder="30-XXXXXXXX-X" required type="text"/>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+          <div class="space-y-1">
+            <label class="text-xs font-bold text-slate-700">Persona de Contacto *</label>
+            <input class="w-full px-3.5 py-2.5 rounded-2xl bg-slate-50 border border-slate-200 text-slate-800 text-xs font-semibold focus:outline-none focus:bg-white focus:border-emerald-500" id="inputSupplierContact" placeholder="Ej: Marcelo Silva" required type="text"/>
+          </div>
+          <div class="space-y-1">
+            <label class="text-xs font-bold text-slate-700">WhatsApp / Teléfono *</label>
+            <input class="w-full px-3.5 py-2.5 rounded-2xl bg-slate-50 border border-slate-200 text-slate-800 text-xs font-semibold focus:outline-none focus:bg-white focus:border-emerald-500" id="inputSupplierPhone" placeholder="+54 9 11 4488-9900" required type="text"/>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+          <div class="space-y-1">
+            <label class="text-xs font-bold text-slate-700">Días / Frecuencia de Entrega</label>
+            <input class="w-full px-3.5 py-2.5 rounded-2xl bg-slate-50 border border-slate-200 text-slate-800 text-xs font-semibold focus:outline-none focus:bg-white focus:border-emerald-500" id="inputSupplierDays" placeholder="Ej: Martes y Jueves" type="text"/>
+          </div>
+          <div class="space-y-1">
+            <label class="text-xs font-bold text-slate-700">Email de Pedidos</label>
+            <input class="w-full px-3.5 py-2.5 rounded-2xl bg-slate-50 border border-slate-200 text-slate-800 text-xs font-semibold focus:outline-none focus:bg-white focus:border-emerald-500" id="inputSupplierEmail" placeholder="pedidos@proveedor.com" type="email"/>
+          </div>
+        </div>
+
+        <div class="space-y-1.5">
+          <label class="text-xs font-bold text-slate-700">Categorías que Suministra</label>
+          <div class="flex flex-wrap gap-2 pt-1">
+            <label class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-slate-50 border border-slate-200 text-xs font-semibold cursor-pointer hover:bg-slate-100">
+              <input checked class="rounded text-emerald-600 focus:ring-0 supplier-cat-check" value="Suplementos" type="checkbox"/>
+              <span>Suplementos</span>
+            </label>
+            <label class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-slate-50 border border-slate-200 text-xs font-semibold cursor-pointer hover:bg-slate-100">
+              <input checked class="rounded text-emerald-600 focus:ring-0 supplier-cat-check" value="Proteínas" type="checkbox"/>
+              <span>Proteínas</span>
+            </label>
+            <label class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-slate-50 border border-slate-200 text-xs font-semibold cursor-pointer hover:bg-slate-100">
+              <input class="rounded text-emerald-600 focus:ring-0 supplier-cat-check" value="Bebidas" type="checkbox"/>
+              <span>Bebidas</span>
+            </label>
+            <label class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-slate-50 border border-slate-200 text-xs font-semibold cursor-pointer hover:bg-slate-100">
+              <input class="rounded text-emerald-600 focus:ring-0 supplier-cat-check" value="Snacks Saludables" type="checkbox"/>
+              <span>Snacks Saludables</span>
+            </label>
+          </div>
+        </div>
+
+        <div class="pt-4 border-t border-slate-100 flex items-center justify-end gap-2.5">
+          <button class="px-5 py-2.5 rounded-2xl bg-slate-100 text-slate-700 text-xs font-bold hover:bg-slate-200 transition cursor-pointer" onclick="closeSupplierModal()" type="button">
+            Cancelar
+          </button>
+          <button class="px-6 py-2.5 rounded-2xl bg-emerald-600 text-white text-xs font-black hover:bg-emerald-500 transition shadow-md shadow-emerald-600/20 cursor-pointer flex items-center gap-2" type="submit">
+            <i class="fa-solid fa-floppy-disk"></i>
+            <span>Guardar Proveedor</span>
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ========================================================================= -->
+  <!-- MODAL 3: VER DETALLE DE PRODUCTO Y AUDITORÍA DE STOCK                     -->
+  <!-- ========================================================================= -->
+  <div id="modal-detalle" role="dialog" aria-modal="true" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-slate-900/50 backdrop-blur-xs overflow-y-auto">
+    <div class="bg-white border border-slate-200 rounded-3xl max-w-xl w-full p-6 sm:p-8 shadow-2xl animate-modal my-8">
+      <div id="detalle-contenido"></div>
+    </div>
+  </div>
+
+  <!-- ========================================================================= -->
+  <!-- MODAL 4: CONFIRMACIÓN DE ELIMINACIÓN (TOMA EL FORMULARIO DE DJANGO)       -->
+  <!-- ========================================================================= -->
+  <div id="modal-eliminar" role="dialog" aria-modal="true" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-slate-900/50 backdrop-blur-xs">
+    <div class="bg-white border-2 border-rose-200 rounded-3xl max-w-md w-full p-6 sm:p-7 shadow-2xl animate-modal text-center space-y-5">
+      <div class="w-16 h-16 rounded-3xl bg-rose-50 border border-rose-200 text-rose-600 flex items-center justify-center text-2xl mx-auto">
+        <i class="fa-regular fa-trash-can"></i>
+      </div>
+      
+      <div class="space-y-1.5">
+        <span class="text-[10px] font-mono-tech font-extrabold uppercase tracking-wider px-2.5 py-0.5 rounded-full bg-rose-100 text-rose-700">
+          Acción de Baja / Desactivación Segura
+        </span>
+        <h3 class="text-lg font-black text-slate-900 pt-1">¿Eliminar registro?</h3>
+        <p class="text-xs text-slate-500 leading-relaxed">
+          Estás por dar de baja <strong id="delete-prod-name" class="text-slate-900">Registro</strong> (<span id="delete-prod-sku" class="font-mono-tech text-rose-600 font-bold">SKU</span>).
+        </p>
+      </div>
+
+      <div class="p-3.5 rounded-2xl bg-slate-50 border border-slate-200 text-left flex items-center justify-between text-xs font-mono-tech">
+        <span class="text-slate-500 font-semibold" id="delete-prod-stock-label">Información asociada:</span>
+        <span id="delete-prod-stock" class="font-bold text-slate-900">0 un.</span>
+      </div>
+
+      <div class="grid grid-cols-2 gap-3 pt-2">
+        <button type="button" onclick="cerrarModalEliminar()" class="py-3 rounded-2xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-xs transition cursor-pointer">
+          Cancelar
+        </button>
+        <button type="button" id="btn-confirm-delete" class="py-3 rounded-2xl bg-rose-600 hover:bg-rose-500 text-white font-black text-xs transition shadow-md shadow-rose-600/25 cursor-pointer flex items-center justify-center gap-2">
+          <i class="fa-regular fa-trash-can"></i>
+          <span>Sí, Confirmar Baja</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+
+
+
+
+
+
+
+
+  <!-- ========================================================================= -->
+  <!-- MODAL 5: AJUSTAR STOCK CON AUDITORÍA                                      -->
+  <!-- ========================================================================= -->
+  <div id="modal-ajuste" role="dialog" aria-modal="true" class="fixed inset-0 z-[60] hidden items-center justify-center p-4 bg-slate-900/50 backdrop-blur-xs">
+    <form onsubmit="guardarAjusteStock(event)" class="bg-white border border-slate-200 rounded-3xl max-w-md w-full p-6 sm:p-7 shadow-2xl animate-modal space-y-4">
+      <input type="hidden" id="ajuste-prod-id" />
+      <div class="flex items-start justify-between gap-3 pb-2 border-b border-slate-100">
+        <div>
+          <h3 class="text-base font-black text-slate-900">Ajustar stock en mostrador</h3>
+          <p id="ajuste-prod-nombre" class="text-xs text-slate-500 font-medium"></p>
+        </div>
+        <button type="button" onclick="cerrarModalAjuste()" class="w-9 h-9 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-500 hover:text-slate-900 flex items-center justify-center cursor-pointer">
+          <i class="fa-solid fa-xmark"></i>
+        </button>
+      </div>
+
+      <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200 flex justify-between text-xs font-mono-tech">
+        <span class="text-slate-500 font-semibold">Stock físico actual:</span>
+        <strong id="ajuste-stock-actual" class="text-slate-900">0 unidades</strong>
+      </div>
+
+      <div class="space-y-1.5">
+        <label class="block text-xs font-bold text-slate-700" for="ajuste-tipo">Tipo de ajuste</label>
+        <select id="ajuste-tipo" onchange="actualizarPreviewAjuste()" class="w-full text-sm bg-slate-50 border border-slate-200 rounded-2xl px-4 py-2.5 focus:outline-none focus:bg-white focus:border-emerald-500 font-bold text-slate-900 cursor-pointer">
+          <option value="devolucion">↩️ Devolución (Cambio o devolución de cliente)</option>
+          <option value="sobrante">📈 Sobrante (Conteo físico mayor al sistema)</option>
+          <option value="merma">🗑️ Merma (Vencido, roto, averiado)</option>
+          <option value="faltante">📉 Faltante (Conteo físico menor al sistema)</option>
+        </select>
+      </div>
+
+      <div class="grid grid-cols-2 gap-3">
+        <div class="space-y-1.5">
+          <label class="block text-xs font-bold text-slate-700" for="ajuste-cantidad">Cantidad <span class="text-rose-500">*</span></label>
+          <input id="ajuste-cantidad" type="number" min="1" required oninput="actualizarPreviewAjuste()" class="w-full text-sm font-mono-tech bg-slate-50 border border-slate-200 rounded-2xl px-4 py-2.5 focus:outline-none focus:bg-white focus:border-emerald-500 font-bold text-slate-900" placeholder="Ej: 5" />
+        </div>
+        <div class="space-y-1.5">
+          <span class="block text-xs font-bold text-slate-700">Stock resultante</span>
+          <div class="text-sm font-mono-tech px-4 py-2.5 rounded-2xl bg-slate-50 border border-slate-200 flex items-center h-[42px]">
+            <span id="ajuste-stock-resultante" class="font-bold text-slate-900">0 unidades</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="space-y-1.5">
+        <label class="block text-xs font-bold text-slate-700" for="ajuste-motivo">Motivo / Justificación <span class="text-rose-500">*</span></label>
+        <input id="ajuste-motivo" type="text" required maxlength="120" class="w-full text-sm bg-slate-50 border border-slate-200 rounded-2xl px-4 py-2.5 focus:outline-none focus:bg-white focus:border-emerald-500 font-medium text-slate-900" placeholder="Ej: Conteo físico, factura #123, envase roto..." />
+      </div>
+
+      <div class="grid grid-cols-2 gap-3 pt-2">
+        <button type="button" onclick="cerrarModalAjuste()" class="py-3 rounded-2xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-xs transition cursor-pointer">Cancelar</button>
+        <button type="submit" class="py-3 rounded-2xl bg-emerald-600 hover:bg-emerald-500 text-white font-black text-xs transition shadow-md shadow-emerald-600/25 cursor-pointer">Confirmar ajuste</button>
+      </div>
+    </form>
+  </div>
+
+  <!-- ========================================================================= -->
+  <!-- MODAL 7: NUEVO PEDIDO A PROVEEDOR                                         -->
+  <!-- ========================================================================= -->
+  <div id="modal-pedido" role="dialog" aria-modal="true" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-slate-900/50 backdrop-blur-xs overflow-y-auto">
+    <form onsubmit="guardarPedido(event, true)" class="bg-white border border-slate-200 rounded-3xl max-w-2xl w-full p-6 sm:p-7 shadow-2xl animate-modal my-8 space-y-4">
+      <div class="flex items-start justify-between gap-3">
+        <div>
+          <h3 class="text-base font-black text-slate-900">Nuevo pedido a proveedor</h3>
+          <p class="text-xs text-slate-500 font-medium">Al enviarlo se abre WhatsApp con el mensaje listo para el proveedor.</p>
+        </div>
+        <button type="button" onclick="cerrarModalPedido()" class="w-9 h-9 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-500 hover:text-slate-900 flex items-center justify-center cursor-pointer"><i class="fa-solid fa-xmark"></i></button>
+      </div>
+
+      <div class="space-y-1.5">
+        <label class="block text-xs font-bold text-slate-700" for="pedido-proveedor">Proveedor <span class="text-rose-500">*</span></label>
+        <select id="pedido-proveedor" required onchange="alCambiarProveedorPedido()" class="w-full text-sm bg-slate-50 border border-slate-200 rounded-2xl px-4 py-2.5 focus:outline-none focus:bg-white focus:border-emerald-500 font-bold text-slate-900 cursor-pointer"></select>
+      </div>
+
+      <div class="space-y-2">
+        <div class="flex items-center justify-between gap-2 flex-wrap">
+          <span class="text-xs font-bold text-slate-700">Productos del pedido</span>
+          <div class="flex gap-2">
+            <button type="button" onclick="sugerirLineasPedido()" class="px-3 py-1.5 rounded-full bg-amber-50 hover:bg-amber-100 text-amber-700 border border-amber-200 text-[11px] font-bold cursor-pointer">Sugerir bajo mínimo</button>
+            <button type="button" onclick="agregarLineaPedido()" class="px-3 py-1.5 rounded-full bg-emerald-50 hover:bg-emerald-100 text-emerald-700 border border-emerald-200 text-[11px] font-bold cursor-pointer">+ Agregar producto</button>
+          </div>
+        </div>
+        <div class="hidden sm:grid grid-cols-12 gap-2 text-[10px] font-mono-tech uppercase text-slate-400 px-1">
+          <span class="col-span-6">Producto</span><span class="col-span-2">Cant.</span><span class="col-span-3">Costo unit.</span>
+        </div>
+        <div id="pedido-lineas" class="space-y-2"></div>
+      </div>
+
+      <div class="p-3 rounded-xl bg-slate-50 border border-slate-200 flex justify-between text-xs font-mono-tech">
+        <span class="text-slate-500 font-semibold">Total estimado:</span>
+        <strong id="pedido-total" class="text-slate-900">$ 0</strong>
+      </div>
+
+      <input id="pedido-notas" type="text" maxlength="200" class="w-full text-sm bg-slate-50 border border-slate-200 rounded-2xl px-4 py-2.5 focus:outline-none focus:bg-white focus:border-emerald-500 font-medium text-slate-900" placeholder="Notas para el proveedor (opcional)" />
+
+      <div class="grid grid-cols-1 sm:grid-cols-3 gap-2 pt-1">
+        <button type="button" onclick="cerrarModalPedido()" class="py-3 rounded-2xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-xs transition cursor-pointer">Cancelar</button>
+        <button type="button" onclick="guardarPedido(null, false)" class="py-3 rounded-2xl bg-white hover:bg-slate-50 border border-slate-200 text-slate-800 font-bold text-xs transition cursor-pointer">Guardar borrador</button>
+        <button type="submit" class="py-3 rounded-2xl bg-emerald-600 hover:bg-emerald-500 text-white font-black text-xs transition shadow-md shadow-emerald-600/25 cursor-pointer flex items-center justify-center gap-2"><i class="fa-brands fa-whatsapp"></i> Guardar y enviar</button>
+      </div>
+    </form>
+  </div>
+
+  <!-- ========================================================================= -->
+  <!-- MODAL 8: DETALLE DE PEDIDO                                                -->
+  <!-- ========================================================================= -->
+  <div id="modal-pedido-detalle" role="dialog" aria-modal="true" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-slate-900/50 backdrop-blur-xs overflow-y-auto">
+    <div class="bg-white border border-slate-200 rounded-3xl max-w-2xl w-full p-6 sm:p-8 shadow-2xl animate-modal my-8">
+      <div id="pedido-detalle-contenido"></div>
+    </div>
+  </div>
+
+
+
+  
+
+  <!-- Formulario oculto para enviar la baja a Django (Aplica a Productos) -->
+  <form id="form-eliminar-producto" method="POST" action="" class="hidden" aria-hidden="true">
+    {% csrf_token %}
+    <input type="hidden" name="accion" value="eliminar" />
+    <input type="hidden" name="producto_id" id="eliminar-prod-id" value="" />
+  </form>
+
+<!-- Contenedor de Notificaciones Toast -->
+<div id="toast-container" class="fixed bottom-6 right-6 z-50 flex flex-col gap-2.5 pointer-events-none"></div>
+
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    window.KIOSCO_CONFIG = {
+    urlSync: "{% url 'recepcionista:api_kiosco_sync' %}",
+    urlOperacion: "{% url 'api_kiosco_operacion' %}",
+    csrfToken: "{{ csrf_token }}"
+  };
+</script>
+<script src="{% static 'js/oeste_club_kiosco.js' %}"></script>
+{% endblock %}

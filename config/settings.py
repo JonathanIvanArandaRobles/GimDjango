@@ -9,8 +9,18 @@ https://docs.djangoproject.com/en/6.1/topics/settings/
 For the full list of settings and their values, see
 https://docs.djangoproject.com/en/6.1/ref/settings/
 """
-import os # Asegurate de que esto esté importado al inicio de tu settings.py
 from pathlib import Path
+
+import os
+from dotenv import load_dotenv
+
+load_dotenv()
+
+MP_ACCESS_TOKEN = os.getenv("MP_ACCESS_TOKEN", "")
+MP_USER_ID = os.getenv("MP_USER_ID", "")
+MP_EXTERNAL_POS_ID = os.getenv("MP_EXTERNAL_POS_ID", "CAJARECEPCION01")
+PUBLIC_BASE_URL = os.getenv("PUBLIC_BASE_URL", "").rstrip("/")
+GERENCIA_PIN = os.getenv("GERENCIA_PIN", "1234")
 
 # Build paths inside the project like this: BASE_DIR / 'subdir'.
 BASE_DIR = Path(__file__).resolve().parent.parent
@@ -20,13 +30,17 @@ BASE_DIR = Path(__file__).resolve().parent.parent
 # See https://docs.djangoproject.com/en/6.1/howto/deployment/checklist/
 
 # SECURITY WARNING: keep the secret key used in production secret!
-SECRET_KEY = 'django-insecure-xu=rub=a%nd36!rm#$f59c-q0fo#!d%c%hswhwx&kw+la+v&k0'
+SECRET_KEY = os.getenv("SECRET_KEY", "django-insecure-cambiar-en-local")
 
 # SECURITY WARNING: don't run with debug turned on in production!
 DEBUG = True
 
-ALLOWED_HOSTS = []
-
+ALLOWED_HOSTS = ["localhost", "127.0.0.1", ".devtunnels.ms"]
+CSRF_TRUSTED_ORIGINS = [
+    "http://localhost:8000",
+    "http://127.0.0.1:8000",
+    "https://*.devtunnels.ms",
+]
 
 # Application definition
 
@@ -39,6 +53,8 @@ INSTALLED_APPS = [
     'django.contrib.staticfiles',
     'front',
     'gerente',
+    'recepcionista',
+    'socio',
 ]
 
 MIDDLEWARE = [
@@ -78,11 +94,11 @@ WSGI_APPLICATION = 'config.wsgi.application'
 DATABASES = {
     'default': {
         'ENGINE': 'django.db.backends.mysql',
-        'NAME': 'gim',
-        'USER': 'root',
-        'PASSWORD': '', 
-        'HOST': '127.0.0.1',
-        'PORT': '3306',
+        'NAME': os.getenv('DB_NAME', 'oeste_fitness'),
+        'USER': os.getenv('DB_USER', 'root'),
+        'PASSWORD': os.getenv('DB_PASSWORD', ''),
+        'HOST': os.getenv('DB_HOST', '127.0.0.1'),
+        'PORT': os.getenv('DB_PORT', '3306'),
     }
 }
 
@@ -124,9 +140,9 @@ USE_TZ = True
 STATIC_URL = 'static/'
 
 # Le dice a Django dónde está tu carpeta "static" principal
-# STATICFILES_DIRS = [
-#     os.path.join(BASE_DIR, 'static'),
-# ]
+STATICFILES_DIRS = [
+    os.path.join(BASE_DIR, 'static'),
+]
 
 # Configuración para las imágenes y videos que subís desde el Panel Admin
 MEDIA_URL = '/media/'
@@ -136,8 +152,48 @@ MEDIA_ROOT = os.path.join(BASE_DIR, 'media')
 # Email
 # https://docs.djangoproject.com/en/6.1/topics/email/#topic-email-configuration
 
+# ==========================================
+# CONFIGURACIÓN DE CORREO SMTP (GMAIL)
+# ==========================================
 MAILERS = {
     'default': {
-        'BACKEND': 'django.core.mail.backends.console.EmailBackend',
-    },
+        'BACKEND': 'django.core.mail.backends.smtp.EmailBackend',
+        'OPTIONS': {
+            'host': 'smtp.gmail.com',
+            'port': 587,
+            'use_tls': True,
+            'username': os.getenv('EMAIL_HOST_USER', ''),
+            'password': os.getenv('EMAIL_HOST_PASSWORD', ''),
+        }
+    }
 }
+ 
+# No debes usar tu contraseña normal de Gmail. 
+# Por cuestiones de seguridad, Google ya no permite que aplicaciones externas 
+# (como tu código de Django) inicien sesión usando tu clave personal.
+
+# En su lugar, Google te obliga a generar una clave especial única de 16 letras, 
+# exclusiva para que Django la use.
+
+# Para obtenerla, sigue estos pasos rápidos:
+
+# 1. Ve a tu cuenta de Google (la de oestefitnessclub@gmail.com) y entra a Gestionar tu cuenta de Google.
+
+# 2. Ve a la pestaña Seguridad en el menú izquierdo.
+
+# 3. Busca la sección Verificación en dos pasos (debe estar activada para poder continuar).
+
+# 4. Dentro de las opciones de Verificación en dos pasos, ve hasta abajo del todo y busca Contraseñas de aplicación 
+# (o búscalo en la barra de búsqueda superior de tu cuenta).
+
+# 5.Crea una nueva contraseña. Ponle de nombre algo como "Sitio Web Django" y dale a Crear.
+
+# 6. Te aparecerá un recuadro amarillo con 16 letras. 
+# Cópialas y pégalas en tu settings.py reemplazando 'pega_aqui_tu_contraseña_de_aplicacion'
+
+
+AUTH_USER_MODEL = 'gerente.Usuario'
+
+
+LOGIN_URL = 'login_front'
+LOGIN_REDIRECT_URL = 'index_front'

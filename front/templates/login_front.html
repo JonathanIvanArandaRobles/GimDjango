@@ -1,0 +1,150 @@
+{% extends 'base_front.html' %}
+{% load static %}
+
+{% block title %}Oeste Fitness Club — Iniciar Sesión{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'css/pages/auth_front.css' %}">
+{% endblock %}
+
+{% block content %}
+<section class="auth-section auth-login-section">
+    <div class="auth-container auth-container-narrow">
+
+        <div class="auth-card login-glass-card" data-aos="fade-up">
+
+            <div class="login-brand-header">
+                <img src="{% static 'img/common/logo.png' %}" alt="Oeste Fitness Club" class="login-brand-logo">
+                <h1 class="auth-title login-title">INICIAR <span class="green-accent">SESIÓN</span></h1>
+                <p class="auth-subtitle">Ingresá con tu usuario, Email o DNI para acceder a tu cuenta.</p>
+            </div>
+
+            <!-- Alertas desde Django (messages o error_login) -->
+            {% if messages %}
+                {% for msg in messages %}
+                <div class="auth-alert visible auth-alert-warning" role="alert">
+                    <i class='bx bx-error'></i>
+                    <span>{{ msg }}</span>
+                </div>
+                {% endfor %}
+            {% endif %}
+
+            <div class="auth-alert {% if error_login %}visible {% if error_tipo == 'warning' %}auth-alert-warning{% else %}auth-alert-error{% endif %}{% endif %}"
+                 id="loginAlert"
+                 role="alert"
+                 data-server-error="{{ error_login|default:'' }}"
+                 data-server-type="{{ error_tipo|default:'' }}">
+                <i class='bx {% if error_tipo == "warning" %}bx-error{% else %}bx-error-circle{% endif %}' id="loginAlertIcon"></i>
+                <span id="loginAlertText">{{ error_login|default:'' }}</span>
+            </div>
+
+            <form id="loginForm" method="POST" action="{% url 'login_front' %}" class="auth-form-grid" novalidate>
+                {% csrf_token %}
+
+                <!-- Honeypot invisible -->
+                <input type="text" name="website_url" id="hp_website" class="hp-field" tabindex="-1" autocomplete="off" aria-hidden="true">
+
+                <div class="auth-field">
+                    <div class="label-with-badge">
+                        <label for="login_identificador">Usuario, Email o DNI <span class="req">*</span></label>
+                        <span class="status-pill" id="identificadorTipo"></span>
+                    </div>
+                    <div class="icon-input-wrap">
+                        <i class='bx bx-user input-leading-icon' id="identificadorIcon"></i>
+                        <input type="text"
+                               id="login_identificador"
+                               name="identificador"
+                               required
+                               maxlength="80"
+                               placeholder="Ej: tuemail@gmail.com o 40123456"
+                               autocomplete="username"
+                               value="{{ identificador_previo|default:'' }}">
+                    </div>
+                    <span class="field-feedback" id="err_login_id"></span>
+                </div>
+
+                <div class="auth-field">
+                    <label for="login_password">Contraseña <span class="req">*</span></label>
+                    <div class="password-input-wrap icon-input-wrap">
+                        <i class='bx bx-lock-alt input-leading-icon'></i>
+                        <input type="password"
+                               id="login_password"
+                               name="password"
+                               required
+                               maxlength="64"
+                               placeholder="Ingresá tu contraseña"
+                               autocomplete="current-password">
+                        <button type="button" class="btn-toggle-pass" data-target="login_password" aria-label="Mostrar u ocultar contraseña">
+                            <i class='bx bx-show'></i>
+                        </button>
+                    </div>
+                    <span class="caps-warning" id="capsWarning">
+                        <i class='bx bxs-up-arrow-square'></i> Tenés activado el Bloq Mayús
+                    </span>
+                    <span class="field-feedback" id="err_login_pass"></span>
+                </div>
+
+                <!-- Desafío anti-bot implícito (solo aparece a partir del 2.º fallo) -->
+                <div class="math-challenge-box" id="mathChallengeBox" hidden>
+                    <label for="mathAnswer" id="mathQuestionLabel">Verificación rápida:</label>
+                    <input type="number" id="mathAnswer" inputmode="numeric" placeholder="Ingresá el resultado">
+                    <span class="field-feedback" id="err_math"></span>
+                </div>
+
+                <div class="login-options-row">
+                    <label class="remember-check">
+                        <input type="checkbox" name="recordarme" id="login_recordarme">
+                        <span>Recordarme en este dispositivo</span>
+                    </label>
+                    <button type="button" class="forgot-link-btn" id="btnOpenForgot">¿Olvidaste tu contraseña?</button>
+                </div>
+
+                <div class="shared-device-hint" id="sharedDeviceHint" hidden>
+                    <i class='bx bx-info-circle'></i>
+                    No marques esta opción si estás en una computadora compartida o de recepción.
+                </div>
+
+                <button type="submit" class="btn-auth-submit" id="btnLoginSubmit">
+                    <i class='bx bx-log-in-circle'></i> INGRESAR
+                </button>
+            </form>
+
+            <div class="login-footer-divider">
+                <span>¿Todavía no entrenás con nosotros?</span>
+            </div>
+
+            <a href="{% url 'registro_front' %}" class="btn-auth-secondary">
+                CREAR CUENTA DE SOCIO
+            </a>
+        </div>
+    </div>
+</section>
+
+<!-- Modal Recuperación de Contraseña (anti-enumeración) -->
+<div class="modal-overlay" id="forgotModal" aria-hidden="true">
+    <div class="modal-glass-card" role="dialog" aria-modal="true" style="max-width:430px;">
+        <button type="button" class="modal-close-btn" id="closeForgotModal" aria-label="Cerrar"><i class='bx bx-x'></i></button>
+        <div class="socio-modal-header">
+            <h2 class="modal-title" style="font-size:28px;">RECUPERAR CONTRASEÑA</h2>
+            <p class="modal-description" style="font-size:14px;">Ingresá tu correo registrado. Si existe una cuenta asociada, te enviaremos un enlace temporal.</p>
+        </div>
+        <form id="forgotForm" data-reset-url="{% url 'solicitar_reset_clave' %}" class="auth-form-grid">
+            {% csrf_token %}
+            <div class="auth-field">
+                <label for="forgot_email">Email registrado <span class="req">*</span></label>
+                <input type="email" id="forgot_email" name="email" required placeholder="tuemail@gmail.com">
+                <span class="field-feedback" id="fb_forgot"></span>
+            </div>
+            <button type="submit" class="btn-auth-submit" id="btnForgotSubmit" style="font-size:17px;">
+                ENVIAR ENLACE DE RECUPERACIÓN
+            </button>
+        </form>
+    </div>
+</div>
+{% endblock %}
+
+{% block modal_consulta %}{% endblock %}
+
+{% block extra_js %}
+<script src="{% static 'js/pages/login_front.js' %}"></script>
+{% endblock %}
