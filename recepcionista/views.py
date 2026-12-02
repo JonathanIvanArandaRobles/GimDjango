@@ -10,6 +10,16 @@ from gerente.models import Producto, Proveedor, HistorialMovimientoStock, Notifi
 from gerente.models import PedidoProveedor, LineaPedido, RecepcionMercaderia
 from gerente.views import solo_en_turno_activo
 
+from django.conf import settings
+from django.contrib import messages
+from django.core.mail import EmailMessage
+from django.core.paginator import Paginator
+from django.db.models import Q
+from django.shortcuts import get_object_or_404, redirect
+from front.models import ConsultaContacto
+
+from django.template.loader import render_to_string
+
 import re
 import uuid
 from datetime import date, time
@@ -1475,3 +1485,108 @@ def caja_recepcion(request):
 @solo_en_turno_activo
 def perfil_recepcion(request):
     return render(request, 'perfil.html', {'active_tab': 'perfil'})
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+@login_required
+@solo_en_turno_activo
+def consultas_recepcion(request):
+    """Bandeja de consultas web del front con paginación (5/pág) y respuesta directa por SMTP."""
+    if request.method == 'POST':
+        consulta_id = request.POST.get('consulta_id')
+        asunto_resp = (request.POST.get('asunto_respuesta') or '').strip()
+        cuerpo_resp = (request.POST.get('mensaje_respuesta') or '').strip()
+        page_actual = request.POST.get('page', '1')
+        estado_actual = request.POST.get('estado', '')
+
+        consulta = get_object_or_404(ConsultaContacto, id=consulta_id)
+
+        if not cuerpo_resp:
+            messages.error(request, 'Escribí un mensaje antes de enviar la respuesta.')
+        else:
+            asunto_final = asunto_resp or f"Re: {consulta.asunto} — Oeste Fitness Club"
+            remitente_nombre = (request.user.get_full_name() or request.user.username).strip()
+            html_respuesta = render_to_string('email_respuesta_cliente.html', {
+                'nombre': consulta.nombre,
+                'asunto_original': consulta.asunto,
+                'respuesta': cuerpo_resp,
+                'mensaje_original': consulta.mensaje,
+                'remitente_nombre': remitente_nombre,
+            })
+            try:
+                correo = EmailMessage(
+                    subject=asunto_final,
+                    body=html_respuesta,
+                    from_email=settings.DEFAULT_FROM_EMAIL,
+                    to=[consulta.email],
+                    reply_to=[getattr(settings, 'CONTACT_EMAIL', '') or settings.DEFAULT_FROM_EMAIL],
+                )
+                correo.content_subtype = 'html'
+                correo.send(fail_silently=False)
+
+                consulta.respondida = True
+                consulta.respuesta = cuerpo_resp
+                consulta.fecha_respuesta = timezone.now()
+                consulta.respondida_por = request.user
+                consulta.save(update_fields=['respondida', 'respuesta', 'fecha_respuesta', 'respondida_por'])
+
+                messages.success(request, f'Respuesta enviada por correo a {consulta.email}.')
+            except Exception as exc:
+                messages.error(request, f'No se pudo enviar el correo a {consulta.email}: {exc}')
+
+        query_params = []
+        if estado_actual:
+            query_params.append(f'estado={estado_actual}')
+        if page_actual and page_actual != '1':
+            query_params.append(f'page={page_actual}')
+        qs_str = f"?{'&'.join(query_params)}" if query_params else ''
+        return redirect(f"{request.path}{qs_str}")
+
+    estado = request.GET.get('estado', '').strip()
+    q = request.GET.get('q', '').strip()
+
+    base_qs = ConsultaContacto.objects.select_related('respondida_por').all().order_by('-fecha')
+    total_consultas = base_qs.count()
+    total_pendientes = base_qs.filter(respondida=False).count()
+    total_respondidas = base_qs.filter(respondida=True).count()
+
+    consultas_qs = base_qs
+    if estado == 'pendientes':
+        consultas_qs = consultas_qs.filter(respondida=False)
+    elif estado == 'respondidas':
+        consultas_qs = consultas_qs.filter(respondida=True)
+
+    if q:
+        consultas_qs = consultas_qs.filter(
+            Q(nombre__icontains=q)
+            | Q(apellido__icontains=q)
+            | Q(email__icontains=q)
+            | Q(asunto__icontains=q)
+            | Q(mensaje__icontains=q)
+        )
+
+    paginator = Paginator(consultas_qs, 5)
+    page_number = request.GET.get('page')
+    mensajes = paginator.get_page(page_number)
+
+    return render(request, 'consultas.html', {
+        'active_tab': 'consultas',
+        'mensajes': mensajes,
+        'estado': estado,
+        'q': q,
+        'total_consultas': total_consultas,
+        'total_pendientes': total_pendientes,
+        'total_respondidas': total_respondidas,
+    })

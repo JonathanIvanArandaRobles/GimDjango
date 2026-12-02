@@ -318,6 +318,17 @@ class ConsultaContacto(models.Model):
     asunto = models.CharField("Asunto / Consulta", max_length=100)
     mensaje = models.TextField("Mensaje")
     fecha = models.DateTimeField("Fecha de consulta", auto_now_add=True)
+    respondida = models.BooleanField("Respondida", default=False)
+    respuesta = models.TextField("Respuesta enviada", blank=True, default="")
+    fecha_respuesta = models.DateTimeField("Fecha de respuesta", null=True, blank=True)
+    respondida_por = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        on_delete=models.SET_NULL,
+        null=True,
+        blank=True,
+        related_name="consultas_respondidas",
+        verbose_name="Respondida por",
+    )
 
     class Meta:
         verbose_name = "Consulta Web"

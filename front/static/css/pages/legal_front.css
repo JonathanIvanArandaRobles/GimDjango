@@ -86,3 +86,23 @@
         padding-top: 110px;
     }
 }
+
+
+
+
+
+
+
+
+
+
+
+
+
+.legal-footer-actions {
+    margin-top: 36px;
+    padding-top: 24px;
+    border-top: 1px solid rgba(255, 255, 255, 0.08);
+    display: flex;
+    justify-content: flex-end;
+}

@@ -1,11 +1,16 @@
 from django.shortcuts import render, get_object_or_404
-from django.core.mail import send_mail
+
+from django.core.mail import EmailMessage, send_mail
+from django.template.loader import render_to_string
+from .forms import ContactoForm
+
 from .models import Clase, Plan, Profesor, Resena, ConsultaContacto
 from .models import FotoInstalacion, FotoComunidad, PreguntaFrecuente, ConfiguracionContacto
 from gerente.views import asegurar_planes_fijos
 
-
-from django.contrib.auth import get_user_model
+from django.shortcuts import render, redirect, get_object_or_404
+from django.http import JsonResponse
+from django.contrib.auth import authenticate, login, get_user_model
 
 import os
 import re, time
@@ -103,54 +108,75 @@ def contacto(request):
     clases = Clase.objects.all()
     faqs_col1 = PreguntaFrecuente.objects.filter(columna=1)
     faqs_col2 = PreguntaFrecuente.objects.filter(columna=2)
-    
-    # Esta variable le avisará al HTML si tiene que mostrar el modal de éxito
-    consulta_enviada = False
 
     if request.method == 'POST':
-        # 1. Atrapamos los datos exactos que vienen de los "name" de tu HTML
-        nombre = request.POST.get('Nombre')
-        apellido = request.POST.get('Apellido')
-        celular = request.POST.get('Celular', 'No especificó')
-        email_usuario = request.POST.get('Email')
-        asunto = request.POST.get('Consulta')
-        mensaje_texto = request.POST.get('Mensaje')
-    
-        # 2. Guardamos en la base de datos (MySQL)
-        ConsultaContacto.objects.create(
-            nombre=nombre,
-            apellido=apellido,
-            celular=celular,
-            email=email_usuario,
-            asunto=asunto,
-            mensaje=mensaje_texto
-        )
+        form = ContactoForm(request.POST)
+        if form.is_valid():
+            contacto_obj = form.save()
+            nombre_completo = f"{contacto_obj.nombre} {contacto_obj.apellido}".strip()
 
-        # 3. Armamos el mail y lo enviamos
-        cuerpo_mail = f"Nueva consulta web:\n\nNombre: {nombre} {apellido}\nCelular: {celular}\nEmail: {email_usuario}\nAsunto: {asunto}\n\nMensaje:\n{mensaje_texto}"
-        
-        send_mail(
-            subject=f"NUEVA CONSULTA - OESTE CLUB: {asunto}",
-            message=cuerpo_mail,
-            from_email=None, 
-            recipient_list=[os.getenv('CONTACTO_EMAIL_DESTINO', 'contacto@oestefitness.com')], # A dónde llega el aviso
-            fail_silently=False,
-        )
-        
-        # 4. Cambiamos la bandera a True para que se active tu modal de Glassmorphism
-        consulta_enviada = True
-    
+            # 1. Notificación HTML al gimnasio / recepción
+            template_html = render_to_string('email-template.html', {
+                'nombre': nombre_completo,
+                'celular': contacto_obj.celular or 'No especificó',
+                'email': contacto_obj.email,
+                'asunto': contacto_obj.asunto,
+                'mensaje': contacto_obj.mensaje,
+                'fecha': contacto_obj.fecha,
+            })
+            destinatario_admin = getattr(settings, 'CONTACT_EMAIL', '') or settings.DEFAULT_FROM_EMAIL
+            if destinatario_admin:
+                email_admin = EmailMessage(
+                    subject=f"NUEVA CONSULTA - OESTE CLUB: {contacto_obj.asunto}",
+                    body=template_html,
+                    from_email=settings.DEFAULT_FROM_EMAIL,
+                    to=[destinatario_admin],
+                    reply_to=[contacto_obj.email],
+                )
+                email_admin.content_subtype = 'html'
+                email_admin.send(fail_silently=True)
+
+            # 2. Acuse de recibo automático al cliente (con diseño HTML + respaldo texto plano)
+            html_acuse = render_to_string('email_acuse_cliente.html', {
+                'nombre': contacto_obj.nombre,
+                'asunto': contacto_obj.asunto,
+                'mensaje': contacto_obj.mensaje,
+                'fecha': contacto_obj.fecha,
+            })
+            send_mail(
+                subject='Hemos recibido tu consulta — Oeste Fitness Club',
+                message=(
+                    f"Hola {contacto_obj.nombre},\n\n"
+                    "¡Muchas gracias por comunicarte con Oeste Fitness Club! "
+                    "Recibimos correctamente tu consulta y nuestro equipo de recepción te responderá a la brevedad.\n\n"
+                    f"Resumen de tu consulta ({contacto_obj.asunto}):\n"
+                    f"\"{contacto_obj.mensaje}\"\n\n"
+                    "Atentamente,\nEl equipo de Oeste Fitness Club · San Justo."
+                ),
+                from_email=settings.DEFAULT_FROM_EMAIL,
+                recipient_list=[contacto_obj.email],
+                html_message=html_acuse,
+                fail_silently=True,
+            )
+
+            messages.success(request, '¡Tu consulta fue enviada con éxito! Revisá tu correo.')
+            return redirect(f"{reverse('contacto_front')}?enviado=1#form")
+        else:
+            messages.error(request, 'Revisá los campos obligatorios antes de enviar tu consulta.')
+    else:
+        form = ContactoForm()
+
     config = ConfiguracionContacto.objects.first()
+    consulta_enviada = request.GET.get('enviado') == '1'
 
-    # 5. Los empaquetamos en un diccionario (debe coincidir con el de tu for en HTML)
     contexto = {
         'clases': clases,
         'faqs_col1': faqs_col1,
         'faqs_col2': faqs_col2,
         'info_contacto': config,
+        'form': form,
         'consulta_enviada': consulta_enviada,
     }
-
     return render(request, 'contacto_front.html', contexto)
 
 
@@ -616,3 +642,25 @@ def solicitar_reset_clave(request):
         'ok': True,
         'mensaje': 'Si el correo está registrado, recibirás un enlace de recuperación en los próximos minutos.'
     })
+    
+    
+
+
+
+
+
+
+
+
+
+
+def politica_privacidad(request):
+    """Renderiza la Política de Privacidad conforme a la Ley N° 25.326 (Argentina)."""
+    clases = Clase.objects.all()
+    return render(request, 'politica_privacidad.html', {'clases': clases})
+
+
+def terminos_condiciones(request):
+    """Renderiza los Términos y Condiciones de uso de Oeste Fitness Club."""
+    clases = Clase.objects.all()
+    return render(request, 'terminos_condiciones.html', {'clases': clases})

@@ -1,0 +1,33 @@
+<div style="font-family: Arial, sans-serif; max-width: 620px; margin: 0 auto; color: #1f2937; border: 1px solid #e5e7eb; border-radius: 8px; overflow: hidden;">
+  <div style="background-color: #0a0a0a; padding: 20px 24px;">
+    <h2 style="color: #8bc34a; margin: 0; font-size: 20px;">
+      Respuesta a tu consulta — Oeste Fitness Club
+    </h2>
+    <p style="color: #d1d5db; margin: 6px 0 0; font-size: 13px;">
+      Asunto: {{ asunto_original }}
+    </p>
+  </div>
+
+  <div style="padding: 24px; background-color: #ffffff;">
+    <p style="margin: 0 0 14px; font-size: 15px; line-height: 1.6;">
+      Hola <strong>{{ nombre }}</strong>,
+    </p>
+
+    <div style="padding: 16px; background-color: #f8f9fa; border-left: 4px solid #8bc34a; border-radius: 4px; font-size: 14px; line-height: 1.65; color: #111827; white-space: pre-line; margin-bottom: 22px;">{{ respuesta }}</div>
+
+    <table style="width: 100%; border-collapse: collapse; border: 1px solid #e5e7eb; font-size: 13px; color: #4b5563;">
+      <tr style="border-bottom: 1px solid #e5e7eb;">
+        <td style="padding: 8px 12px; font-weight: bold; background-color: #f8f9fa; width: 32%;">Tu consulta original</td>
+        <td style="padding: 8px 12px; white-space: pre-line;">{{ mensaje_original }}</td>
+      </tr>
+      <tr>
+        <td style="padding: 8px 12px; font-weight: bold; background-color: #f8f9fa;">Atendido por</td>
+        <td style="padding: 8px 12px;">{{ remitente_nombre }} · Recepción Oeste Fitness Club</td>
+      </tr>
+    </table>
+
+    <p style="margin: 20px 0 0; font-size: 12px; color: #6b7280; line-height: 1.5;">
+      Si tenés otra duda, podés responder directamente a este correo o acercarte a Almafuerte 3460, San Justo.
+    </p>
+  </div>
+</div>

@@ -1,0 +1,102 @@
+{% extends 'base_front.html' %}
+{% load static %}
+
+{% block title %}Términos y Condiciones — Oeste Fitness Club{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'css/pages/legal_front.css' %}">
+{% endblock %}
+
+{% block content %}
+<section class="legal-main">
+    <div class="legal-container">
+        <div class="legal-header">
+            <span class="label-green">Legal</span>
+            <h1 class="legal-title">TÉRMINOS Y CONDICIONES</h1>
+            <div class="legal-divider"></div>
+            <p class="legal-updated">Última actualización: Diciembre de 2026</p>
+        </div>
+
+        <div class="legal-content">
+            <p>El presente documento establece los términos y condiciones (en adelante, los “Términos”) que regulan
+                el acceso y uso del sitio web de “OESTE FITNESS CLUB” (en adelante, el “Sitio Web”). El acceso y uso
+                del Sitio Web implica la lectura, comprensión y aceptación plena y sin reservas de los presentes
+                Términos, así como de nuestra <a href="{% url 'politica_privacidad' %}">Política de Privacidad</a> vigente.</p>
+
+            <h2>1. Definiciones</h2>
+            <p><strong>“LA EMPRESA”:</strong> refiere a la entidad que opera el gimnasio físico y el Sitio Web bajo
+                la marca “OESTE FITNESS CLUB”.<br>
+                <strong>“SITIO WEB”:</strong> refiere a la plataforma digital accesible mediante la cual se brinda
+                información sobre instalaciones, horarios, clases, membresías, panel de socios y vías de contacto.<br>
+                <strong>“EL USUARIO”:</strong> refiere a toda persona humana que acceda, navegue, se registre o se comunique a
+                través del Sitio Web.
+            </p>
+
+            <h2>2. Uso del Sitio Web y Formularios</h2>
+            <p>El Sitio Web tiene por finalidad brindar al Usuario información vinculada al entrenamiento físico,
+                instalaciones y membresías. Para enviar consultas o solicitar el alta de planes a través de nuestros
+                formularios, el Usuario se compromete a proporcionar información veraz, exacta y actualizada.</p>
+            <p>El uso del Sitio Web es exclusivamente personal. El Usuario se obliga a utilizarlo de conformidad con
+                la normativa vigente, la buena fe y el orden público, absteniéndose de realizar cualquier conducta
+                que pueda afectar derechos de terceros o el normal funcionamiento del servidor (fraude,
+                ciberataques, envío de spam).</p>
+
+            <h2>3. Cuentas de Usuario, Contraseñas y Seguridad</h2>
+            <p>En caso de registrarse como socio o acceder a paneles privados del Sitio Web, el Usuario es el único
+                y exclusivo responsable de mantener la confidencialidad de sus credenciales de acceso (DNI, correo
+                electrónico y contraseña) y de todas las operaciones, reservas o actualizaciones de perfil que
+                ocurran bajo su cuenta.</p>
+            <p>Ante cualquier sospecha de uso no autorizado de su cuenta, el Usuario deberá modificar su contraseña
+                de forma inmediata y notificar a LA EMPRESA para resguardar su seguridad.</p>
+
+            <h2>4. Condiciones Comerciales, Disponibilidad de Stock y Precios</h2>
+            <p>La contratación de membresías, la reserva de clases grupales con cupo limitado y la compra de productos
+                en el kiosco del club se encuentran sujetas a la disponibilidad de cupos y stock vigente al momento de
+                la confirmación de la operación.</p>
+            <p>Los precios publicados de planes, promociones y artículos pueden modificarse sin previo aviso. No obstante,
+                una vez confirmado y acreditado el pago o la inscripción, LA EMPRESA garantiza el valor vigente al momento
+                de dicha confirmación durante el período contratado.</p>
+
+            <h2>5. Naturaleza del Servicio y Descargo Médico</h2>
+            <p>La información, contenidos y detalles de clases ofrecidos a través del Sitio Web tienen carácter
+                informativo y orientativo en materia de acondicionamiento físico, y no constituyen en ningún caso
+                servicios médicos ni sustituyen el asesoramiento profesional de un médico.</p>
+            <p>El Usuario reconoce que cualquier decisión relacionada con el inicio de actividades físicas en
+                nuestras instalaciones es adoptada bajo su exclusiva responsabilidad. Se exige y recomienda
+                consultar con un profesional de la salud (y presentar el apto físico correspondiente) antes de
+                iniciar cualquier rutina de entrenamiento.</p>
+
+            <h2>6. Exención de Responsabilidad</h2>
+            <p>LA EMPRESA no garantiza la disponibilidad ininterrumpida ni libre de errores del Sitio Web. El acceso
+                podrá verse suspendido por tareas de mantenimiento, fallas técnicas o motivos de fuerza mayor. LA
+                EMPRESA no será responsable por daños directos o indirectos que pudieran derivarse del uso o la
+                imposibilidad de uso de la plataforma digital.</p>
+
+            <h2>7. Propiedad Intelectual</h2>
+            <p>Todos los derechos de propiedad intelectual sobre el Sitio Web, su diseño, logotipos, imágenes y
+                textos son titularidad exclusiva de LA EMPRESA. Queda expresamente prohibido al Usuario reproducir,
+                copiar, distribuir o explotar de cualquier forma el contenido sin autorización previa y por escrito.
+            </p>
+
+            <h2>8. Privacidad y Protección de Datos</h2>
+            <p>El tratamiento de los datos personales ingresados en los formularios de contacto o inscripción se
+                regirá por lo dispuesto en nuestra <a href="{% url 'politica_privacidad' %}">Política de Privacidad</a>
+                (conforme a la Ley N° 25.326 de Protección de Datos Personales de la República Argentina), la cual forma
+                parte integrante de estos Términos.</p>
+
+            <h2>9. Jurisdicción y Contacto</h2>
+            <p>Los presentes Términos se regirán por las leyes de la República Argentina. Cualquier controversia
+                será sometida a la jurisdicción de los Tribunales Ordinarios del Departamento Judicial de La
+                Matanza, Provincia de Buenos Aires.</p>
+            <p>Por cualquier consulta, el Usuario podrá comunicarse al correo electrónico
+                <a href="mailto:{{ info_contacto.email|default:'oestefitnessclub@gmail.com' }}">{{ info_contacto.email|default:'oestefitnessclub@gmail.com' }}</a>,
+                mediante nuestro <a href="{% url 'contacto_front' %}#form">formulario de contacto</a>
+                o a través de los canales de WhatsApp oficiales indicados en la web.</p>
+        </div>
+
+        <div class="legal-footer-actions">
+            <a href="{% url 'index_front' %}" class="btn-primary">VOLVER AL INICIO</a>
+        </div>
+    </div>
+</section>
+{% endblock %}

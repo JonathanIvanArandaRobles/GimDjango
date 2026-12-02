@@ -101,6 +101,14 @@
             <span class="material-symbols-outlined text-[20px]">point_of_sale</span>
             <span class="font-label-lg text-label-lg">Caja</span>
           </a>
+
+          <!-- 7. Consultas Web -->
+          <a href="{% url 'recepcionista:consultas' %}"
+              data-path="consultas"
+              class="flex items-center gap-space-md px-space-md py-3 rounded-xl transition-all duration-150 {% if current_url == 'consultas' %}bg-primary-container text-on-primary-container font-headline-sm shadow-[0_4px_12px_rgba(16,185,129,0.35)]{% else %}text-outline-variant hover:bg-surface-variant/20 hover:text-inverse-on-surface{% endif %}">
+            <span class="material-symbols-outlined text-[20px]">mail</span>
+            <span class="font-label-lg text-label-lg">Consultas Web</span>
+          </a>
         </nav>
       </div>
     </div>

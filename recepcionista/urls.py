@@ -26,4 +26,5 @@ urlpatterns = [
     path('api/kiosco-sync/', views.api_kiosco_sync, name='api_kiosco_sync'),
     path('caja/', views.caja_recepcion, name='caja'),
     path('perfil/', views.perfil_recepcion, name='perfil'),
+    path('consultas/', views.consultas_recepcion, name='consultas'),
 ]

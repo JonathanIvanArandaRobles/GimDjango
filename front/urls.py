@@ -15,4 +15,7 @@ urlpatterns = [
     path('logout/', views.logout_usuario, name='logout_front'),
     path('api/validar-disponibilidad/', views.validar_disponibilidad, name='validar_disponibilidad'),
     path('api/recuperar-clave/', views.solicitar_reset_clave, name='solicitar_reset_clave'),
+    
+    path('politica-privacidad/', views.politica_privacidad, name='politica_privacidad'),
+    path('terminos-condiciones/', views.terminos_condiciones, name='terminos_condiciones'),
 ]

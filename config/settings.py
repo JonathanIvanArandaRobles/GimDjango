@@ -9,9 +9,9 @@ https://docs.djangoproject.com/en/6.1/topics/settings/
 For the full list of settings and their values, see
 https://docs.djangoproject.com/en/6.1/ref/settings/
 """
+import os # Asegurate de que esto esté importado al inicio de tu settings.py
 from pathlib import Path
 
-import os
 from dotenv import load_dotenv
 
 load_dotenv()
@@ -30,7 +30,7 @@ BASE_DIR = Path(__file__).resolve().parent.parent
 # See https://docs.djangoproject.com/en/6.1/howto/deployment/checklist/
 
 # SECURITY WARNING: keep the secret key used in production secret!
-SECRET_KEY = os.getenv("SECRET_KEY", "django-insecure-cambiar-en-local")
+SECRET_KEY = os.getenv('SECRET_KEY', 'django-insecure-cambiar-en-local')
 
 # SECURITY WARNING: don't run with debug turned on in production!
 DEBUG = True
@@ -96,11 +96,12 @@ DATABASES = {
         'ENGINE': 'django.db.backends.mysql',
         'NAME': os.getenv('DB_NAME', 'oeste_fitness'),
         'USER': os.getenv('DB_USER', 'root'),
-        'PASSWORD': os.getenv('DB_PASSWORD', ''),
+        'PASSWORD': os.getenv('DB_PASSWORD', ''), # ACORDATE: Poné acá tu clave de root entre las comillas
         'HOST': os.getenv('DB_HOST', '127.0.0.1'),
         'PORT': os.getenv('DB_PORT', '3306'),
     }
 }
+
 
 
 # Password validation
@@ -125,9 +126,9 @@ AUTH_PASSWORD_VALIDATORS = [
 # Internationalization
 # https://docs.djangoproject.com/en/6.1/topics/i18n/
 
-LANGUAGE_CODE = 'en-us'
 
-TIME_ZONE = 'UTC'
+LANGUAGE_CODE = 'es-ar'
+TIME_ZONE = 'America/Argentina/Buenos_Aires'
 
 USE_I18N = True
 
@@ -155,6 +156,12 @@ MEDIA_ROOT = os.path.join(BASE_DIR, 'media')
 # ==========================================
 # CONFIGURACIÓN DE CORREO SMTP (GMAIL)
 # ==========================================
+_smtp_user = os.getenv('EMAIL_HOST_USER', '')
+_smtp_password = os.getenv('EMAIL_HOST_PASSWORD', '')
+
+DEFAULT_FROM_EMAIL = _smtp_user
+CONTACT_EMAIL = os.getenv('CONTACTO_EMAIL_DESTINO', _smtp_user)
+
 MAILERS = {
     'default': {
         'BACKEND': 'django.core.mail.backends.smtp.EmailBackend',
@@ -162,11 +169,16 @@ MAILERS = {
             'host': 'smtp.gmail.com',
             'port': 587,
             'use_tls': True,
-            'username': os.getenv('EMAIL_HOST_USER', ''),
-            'password': os.getenv('EMAIL_HOST_PASSWORD', ''),
+            'username': _smtp_user,
+            # ACORDATE: Va la Contraseña de Aplicación de 16 letras de Google, no tu clave normal 
+            # pega_aqui_tu_contraseña_de_aplicacion
+            'password': _smtp_password,
         }
     }
 }
+
+ 
+ 
  
 # No debes usar tu contraseña normal de Gmail. 
 # Por cuestiones de seguridad, Google ya no permite que aplicaciones externas 
@@ -183,7 +195,8 @@ MAILERS = {
 
 # 3. Busca la sección Verificación en dos pasos (debe estar activada para poder continuar).
 
-# 4. Dentro de las opciones de Verificación en dos pasos, ve hasta abajo del todo y busca Contraseñas de aplicación 
+# 4. Dentro de las opciones de Verificación en dos pasos, 
+# ve hasta abajo del todo y busca Contraseñas de aplicación 
 # (o búscalo en la barra de búsqueda superior de tu cuenta).
 
 # 5.Crea una nueva contraseña. Ponle de nombre algo como "Sitio Web Django" y dale a Crear.

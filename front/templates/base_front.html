@@ -10,7 +10,7 @@
     <title>{% block title %}Oeste Fitness Club{% endblock %}</title>
 
     <!-- FAVICON (Común a todas las páginas) -->
-    <link rel="icon" type="image/png" href="{% static 'img/common/favicon.png' %}">
+    <link rel="icon" type="image/x-icon" href="{% static 'img/common/favicon.ico' %}">
 
     <!-- METADATOS Y SEO (Variables por página) -->
     {% block meta_tags %}{% endblock %}
@@ -21,6 +21,8 @@
     <link href="https://fonts.googleapis.com/css2?family=Anton&family=Hanken+Grotesk:wght@400;500;700&display=swap" rel="stylesheet">
     <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Hanken+Grotesk:wght@300;400;500;700&display=swap" rel="stylesheet">
     
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/toastr.js/latest/toastr.min.css">
+
     <!-- Bloque para librerías extra (Ej: Swiper JS, Typed.js, Cloudflare) -->
     {% block extra_libs %}{% endblock %}
 
@@ -233,8 +235,8 @@
                     <ul class="footer-links-list">
                         <li><a href="{% url 'contacto_front' %}#ubicacion">Dónde Encontrarnos</a></li>
                         <li><a href="{% url 'contacto_front' %}#faq">Preguntas Frecuentes (FAQ)</a></li>
-                        <li><a href="/terminos/">Términos y Condiciones</a></li>
-                        <li><a href="/privacidad/">Política de Privacidad</a></li>
+                        <li><a href="{% url 'terminos_condiciones' %}">Términos y Condiciones</a></li>
+                        <li><a href="{% url 'politica_privacidad' %}">Política de Privacidad</a></li>
                     </ul>
                 </div>
 
@@ -267,6 +269,30 @@
 
     <!-- Bloque para JS propios de cada página/sección -->
     {% block extra_js %}{% endblock %}
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jquery/3.6.0/jquery.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/toastr.js/latest/toastr.min.js"></script>
+    <script>
+        toastr.options = {
+            closeButton: true,
+            progressBar: true,
+            positionClass: "toast-top-right",
+            timeOut: "4500"
+        };
+        {% if messages %}
+            {% for message in messages %}
+                {% if 'success' in message.tags %}
+                    toastr.success("{{ message|escapejs }}");
+                {% elif 'error' in message.tags %}
+                    toastr.error("{{ message|escapejs }}");
+                {% elif 'warning' in message.tags %}
+                    toastr.warning("{{ message|escapejs }}");
+                {% else %}
+                    toastr.info("{{ message|escapejs }}");
+                {% endif %}
+            {% endfor %}
+        {% endif %}
+    </script>
 
 </body>
 </html>

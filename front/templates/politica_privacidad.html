@@ -1,0 +1,122 @@
+{% extends 'base_front.html' %}
+{% load static %}
+
+{% block title %}Política de Privacidad — Oeste Fitness Club{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'css/pages/legal_front.css' %}">
+{% endblock %}
+
+{% block content %}
+<section class="legal-main">
+    <div class="legal-container">
+        <div class="legal-header">
+            <span class="label-green">Legal · Ley N° 25.326</span>
+            <h1 class="legal-title">POLÍTICA DE PRIVACIDAD Y PROTECCIÓN DE DATOS PERSONALES</h1>
+            <div class="legal-divider"></div>
+            <p class="legal-updated">
+                Conforme a la Ley N° 25.326 (Protección de Datos Personales) de la República Argentina. Última actualización: Diciembre de 2026.
+            </p>
+        </div>
+
+        <div class="legal-content">
+            <h2>1. Recopilación de Datos y Consentimiento Informado (Arts. 5 y 6)</h2>
+            <p>
+                En <strong>Oeste Fitness Club</strong>, los datos personales recabados a través del registro de usuarios,
+                el panel de perfil del socio y los formularios de contacto (tales como nombre, apellido, DNI, correo
+                electrónico, teléfono celular, fecha de nacimiento, domicilio y contacto de emergencia) son recolectados
+                bajo el <strong>consentimiento libre, expreso e informado</strong> del titular, en estricto cumplimiento
+                de los artículos 5 y 6 de la Ley N° 25.326 de la República Argentina.
+            </p>
+
+            <h2>2. Finalidad del Tratamiento de los Datos</h2>
+            <p>
+                La información proporcionada es almacenada en nuestras bases de datos con el propósito de gestionar el
+                alta y la administración de socios, procesar suscripciones y pagos de membresías, validar el acceso
+                físico a las instalaciones mediante DNI, administrar reservas de clases grupales y responder consultas
+                enviadas a través de nuestros canales digitales.
+            </p>
+            <p>
+                Tus datos personales no serán comercializados ni cedidos a terceros ajenos a la operación del club, salvo
+                obligación legal o requerimiento de autoridad judicial competente.
+            </p>
+
+            <h2>3. Protección contra el Spam con Cloudflare Turnstile</h2>
+            <p>
+                Hemos implementado <strong>Cloudflare Turnstile</strong> en los formularios de nuestro sitio web para
+                verificar si los datos ingresados provienen de visitantes humanos o de programas automatizados ("bots").
+                Esta herramienta analiza automáticamente el comportamiento de los visitantes tan pronto como interactúan
+                con el sitio, utilizando diversas informaciones del entorno del navegador.
+            </p>
+            <p>
+                Los datos procesados incluyen telemetría básica del dispositivo, datos de red como direcciones IP, tipo
+                de navegador y sistema operativo. Este procesamiento está dirigido exclusivamente a prevenir el mal uso
+                de nuestros formularios de contacto y registro, mejorando así la seguridad general de la plataforma bajo
+                los principios de calidad y seguridad de datos establecidos en la Ley N° 25.326.
+            </p>
+            <p>
+                Los destinatarios técnicos de estos datos de verificación incluyen a Cloudflare, Inc. Podés consultar
+                información adicional sobre el tratamiento de datos en la
+                <a href="https://www.cloudflare.com/privacypolicy/" target="_blank" rel="noopener noreferrer">Política de privacidad de Cloudflare</a>.
+            </p>
+
+            <h2>4. Análisis del Sitio Web (Creator Statistics)</h2>
+            <p>
+                Cuando visitás nuestro sitio web, recopilamos información estadística sobre tu uso a través de una
+                herramienta de análisis web proporcionada por nuestro servicio de alojamiento. Esta herramienta recopila
+                y combina tu dirección IP y tu agente de usuario, los acorta y almacena estos datos utilizando una
+                función hash. Este proceso crea un identificador de visitante cifrado con un valor generado
+                aleatoriamente (SALT) que cambia cada 24 horas.
+            </p>
+            <p>
+                Este método garantiza que tu dirección IP no pueda reconstruirse a partir del identificador de visitante
+                almacenado, manteniendo tu anonimato. Además, no fusionamos esta información con ningún otro dato
+                personal y solo se almacena en el servidor del proveedor de alojamiento.
+            </p>
+            <p>
+                También procesamos datos de análisis web y datos HTTP para elaborar un perfil de métricas de uso que
+                incluye páginas vistas, frecuencia de visitas, tiempo empleado en cada página y datos técnicos de
+                comunicación (tipo de navegador, sistema operativo y agente de usuario del dispositivo).
+            </p>
+            <p>
+                Nuestro propósito al procesar estos datos de forma agregada y disociada es analizar el comportamiento de
+                navegación para mejorar el rendimiento, la presentación y el contenido de nuestro sitio web, en
+                concordancia con los estándares de protección y transferencia de datos previstos por la normativa vigente.
+            </p>
+
+            <h2>5. Seguridad y Confidencialidad</h2>
+            <p>
+                Oeste Fitness Club adopta medidas técnicas y organizativas destinadas a resguardar la integridad y
+                confidencialidad de la información almacenada, incluyendo el cifrado irreversible (hashing) de
+                contraseñas de acceso, tokens de protección contra falsificación de peticiones (CSRF) y restricción de
+                rutas privadas según el rol del usuario.
+            </p>
+
+            <h2>6. Derechos del Titular — Derechos ARCO (Arts. 14 y 16)</h2>
+            <p>
+                El titular de los datos personales tiene la facultad de ejercer el <strong>derecho de acceso</strong> a
+                los mismos en forma gratuita a intervalos no inferiores a seis (6) meses, salvo que se acredite un
+                interés legítimo al efecto conforme lo establecido en el <strong>artículo 14, inciso 3 de la Ley N° 25.326</strong>.
+            </p>
+            <p>
+                Asimismo, el usuario podrá solicitar en cualquier momento la <strong>rectificación, actualización o
+                supresión</strong> de sus datos personales de nuestras bases (Derechos ARCO), de acuerdo con el
+                <strong>artículo 16 de la Ley N° 25.326</strong>, escribiendo a
+                <a href="mailto:{{ info_contacto.email|default:'oestefitnessclub@gmail.com' }}">{{ info_contacto.email|default:'oestefitnessclub@gmail.com' }}</a>
+                o acercándose a la recepción de nuestra sede en San Justo.
+            </p>
+
+            <h2>7. Órgano de Control</h2>
+            <p>
+                La <strong>Agencia de Acceso a la Información Pública (AAIP)</strong>, en su carácter de Órgano de
+                Control de la Ley N° 25.326, tiene la atribución de atender las denuncias y reclamos que se interpongan
+                con relación al incumplimiento de las normas sobre protección de datos personales.
+            </p>
+        </div>
+
+        <div class="legal-footer-actions">
+            <a href="{% url 'index_front' %}" class="btn-primary">VOLVER AL INICIO</a>
+        </div>
+    </div>
+</section>
+{% endblock %}

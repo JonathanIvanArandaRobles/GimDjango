@@ -1,0 +1,381 @@
+{% extends 'base_recepcion.html' %}
+{% load static %}
+
+{% block title %}Consultas Web · Panel de Recepción{% endblock title %}
+
+{% block content %}
+<div class="max-w-7xl mx-auto py-6 flex flex-col gap-6">
+
+  <!-- Encabezado con botón hamburguesa del sidebar -->
+  <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+    <div class="flex items-center gap-3">
+      <button id="hamburger-btn" type="button"
+              class="w-11 h-11 rounded-xl bg-surface-container-lowest border border-surface-container-high hover:bg-surface-container flex items-center justify-center text-on-surface shadow-xs transition-colors cursor-pointer"
+              title="Abrir menú lateral" aria-label="Abrir menú lateral">
+        <span class="material-symbols-outlined text-[24px]">menu</span>
+      </button>
+      <div>
+        <h1 class="text-2xl font-extrabold text-on-surface tracking-tight">Consultas Web</h1>
+        <p class="text-sm text-on-surface-variant">
+          Mensajes recibidos desde el formulario público de Oeste Fitness Club. Respondé directo al correo del interesado.
+        </p>
+      </div>
+    </div>
+
+    <div class="flex items-center gap-2">
+      <a href="{% url 'contacto_front' %}#form" target="_blank"
+         class="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl bg-surface-container-lowest border border-surface-container-high hover:bg-surface-container text-xs font-bold text-on-surface transition-colors">
+        <span class="material-symbols-outlined text-[18px] text-secondary">open_in_new</span>
+        <span>Ver Formulario Web</span>
+      </a>
+    </div>
+  </div>
+
+  <!-- Mensajes de confirmación / error de Django -->
+  {% if messages %}
+  <div class="flex flex-col gap-2" role="status" aria-live="polite">
+    {% for message in messages %}
+    <div class="px-4 py-3 rounded-xl border text-sm font-semibold flex items-center gap-2.5
+      {% if 'error' in message.tags %}bg-rose-50 border-rose-200 text-rose-800
+      {% elif 'warning' in message.tags %}bg-amber-50 border-amber-200 text-amber-900
+      {% else %}bg-emerald-50 border-emerald-200 text-emerald-800{% endif %}">
+      <span class="material-symbols-outlined text-[20px]">
+        {% if 'error' in message.tags %}error{% elif 'warning' in message.tags %}warning{% else %}mark_email_read{% endif %}
+      </span>
+      <span>{{ message }}</span>
+    </div>
+    {% endfor %}
+  </div>
+  {% endif %}
+
+  <!-- Tarjetas KPI -->
+  <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+    <div class="bg-surface-container-lowest rounded-2xl p-5 border border-surface-container-high shadow-xs flex items-center justify-between">
+      <div>
+        <p class="text-xs font-bold uppercase tracking-wider text-on-surface-variant">Total Recibidas</p>
+        <p class="text-3xl font-extrabold text-on-surface mt-1">{{ total_consultas }}</p>
+      </div>
+      <div class="w-12 h-12 rounded-xl bg-slate-100 text-slate-700 flex items-center justify-center">
+        <span class="material-symbols-outlined text-[26px]">inbox</span>
+      </div>
+    </div>
+
+    <div class="bg-surface-container-lowest rounded-2xl p-5 border border-amber-200/80 shadow-xs flex items-center justify-between">
+      <div>
+        <p class="text-xs font-bold uppercase tracking-wider text-amber-700">Pendientes de Respuesta</p>
+        <p class="text-3xl font-extrabold text-amber-700 mt-1">{{ total_pendientes }}</p>
+      </div>
+      <div class="w-12 h-12 rounded-xl bg-amber-100 text-amber-700 flex items-center justify-center">
+        <span class="material-symbols-outlined text-[26px]">mark_email_unread</span>
+      </div>
+    </div>
+
+    <div class="bg-surface-container-lowest rounded-2xl p-5 border border-emerald-200/80 shadow-xs flex items-center justify-between">
+      <div>
+        <p class="text-xs font-bold uppercase tracking-wider text-emerald-700">Respondidas</p>
+        <p class="text-3xl font-extrabold text-emerald-700 mt-1">{{ total_respondidas }}</p>
+      </div>
+      <div class="w-12 h-12 rounded-xl bg-emerald-100 text-emerald-700 flex items-center justify-center">
+        <span class="material-symbols-outlined text-[26px]">mark_email_read</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- Barra de Filtros y Búsqueda -->
+  <div class="bg-surface-container-lowest rounded-2xl p-4 border border-surface-container-high shadow-xs flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+    <div class="flex flex-wrap items-center gap-2">
+      <a href="{% url 'recepcionista:consultas' %}{% if q %}?q={{ q|urlencode }}{% endif %}"
+         class="px-4 py-2 rounded-xl text-xs font-bold transition-colors {% if not estado %}bg-inverse-surface text-inverse-on-surface{% else %}bg-surface-container text-on-surface-variant hover:bg-surface-container-high{% endif %}">
+        Todas ({{ total_consultas }})
+      </a>
+      <a href="{% url 'recepcionista:consultas' %}?estado=pendientes{% if q %}&q={{ q|urlencode }}{% endif %}"
+         class="px-4 py-2 rounded-xl text-xs font-bold transition-colors {% if estado == 'pendientes' %}bg-amber-600 text-white{% else %}bg-amber-50 text-amber-800 hover:bg-amber-100{% endif %}">
+        Pendientes ({{ total_pendientes }})
+      </a>
+      <a href="{% url 'recepcionista:consultas' %}?estado=respondidas{% if q %}&q={{ q|urlencode }}{% endif %}"
+         class="px-4 py-2 rounded-xl text-xs font-bold transition-colors {% if estado == 'respondidas' %}bg-emerald-600 text-white{% else %}bg-emerald-50 text-emerald-800 hover:bg-emerald-100{% endif %}">
+        Respondidas ({{ total_respondidas }})
+      </a>
+    </div>
+
+    <form method="get" action="{% url 'recepcionista:consultas' %}" class="flex items-center gap-2 w-full lg:w-auto">
+      {% if estado %}<input type="hidden" name="estado" value="{{ estado }}">{% endif %}
+      <div class="relative flex-1 lg:w-72">
+        <span class="material-symbols-outlined absolute left-3 top-1/2 -translate-y-1/2 text-on-surface-variant text-[20px]">search</span>
+        <input type="search" name="q" value="{{ q }}"
+               placeholder="Buscar por nombre, mail o asunto..."
+               class="w-full pl-10 pr-4 py-2 rounded-xl bg-surface-container-low border border-surface-container-high text-sm text-on-surface focus:bg-white focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+      </div>
+      <button type="submit" class="px-4 py-2 rounded-xl bg-inverse-surface text-inverse-on-surface text-xs font-bold hover:opacity-90 cursor-pointer">
+        Buscar
+      </button>
+      {% if q or estado %}
+      <a href="{% url 'recepcionista:consultas' %}" class="px-3 py-2 rounded-xl bg-surface-container text-xs font-semibold text-on-surface-variant hover:text-on-surface">
+        Limpiar
+      </a>
+      {% endif %}
+    </form>
+  </div>
+
+  <!-- Tabla de Consultas + Paginador (5 por página) -->
+  {% if mensajes %}
+  <div class="bg-surface-container-lowest rounded-2xl border border-surface-container-high shadow-xs overflow-hidden">
+    <div class="overflow-x-auto">
+      <table class="w-full text-left border-collapse">
+        <thead>
+          <tr class="bg-surface-container-low border-b border-surface-container-high text-on-surface-variant text-xs uppercase tracking-wider">
+            <th class="py-3.5 px-4 font-bold">Fecha</th>
+            <th class="py-3.5 px-4 font-bold">Remitente</th>
+            <th class="py-3.5 px-4 font-bold">Asunto</th>
+            <th class="py-3.5 px-4 font-bold">Mensaje</th>
+            <th class="py-3.5 px-4 font-bold">Estado</th>
+            <th class="py-3.5 px-4 font-bold text-right">Acciones</th>
+          </tr>
+        </thead>
+        <tbody class="divide-y divide-surface-container-low text-sm">
+          {% for m in mensajes %}
+          <tr class="hover:bg-surface-container-low/50 transition-colors">
+            <td class="py-4 px-4 whitespace-nowrap font-mono text-xs text-on-surface-variant">
+              {{ m.fecha|date:"d/m/Y" }}<br>
+              <span class="text-[11px] opacity-80">{{ m.fecha|date:"H:i" }} hs</span>
+            </td>
+            <td class="py-4 px-4">
+              <div class="font-bold text-on-surface">{{ m.nombre }} {{ m.apellido }}</div>
+              <a href="mailto:{{ m.email }}" class="text-xs text-emerald-700 hover:underline break-all">{{ m.email }}</a>
+              {% if m.celular and m.celular != 'No especificó' %}
+              <div class="text-xs text-on-surface-variant mt-0.5 flex items-center gap-1">
+                <span class="material-symbols-outlined text-[14px]">call</span>
+                <span>{{ m.celular }}</span>
+              </div>
+              {% endif %}
+            </td>
+            <td class="py-4 px-4 whitespace-nowrap">
+              <span class="inline-flex items-center px-2.5 py-1 rounded-lg bg-slate-100 text-slate-800 text-xs font-bold">
+                {{ m.asunto }}
+              </span>
+            </td>
+            <td class="py-4 px-4 max-w-xs text-on-surface-variant">
+              <p class="line-clamp-2">{{ m.mensaje|truncatechars:95 }}</p>
+            </td>
+            <td class="py-4 px-4 whitespace-nowrap">
+              {% if m.respondida %}
+              <span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-emerald-100 text-emerald-800 text-xs font-bold">
+                <span class="material-symbols-outlined text-[14px]">check_circle</span>
+                Respondida
+              </span>
+              {% if m.fecha_respuesta %}
+              <div class="text-[11px] text-on-surface-variant mt-1">
+                {{ m.fecha_respuesta|date:"d/m H:i" }} hs
+              </div>
+              {% endif %}
+              {% else %}
+              <span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-amber-100 text-amber-800 text-xs font-bold">
+                <span class="material-symbols-outlined text-[14px]">schedule</span>
+                Pendiente
+              </span>
+              {% endif %}
+            </td>
+            <td class="py-4 px-4 text-right whitespace-nowrap">
+              <button type="button"
+                      onclick="abrirModalRespuesta(this)"
+                      data-id="{{ m.id }}"
+                      data-nombre="{{ m.nombre }} {{ m.apellido }}"
+                      data-email="{{ m.email }}"
+                      data-celular="{{ m.celular|default:'No especificó' }}"
+                      data-asunto="{{ m.asunto }}"
+                      data-fecha="{{ m.fecha|date:'d/m/Y H:i' }} hs"
+                      data-mensaje="{{ m.mensaje }}"
+                      data-respondida="{% if m.respondida %}1{% else %}0{% endif %}"
+                      data-respuesta="{{ m.respuesta|default:'' }}"
+                      data-respondida-por="{% if m.respondida_por %}{{ m.respondida_por.get_full_name|default:m.respondida_por.username }}{% endif %}"
+                      data-fecha-respuesta="{% if m.fecha_respuesta %}{{ m.fecha_respuesta|date:'d/m/Y H:i' }} hs{% endif %}"
+                      class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-bold transition-colors cursor-pointer
+                        {% if m.respondida %}bg-surface-container hover:bg-surface-container-high text-on-surface
+                        {% else %}bg-emerald-600 hover:bg-emerald-700 text-white shadow-xs{% endif %}">
+                <span class="material-symbols-outlined text-[16px]">{% if m.respondida %}visibility{% else %}reply{% endif %}</span>
+                <span>{% if m.respondida %}Ver / Reenviar{% else %}Responder{% endif %}</span>
+              </button>
+            </td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+
+    <!-- Paginación (5 mensajes por página) -->
+    <div class="px-5 py-4 bg-surface-container-low/60 border-t border-surface-container-high flex flex-col sm:flex-row items-center justify-between gap-3">
+      <p class="text-xs text-on-surface-variant">
+        Mostrando {{ mensajes.start_index }}–{{ mensajes.end_index }} de {{ mensajes.paginator.count }} consulta(s).
+      </p>
+
+      <nav aria-label="Paginación de consultas" class="inline-flex items-center gap-2">
+        {% if mensajes.has_previous %}
+        <a href="?page={{ mensajes.previous_page_number }}{% if estado %}&estado={{ estado }}{% endif %}{% if q %}&q={{ q|urlencode }}{% endif %}"
+           class="inline-flex items-center gap-1 px-3.5 py-2 rounded-xl bg-white border border-surface-container-high hover:bg-surface-container text-xs font-bold text-on-surface">
+          <span class="material-symbols-outlined text-[16px]">chevron_left</span>
+          Anterior
+        </a>
+        {% else %}
+        <span class="inline-flex items-center gap-1 px-3.5 py-2 rounded-xl bg-surface-container/60 text-xs font-bold text-on-surface-variant/60 cursor-not-allowed">
+          <span class="material-symbols-outlined text-[16px]">chevron_left</span>
+          Anterior
+        </span>
+        {% endif %}
+
+        <span class="px-3.5 py-2 rounded-xl bg-inverse-surface text-inverse-on-surface text-xs font-bold">
+          Página {{ mensajes.number }} de {{ mensajes.paginator.num_pages }}
+        </span>
+
+        {% if mensajes.has_next %}
+        <a href="?page={{ mensajes.next_page_number }}{% if estado %}&estado={{ estado }}{% endif %}{% if q %}&q={{ q|urlencode }}{% endif %}"
+           class="inline-flex items-center gap-1 px-3.5 py-2 rounded-xl bg-white border border-surface-container-high hover:bg-surface-container text-xs font-bold text-on-surface">
+          Siguiente
+          <span class="material-symbols-outlined text-[16px]">chevron_right</span>
+        </a>
+        {% else %}
+        <span class="inline-flex items-center gap-1 px-3.5 py-2 rounded-xl bg-surface-container/60 text-xs font-bold text-on-surface-variant/60 cursor-not-allowed">
+          Siguiente
+          <span class="material-symbols-outlined text-[16px]">chevron_right</span>
+        </span>
+        {% endif %}
+      </nav>
+    </div>
+  </div>
+  {% else %}
+  <div class="bg-surface-container-lowest rounded-2xl border border-surface-container-high p-12 text-center">
+    <span class="material-symbols-outlined text-[44px] text-on-surface-variant/60">mail_outline</span>
+    <h2 class="text-lg font-bold text-on-surface mt-2">No hay consultas para mostrar</h2>
+    <p class="text-sm text-on-surface-variant mt-1">
+      {% if q or estado %}No se encontraron mensajes con el filtro aplicado.{% else %}Todavía no se recibieron consultas desde el formulario web.{% endif %}
+    </p>
+  </div>
+  {% endif %}
+
+</div>
+{% endblock content %}
+
+{% block modals %}
+<!-- Modal para leer y responder la consulta por correo electrónico -->
+<div id="modal-responder" class="fixed inset-0 z-[70] hidden items-center justify-center bg-inverse-surface/60 backdrop-blur-xs p-4">
+  <div class="bg-white w-full max-w-2xl rounded-2xl shadow-2xl border border-slate-200 overflow-hidden flex flex-col max-h-[90vh]">
+    <div class="px-6 py-4 bg-inverse-surface text-inverse-on-surface flex items-center justify-between">
+      <div class="flex items-center gap-2.5">
+        <span class="material-symbols-outlined text-primary-container text-[22px]">reply</span>
+        <div>
+          <h2 class="text-base font-extrabold">Responder Consulta Web</h2>
+          <p id="mr-subtitulo" class="text-xs text-outline-variant"></p>
+        </div>
+      </div>
+      <button type="button" onclick="cerrarModalRespuesta()" class="w-8 h-8 rounded-lg hover:bg-white/10 flex items-center justify-center cursor-pointer">
+        <span class="material-symbols-outlined text-[20px]">close</span>
+      </button>
+    </div>
+
+    <div class="p-6 overflow-y-auto flex flex-col gap-5">
+      <!-- Datos del interesado y consulta original -->
+      <div class="bg-slate-50 border border-slate-200 rounded-xl p-4 flex flex-col gap-2 text-sm">
+        <div class="flex flex-wrap items-center justify-between gap-2 text-xs text-slate-500">
+          <span><strong>Para:</strong> <span id="mr-email" class="text-emerald-700 font-semibold"></span></span>
+          <span><strong>Celular:</strong> <span id="mr-celular"></span></span>
+        </div>
+        <div class="text-xs text-slate-500">
+          <strong>Asunto original:</strong> <span id="mr-asunto-orig" class="font-semibold text-slate-800"></span>
+          · <span id="mr-fecha"></span>
+        </div>
+        <div class="mt-1 pt-2 border-t border-slate-200 text-slate-800 whitespace-pre-line leading-relaxed" id="mr-mensaje-orig"></div>
+      </div>
+
+      <!-- Historial de última respuesta (solo si ya fue respondida) -->
+      <div id="mr-bloque-previa" class="hidden bg-emerald-50 border border-emerald-200 rounded-xl p-4 text-sm">
+        <div class="flex items-center justify-between text-xs font-bold text-emerald-800 mb-1.5">
+          <span>Última respuesta enviada</span>
+          <span id="mr-previa-meta" class="font-normal"></span>
+        </div>
+        <p id="mr-previa-texto" class="text-emerald-950 whitespace-pre-line leading-relaxed"></p>
+      </div>
+
+      <!-- Formulario de envío de correo -->
+      <form method="post" action="{% url 'recepcionista:consultas' %}" class="flex flex-col gap-4">
+        {% csrf_token %}
+        <input type="hidden" name="consulta_id" id="mr-consulta-id" />
+        <input type="hidden" name="page" value="{{ mensajes.number|default:1 }}" />
+        <input type="hidden" name="estado" value="{{ estado }}" />
+
+        <div>
+          <label for="mr-asunto-input" class="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-1">
+            Asunto del correo
+          </label>
+          <input type="text" id="mr-asunto-input" name="asunto_respuesta" required
+                 class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 border border-slate-300 text-sm font-medium text-slate-900 focus:bg-white focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+        </div>
+
+        <div>
+          <label for="mr-cuerpo-input" class="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-1">
+            Tu respuesta (se enviará al mail del cliente)
+          </label>
+          <textarea id="mr-cuerpo-input" name="mensaje_respuesta" rows="5" required
+                    placeholder="Escribí acá la respuesta con horarios, precios o indicaciones..."
+                    class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 border border-slate-300 text-sm text-slate-900 focus:bg-white focus:outline-none focus:ring-2 focus:ring-emerald-500"></textarea>
+        </div>
+
+        <div class="flex items-center justify-end gap-3 pt-2 border-t border-slate-100">
+          <button type="button" onclick="cerrarModalRespuesta()"
+                  class="px-4 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-sm font-bold cursor-pointer">
+            Cancelar
+          </button>
+          <button type="submit"
+                  class="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-bold shadow-xs cursor-pointer">
+            <span class="material-symbols-outlined text-[18px]">send</span>
+            <span>Enviar Respuesta por Email</span>
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+{% endblock modals %}
+
+{% block extra_js %}
+<script>
+  const modalResponder = document.getElementById('modal-responder');
+
+  function abrirModalRespuesta(btn) {
+    document.getElementById('mr-consulta-id').value = btn.dataset.id;
+    document.getElementById('mr-subtitulo').textContent = btn.dataset.nombre;
+    document.getElementById('mr-email').textContent = btn.dataset.email;
+    document.getElementById('mr-celular').textContent = btn.dataset.celular;
+    document.getElementById('mr-asunto-orig').textContent = btn.dataset.asunto;
+    document.getElementById('mr-fecha').textContent = btn.dataset.fecha;
+    document.getElementById('mr-mensaje-orig').textContent = btn.dataset.mensaje;
+    document.getElementById('mr-asunto-input').value = `Re: ${btn.dataset.asunto} — Oeste Fitness Club`;
+    document.getElementById('mr-cuerpo-input').value = '';
+
+    const bloquePrevia = document.getElementById('mr-bloque-previa');
+    if (btn.dataset.respondida === '1' && btn.dataset.respuesta) {
+      document.getElementById('mr-previa-texto').textContent = btn.dataset.respuesta;
+      document.getElementById('mr-previa-meta').textContent =
+        `${btn.dataset.respondidaPor || 'Recepción'} · ${btn.dataset.fechaRespuesta}`;
+      bloquePrevia.classList.remove('hidden');
+    } else {
+      bloquePrevia.classList.add('hidden');
+    }
+
+    modalResponder.classList.remove('hidden');
+    modalResponder.classList.add('flex');
+  }
+
+  function cerrarModalRespuesta() {
+    modalResponder.classList.add('hidden');
+    modalResponder.classList.remove('flex');
+  }
+
+  if (modalResponder) {
+    modalResponder.addEventListener('click', (e) => {
+      if (e.target === modalResponder) cerrarModalRespuesta();
+    });
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') cerrarModalRespuesta();
+    });
+  }
+</script>
+{% endblock extra_js %}

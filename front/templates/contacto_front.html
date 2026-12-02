@@ -281,67 +281,57 @@
             <!-- Reemplazamos la ruta de Formspree por tu propia vista, y agregamos el token de seguridad -->
                     <form action="{% url 'contacto_front' %}#form" method="POST" class="form-split-layout">
                         {% csrf_token %}
-                    
 
-                    <div class="form-row-3">
-                        <div class="form-group">
-                            <label for="fs_nombre">Nombre <span class="req">*</span></label>
-                            <input type="text" id="fs_nombre" name="Nombre" placeholder="Tu nombre" required>
+                        <div class="form-row-3">
+                            <div class="form-group">
+                                <label for="{{ form.nombre.id_for_label }}">Nombre <span class="req">*</span></label>
+                                {{ form.nombre }}
+                                {% if form.nombre.errors %}<small style="color:#f87171;">{{ form.nombre.errors.0 }}</small>{% endif %}
+                            </div>
+                            <div class="form-group">
+                                <label for="{{ form.apellido.id_for_label }}">Apellido <span class="req">*</span></label>
+                                {{ form.apellido }}
+                                {% if form.apellido.errors %}<small style="color:#f87171;">{{ form.apellido.errors.0 }}</small>{% endif %}
+                            </div>
+                            <div class="form-group">
+                                <label for="{{ form.celular.id_for_label }}">Celular <span class="opt">(opcional)</span></label>
+                                {{ form.celular }}
+                            </div>
                         </div>
-                        <div class="form-group">
-                            <label for="fs_apellido">Apellido <span class="req">*</span></label>
-                            <input type="text" id="fs_apellido" name="Apellido" placeholder="Tu apellido" required>
-                        </div>
-                        <div class="form-group">
-                            <label for="fs_telefono">Celular <span class="opt">(opcional)</span></label>
-                            <input type="tel" id="fs_telefono" name="Celular" placeholder="Ej: 11 1234-5678"
-                                pattern="[\+]?[0-9\s\-]{10,15}" title="Ingresá un celular válido de al menos 10 dígitos"
-                                inputmode="numeric">
-                        </div>
-                    </div>
 
-                    <div class="form-row-2">
-                        <div class="form-group">
-                            <label for="fs_email">Email <span class="req">*</span></label>
-                            <input type="email" id="fs_email" name="Email" placeholder="tu@email.com"
-                                pattern="[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$"
-                                title="Ingresá un correo válido" required>
+                        <div class="form-row-2">
+                            <div class="form-group">
+                                <label for="{{ form.email.id_for_label }}">Email <span class="req">*</span></label>
+                                {{ form.email }}
+                                {% if form.email.errors %}<small style="color:#f87171;">{{ form.email.errors.0 }}</small>{% endif %}
+                            </div>
+                            <div class="form-group">
+                                <label for="{{ form.asunto.id_for_label }}">¿Sobre qué querés consultar? <span class="req">*</span></label>
+                                {{ form.asunto }}
+                                {% if form.asunto.errors %}<small style="color:#f87171;">{{ form.asunto.errors.0 }}</small>{% endif %}
+                            </div>
                         </div>
-                        <div class="form-group">
-                            <label for="fs_consulta">¿Sobre qué querés consultar? <span class="req">*</span></label>
-                            <select id="fs_consulta" name="Consulta" required>
-                                <option value="">Seleccioná una opción</option>
-                                <option value="Funcional">Funcional</option>
-                                <option value="Musculación">Musculación</option>
-                                <option value="Planes / Membresías">Planes / Membresías</option>
-                                <option value="Pase Diario">Pase Diario</option>
-                                <option value="Personal Trainer">Personal Trainer</option>
-                                <option value="Otro">Otro</option>
-                            </select>
+
+                        <div class="form-group full">
+                            <label for="{{ form.mensaje.id_for_label }}">Mensaje <span class="req">*</span></label>
+                            {{ form.mensaje }}
+                            {% if form.mensaje.errors %}<small style="color:#f87171;">{{ form.mensaje.errors.0 }}</small>{% endif %}
                         </div>
-                    </div>
 
-                    <div class="form-group full">
-                        <label for="fs_mensaje">Mensaje <span class="req">*</span></label>
-                        <textarea id="fs_mensaje" name="Mensaje" placeholder="¿En qué podemos ayudarte?"
-                            required></textarea>
-                    </div>
-
-                    <div class="captcha-privacy-row">
-                        <div class="form-checkbox">
-                            <input type="checkbox" id="privacidad_fs" required>
-                            <label for="privacidad_fs">
-                                <!-- Enlace dinámico a la página de privacidad -->
-                                Acepto la <a href="/privacidad/" target="_blank">Política de privacidad</a>
-                            </label>
+                        <div class="captcha-privacy-row">
+                            <div class="form-checkbox">
+                                <input type="checkbox" id="privacidad_fs" required>
+                                <label for="privacidad_fs">
+                                    Acepto la <a href="{% url 'politica_privacidad' %}" target="_blank">Política de privacidad</a>
+                                </label>
+                            </div>
+                            <div class="cf-turnstile" data-sitekey="0x4AAAAAAD_QCIMF4ITxUdln" data-theme="dark"></div>
                         </div>
-                        <div class="cf-turnstile" data-sitekey="0x4AAAAAAD_QCIMF4ITxUdln" data-theme="dark"></div>
-                    </div>
 
-                    <button type="submit" class="btn-submit-mail" id="btnSubmitFS">
-                        <i class='bx bx-envelope'></i> QUIERO MÁS INFORMACIÓN
-                    </button>
-                </form>
+                        <button type="submit" class="btn-submit-mail" id="btnSubmitFS">
+                            <i class='bx bx-envelope'></i> QUIERO MÁS INFORMACIÓN
+                        </button>
+                    </form>
             </div>
 
         </div>
@@ -353,10 +343,13 @@
     <div class="modal-glass-card" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
         <button class="modal-close-btn" id="modalCloseBtn" aria-label="Cerrar modal"><i class='bx bx-x'></i></button>
         <div class="modal-icon-wrapper"><i class='bx bx-check-circle'></i></div>
-        <h2 class="modal-title" id="modalTitle">CONSULTA ENVIADA</h2>
-        <p class="modal-description">Recibimos correctamente tu consulta. Nuestro equipo la revisará y se pondrá en
-            contacto con vos lo antes posible.</p>
-        <p class="modal-subnote">Te responderemos normalmente dentro de las próximas <strong>24 horas hábiles</strong>.
+        <h2 class="modal-title" id="modalTitle">¡GRACIAS POR CONTACTARNOS!</h2>
+        <p class="modal-description">
+            Recibimos correctamente tu consulta y te enviamos un correo electrónico de confirmación.
+            Nuestro equipo de recepción la revisará para darte una respuesta personalizada.
+        </p>
+        <p class="modal-subnote">
+            Respondemos normalmente dentro de las próximas <strong>24 horas hábiles</strong>.
         </p>
         <div class="modal-actions">
             <a href="{% url 'index_front' %}" class="btn-modal-primary">VOLVER AL INICIO</a>
@@ -387,6 +380,7 @@
             // Activamos el modal usando la clase de tu CSS
             modal.classList.add('active');
             modal.setAttribute('aria-hidden', 'false');
+            window.history.replaceState({}, '', window.location.pathname + '#form');
 
             // Función para cerrar al tocar la cruz
             if (closeBtn) {
