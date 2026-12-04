@@ -18,6 +18,8 @@ from django.db.models import Q
 from django.shortcuts import get_object_or_404, redirect
 from front.models import ConsultaContacto
 
+from front.utils import enviar_correo_brevo
+
 from django.template.loader import render_to_string
 
 import re
@@ -1526,15 +1528,26 @@ def consultas_recepcion(request):
                 'remitente_nombre': remitente_nombre,
             })
             try:
-                correo = EmailMessage(
-                    subject=asunto_final,
-                    body=html_respuesta,
-                    from_email=settings.DEFAULT_FROM_EMAIL,
-                    to=[consulta.email],
-                    reply_to=[getattr(settings, 'CONTACT_EMAIL', '') or settings.DEFAULT_FROM_EMAIL],
-                )
-                correo.content_subtype = 'html'
-                correo.send(fail_silently=False)
+                reply_destino = getattr(settings, 'CONTACT_EMAIL', '') or settings.DEFAULT_FROM_EMAIL
+                if getattr(settings, 'BREVO_API_KEY', ''):
+                    ok_envio = enviar_correo_brevo(
+                        asunto_final,
+                        html_respuesta,
+                        consulta.email,
+                        reply_to=reply_destino,
+                    )
+                    if not ok_envio:
+                        raise RuntimeError('Brevo no pudo enviar el correo. Verificá API Key y remitente.')
+                else:
+                    correo = EmailMessage(
+                        subject=asunto_final,
+                        body=html_respuesta,
+                        from_email=settings.DEFAULT_FROM_EMAIL,
+                        to=[consulta.email],
+                        reply_to=[reply_destino],
+                    )
+                    correo.content_subtype = 'html'
+                    correo.send(fail_silently=False)
 
                 consulta.respondida = True
                 consulta.respuesta = cuerpo_resp

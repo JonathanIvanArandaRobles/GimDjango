@@ -14,16 +14,17 @@ from pathlib import Path
 
 from dotenv import load_dotenv
 
-load_dotenv()
+
+# Build paths inside the project like this: BASE_DIR / 'subdir'.
+BASE_DIR = Path(__file__).resolve().parent.parent
+load_dotenv(BASE_DIR / '.env')
+
 
 MP_ACCESS_TOKEN = os.getenv("MP_ACCESS_TOKEN", "")
 MP_USER_ID = os.getenv("MP_USER_ID", "")
 MP_EXTERNAL_POS_ID = os.getenv("MP_EXTERNAL_POS_ID", "CAJARECEPCION01")
 PUBLIC_BASE_URL = os.getenv("PUBLIC_BASE_URL", "").rstrip("/")
 GERENCIA_PIN = os.getenv("GERENCIA_PIN", "1234")
-
-# Build paths inside the project like this: BASE_DIR / 'subdir'.
-BASE_DIR = Path(__file__).resolve().parent.parent
 
 
 # Quick-start development settings - unsuitable for production
@@ -40,6 +41,7 @@ CSRF_TRUSTED_ORIGINS = [
     "http://localhost:8000",
     "http://127.0.0.1:8000",
     "https://*.devtunnels.ms",
+    "https://*.pythonanywhere.com",
 ]
 
 # Application definition
@@ -79,7 +81,9 @@ TEMPLATES = [
                 'django.template.context_processors.request',
                 'django.contrib.auth.context_processors.auth',
                 'django.contrib.messages.context_processors.messages',
-                'front.context_processors.contacto_global',  # <-- Agregar esta línea
+                'front.context_processors.contacto_global',  
+                'socio.context_processors.notificaciones_socio_global',
+                'gerente.context_processors.notificaciones_gerencia_global',
             ],
         },
     },
@@ -144,6 +148,7 @@ STATIC_URL = 'static/'
 STATICFILES_DIRS = [
     os.path.join(BASE_DIR, 'static'),
 ]
+STATIC_ROOT = BASE_DIR / 'staticfiles'
 
 # Configuración para las imágenes y videos que subís desde el Panel Admin
 MEDIA_URL = '/media/'
@@ -161,6 +166,7 @@ _smtp_password = os.getenv('EMAIL_HOST_PASSWORD', '')
 
 DEFAULT_FROM_EMAIL = _smtp_user
 CONTACT_EMAIL = os.getenv('CONTACTO_EMAIL_DESTINO', _smtp_user)
+BREVO_API_KEY = os.getenv('BREVO_API_KEY', '')
 
 MAILERS = {
     'default': {

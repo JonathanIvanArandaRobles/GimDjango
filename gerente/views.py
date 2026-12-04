@@ -30,6 +30,8 @@ from django.shortcuts import get_object_or_404, redirect, render
 from .forms import PlanOperativoForm
 from .models import PlanOperativo
 
+from socio.models import Queja
+
 def recepcionista_en_horario_de_turno(user, tolerancia_minutos=10):
     """
     Verifica si el recepcionista está dentro de su franja horaria en TurnoEmpleado,
@@ -1112,11 +1114,84 @@ def reportes_gerencia(request):
 
 @solo_gerencia
 def notificaciones_gerencia(request):
-    notificaciones_db = NotificacionSistema.objects.select_related(
-        'usuario_remitente', 'usuario_destino'
-    ).order_by('-fecha_creacion')[:100]
+    if request.method == 'POST':
+        accion = request.POST.get('accion', '').strip()
+        queja_id = request.POST.get('queja_id', '').strip()
+
+        if queja_id.isdigit():
+            queja = get_object_or_404(Queja, id_queja=int(queja_id), activo=True)
+
+            if accion == 'responder_queja':
+                respuesta_txt = (request.POST.get('respuesta') or '').strip()
+                nuevo_estado = request.POST.get('estado', 'resuelta').strip()
+                if nuevo_estado not in ('en_revision', 'resuelta'):
+                    nuevo_estado = 'resuelta'
+
+                if nuevo_estado == 'resuelta' and not respuesta_txt:
+                    # Regla de negocio: no se cierra un reclamo sin explicación al socio
+                    queja.estado = 'en_revision'
+                    queja.save(update_fields=['estado'])
+                    messages.warning(
+                        request,
+                        f'El reclamo #{queja.id_queja} pasó a "En revisión": debés escribir una respuesta para cerrarlo.'
+                    )
+                else:
+                    queja.estado = nuevo_estado
+                    if respuesta_txt:
+                        queja.respuesta = respuesta_txt
+                        queja.fecha_respuesta = timezone.now()
+                        queja.leida_por_autor = False  # Enciende el badge rojo en el panel del socio
+                    queja.save(update_fields=['estado', 'respuesta', 'fecha_respuesta', 'leida_por_autor'])
+
+                    # Sincroniza el aviso espejo en NotificacionSistema
+                    NotificacionSistema.objects.filter(
+                        tipo='queja',
+                        usuario_remitente=queja.autor,
+                        mensaje=queja.descripcion,
+                        leida=False,
+                    ).update(leida=True)
+
+                    etiqueta = 'resuelto' if nuevo_estado == 'resuelta' else 'actualizado en revisión'
+                    messages.success(
+                        request,
+                        f'Reclamo #{queja.id_queja} {etiqueta}. El socio verá tu respuesta en su centro de notificaciones.'
+                    )
+
+            elif accion == 'en_revision_queja':
+                if queja.estado == 'pendiente':
+                    queja.estado = 'en_revision'
+                    queja.save(update_fields=['estado'])
+                    messages.info(request, f'Reclamo #{queja.id_queja} tomado en revisión.')
+
+            elif accion == 'baja_logica_queja':
+                queja.activo = False
+                queja.save(update_fields=['activo'])
+                NotificacionSistema.objects.filter(
+                    tipo='queja',
+                    usuario_remitente=queja.autor,
+                    mensaje=queja.descripcion,
+                    leida=False,
+                ).update(leida=True)
+                messages.warning(request, f'Reclamo #{queja.id_queja} archivado (baja lógica).')
+
+        return redirect('notificaciones')
+
+    notificaciones_db = (
+        NotificacionSistema.objects.select_related('usuario_remitente', 'usuario_destino')
+        .exclude(tipo='queja')
+        .order_by('-fecha_creacion')[:100]
+    )
+    quejas_db = (
+        Queja.objects.select_related('autor')
+        .filter(activo=True)
+        .order_by('-fecha_queja')[:100]
+    )
+    quejas_pendientes_count = sum(1 for q in quejas_db if q.estado in ('pendiente', 'en_revision'))
+
     return render(request, 'oeste_club_notificaciones.html', {
-        'notificaciones_db': notificaciones_db
+        'notificaciones_db': notificaciones_db,
+        'quejas_db': quejas_db,
+        'quejas_pendientes_count': quejas_pendientes_count,
     })
 
 

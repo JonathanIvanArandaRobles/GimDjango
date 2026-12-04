@@ -3,153 +3,225 @@
 <html lang="es">
 <head>
   <meta charset="utf-8" />
-  <meta content="width=device-width, initial-scale=1.0" name="viewport" />
-  <meta content="web_dashboard" name="shell-type" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="shell-type" content="web_dashboard" />
   <title>{% block title %}Oeste Fitness Club{% endblock %}</title>
+  <link rel="icon" type="image/x-icon" href="{% static 'img/common/favicon.ico' %}" />
 
   <!-- Google Fonts & Material Icons -->
-  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200" rel="stylesheet" />
-  <link href="https://fonts.googleapis.com" rel="preconnect" />
-  <link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect" />
-  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
-  
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200" />
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" />
+
   <!-- CSS Personalizado -->
-  <link href="{% static 'css/common_socios.css' %}" rel="stylesheet" />
-  
+  <link rel="stylesheet" href="{% static 'css/common_socios.css' %}" />
+
   <!-- Tailwind CDN & Config -->
   <script src="https://cdn.tailwindcss.com"></script>
   <script src="{% static 'js/tailwind_config.js' %}"></script>
-  
+
   {% block extra_head %}{% endblock %}
 </head>
 
 <body class="bg-surface font-body-md text-on-surface antialiased">
-  
+  {% with current_url=request.resolver_match.url_name %}
+
+  <!-- Enlace de accesibilidad para saltar directo al contenido -->
+  <a href="#contenido-principal" class="sr-only focus:not-sr-only focus:fixed focus:top-4 focus:left-4 focus:z-[100] focus:px-4 focus:py-2 focus:rounded-xl focus:bg-primary focus:text-on-primary focus:font-bold">
+    Saltar al contenido principal
+  </a>
+
   <!-- BARRA LATERAL (SIDEBAR) -->
-  <aside class="fixed left-0 top-0 h-full w-72 bg-inverse-surface text-inverse-on-surface z-50 flex flex-col justify-between shadow-[0_1px_8px_rgba(0,0,0,0.04)]">
+  <aside aria-label="Panel lateral del socio" class="fixed left-0 top-0 h-full w-72 bg-inverse-surface text-inverse-on-surface z-50 flex flex-col justify-between shadow-[0_1px_8px_rgba(0,0,0,0.04)]">
     <div class="flex flex-col">
-      <!-- Logo -->
-      <div class="px-space-xl pt-space-xl pb-space-lg flex items-center gap-space-sm">
-        <div class="w-10 h-10 rounded-xl bg-tertiary-container flex items-center justify-center text-on-tertiary-container">
-          <span class="material-symbols-outlined text-[24px]">fitness_center</span>
-        </div>
-        <div class="flex flex-col">
-          <span class="font-headline-sm text-headline-sm font-extrabold tracking-tight text-surface-container-lowest leading-none">OESTE</span>
-          <span class="font-label-sm text-label-sm tracking-widest text-primary-fixed uppercase">Fitness Club</span>
-        </div>
-      </div>
-      
-      <!-- Navegación Dinámica -->
-      <div class="px-space-md pt-space-xs">
-        <nav class="flex flex-col gap-space-2xs">
-          <!-- Asumo que tus URLs en urls.py se llamarán: socio_inicio, socio_perfil, etc. -->
-          
-          <a href="{% url 'socio_inicio' %}" class="flex items-center gap-space-sm px-space-md py-space-sm rounded-xl transition-all duration-150 {% if request.resolver_match.url_name == 'socio_inicio' %}bg-primary-container text-on-primary-container font-bold shadow-sm{% else %}text-surface-variant hover:bg-surface-container-high hover:text-on-surface{% endif %}">
-            <span class="material-symbols-outlined text-[20px]">home</span><span>Inicio</span>
-          </a>
-          
-          <a href="{% url 'socio_perfil' %}" class="flex items-center gap-space-sm px-space-md py-space-sm rounded-xl transition-all duration-150 {% if request.resolver_match.url_name == 'socio_perfil' %}bg-primary-container text-on-primary-container font-bold shadow-sm{% else %}text-surface-variant hover:bg-surface-container-high hover:text-on-surface{% endif %}">
-            <span class="material-symbols-outlined text-[20px]">person</span><span>Mi perfil</span>
-          </a>
-          
-          <a href="{% url 'socio_membresia' %}" class="flex items-center gap-space-sm px-space-md py-space-sm rounded-xl transition-all duration-150 {% if request.resolver_match.url_name == 'socio_membresia' %}bg-primary-container text-on-primary-container font-bold shadow-sm{% else %}text-surface-variant hover:bg-surface-container-high hover:text-on-surface{% endif %}">
-            <span class="material-symbols-outlined text-[20px]">badge</span><span>Mi membresía</span>
-          </a>
-          
-          <a href="{% url 'socio_pagos' %}" class="flex items-center gap-space-sm px-space-md py-space-sm rounded-xl transition-all duration-150 {% if request.resolver_match.url_name == 'socio_pagos' %}bg-primary-container text-on-primary-container font-bold shadow-sm{% else %}text-surface-variant hover:bg-surface-container-high hover:text-on-surface{% endif %}">
-            <span class="material-symbols-outlined text-[20px]">payments</span><span>Pagos</span>
-          </a>
-          
-          <a href="{% url 'socio_clases' %}" class="flex items-center gap-space-sm px-space-md py-space-sm rounded-xl transition-all duration-150 {% if request.resolver_match.url_name == 'socio_clases' %}bg-primary-container text-on-primary-container font-bold shadow-sm{% else %}text-surface-variant hover:bg-surface-container-high hover:text-on-surface{% endif %}">
-            <span class="material-symbols-outlined text-[20px]">calendar_month</span><span>Clases y reservas</span>
-          </a>
-          
-          <a href="{% url 'socio_rutina' %}" class="flex items-center gap-space-sm px-space-md py-space-sm rounded-xl transition-all duration-150 {% if request.resolver_match.url_name == 'socio_rutina' %}bg-primary-container text-on-primary-container font-bold shadow-sm{% else %}text-surface-variant hover:bg-surface-container-high hover:text-on-surface{% endif %}">
-            <span class="material-symbols-outlined text-[20px]">exercise</span><span>Mi rutina</span>
-          </a>
-          
-          <a href="{% url 'socio_progreso' %}" class="flex items-center gap-space-sm px-space-md py-space-sm rounded-xl transition-all duration-150 {% if request.resolver_match.url_name == 'socio_progreso' %}bg-primary-container text-on-primary-container font-bold shadow-sm{% else %}text-surface-variant hover:bg-surface-container-high hover:text-on-surface{% endif %}">
-            <span class="material-symbols-outlined text-[20px]">trending_up</span><span>Mi progreso</span>
-          </a>
-          
-          <a href="{% url 'socio_notificaciones' %}" class="flex items-center justify-between px-space-md py-space-sm rounded-xl transition-all duration-150 {% if request.resolver_match.url_name == 'socio_notificaciones' %}bg-primary-container text-on-primary-container font-bold shadow-sm{% else %}text-surface-variant hover:bg-surface-container-high hover:text-on-surface{% endif %}">
-            <div class="flex items-center gap-space-sm">
-              <span class="material-symbols-outlined text-[20px]">notifications</span><span>Notificaciones</span>
-            </div>
-            <!-- Idealmente este badge de notificaciones vendrá de Django (ej. {{ notificaciones_unread.count }}) -->
-            <span class="px-space-xs py-space-2xs rounded-full bg-error text-on-error font-label-sm text-label-sm leading-none">2</span>
-          </a>
-          
-          <a href="{% url 'socio_ayuda' %}" class="flex items-center gap-space-sm px-space-md py-space-sm rounded-xl transition-all duration-150 {% if request.resolver_match.url_name == 'socio_ayuda' %}bg-primary-container text-on-primary-container font-bold shadow-sm{% else %}text-surface-variant hover:bg-surface-container-high hover:text-on-surface{% endif %}">
-            <span class="material-symbols-outlined text-[20px]">chat</span><span>Ayuda / WhatsApp</span>
-          </a>
-        </nav>
-      </div>
+      <!-- Marca / Identidad -->
+      <header class="px-space-xl pt-space-xl pb-space-lg">
+        <a href="{% url 'socio_inicio' %}" class="flex items-center gap-space-sm group" aria-label="Oeste Fitness Club — Ir al inicio">
+          <div class="w-10 h-10 rounded-xl bg-tertiary-container flex items-center justify-center text-on-tertiary-container" aria-hidden="true">
+            <span class="material-symbols-outlined text-[24px]">fitness_center</span>
+          </div>
+          <div class="flex flex-col">
+            <span class="font-headline-sm text-headline-sm font-extrabold tracking-tight text-surface-container-lowest leading-none">OESTE</span>
+            <span class="font-label-sm text-label-sm tracking-widest text-primary-fixed uppercase">Fitness Club</span>
+          </div>
+        </a>
+      </header>
+
+      <!-- Navegación Principal -->
+      <nav aria-label="Navegación principal del socio" class="px-space-md pt-space-xs">
+        <ul class="flex flex-col gap-space-2xs list-none m-0 p-0">
+          <li>
+            <a href="{% url 'socio_inicio' %}"
+               {% if current_url == 'socio_inicio' %}aria-current="page"{% endif %}
+               class="flex items-center gap-space-sm px-space-md py-space-sm rounded-xl transition-all duration-150 {% if current_url == 'socio_inicio' %}bg-primary-container text-on-primary-container font-bold shadow-sm{% else %}text-surface-variant hover:bg-surface-container-high hover:text-on-surface{% endif %}">
+              <span class="material-symbols-outlined text-[20px]" aria-hidden="true">home</span>
+              <span>Inicio</span>
+            </a>
+          </li>
+
+          <li>
+            <a href="{% url 'socio_perfil' %}"
+               {% if current_url == 'socio_perfil' %}aria-current="page"{% endif %}
+               class="flex items-center gap-space-sm px-space-md py-space-sm rounded-xl transition-all duration-150 {% if current_url == 'socio_perfil' %}bg-primary-container text-on-primary-container font-bold shadow-sm{% else %}text-surface-variant hover:bg-surface-container-high hover:text-on-surface{% endif %}">
+              <span class="material-symbols-outlined text-[20px]" aria-hidden="true">person</span>
+              <span>Mi perfil</span>
+            </a>
+          </li>
+
+          <li>
+            <a href="{% url 'socio_membresia' %}"
+               {% if current_url == 'socio_membresia' %}aria-current="page"{% endif %}
+               class="flex items-center gap-space-sm px-space-md py-space-sm rounded-xl transition-all duration-150 {% if current_url == 'socio_membresia' %}bg-primary-container text-on-primary-container font-bold shadow-sm{% else %}text-surface-variant hover:bg-surface-container-high hover:text-on-surface{% endif %}">
+              <span class="material-symbols-outlined text-[20px]" aria-hidden="true">badge</span>
+              <span>Mi membresía</span>
+            </a>
+          </li>
+
+          <li>
+            <a href="{% url 'socio_pagos' %}"
+               {% if current_url == 'socio_pagos' %}aria-current="page"{% endif %}
+               class="flex items-center gap-space-sm px-space-md py-space-sm rounded-xl transition-all duration-150 {% if current_url == 'socio_pagos' %}bg-primary-container text-on-primary-container font-bold shadow-sm{% else %}text-surface-variant hover:bg-surface-container-high hover:text-on-surface{% endif %}">
+              <span class="material-symbols-outlined text-[20px]" aria-hidden="true">payments</span>
+              <span>Pagos</span>
+            </a>
+          </li>
+
+          <li>
+            <a href="{% url 'socio_clases' %}"
+               {% if current_url == 'socio_clases' %}aria-current="page"{% endif %}
+               class="flex items-center gap-space-sm px-space-md py-space-sm rounded-xl transition-all duration-150 {% if current_url == 'socio_clases' %}bg-primary-container text-on-primary-container font-bold shadow-sm{% else %}text-surface-variant hover:bg-surface-container-high hover:text-on-surface{% endif %}">
+              <span class="material-symbols-outlined text-[20px]" aria-hidden="true">calendar_month</span>
+              <span>Clases y reservas</span>
+            </a>
+          </li>
+
+          <li>
+            <a href="{% url 'socio_rutina' %}"
+               {% if current_url == 'socio_rutina' %}aria-current="page"{% endif %}
+               class="flex items-center gap-space-sm px-space-md py-space-sm rounded-xl transition-all duration-150 {% if current_url == 'socio_rutina' %}bg-primary-container text-on-primary-container font-bold shadow-sm{% else %}text-surface-variant hover:bg-surface-container-high hover:text-on-surface{% endif %}">
+              <span class="material-symbols-outlined text-[20px]" aria-hidden="true">exercise</span>
+              <span>Mi rutina</span>
+            </a>
+          </li>
+
+          <li>
+            <a href="{% url 'socio_progreso' %}"
+               {% if current_url == 'socio_progreso' %}aria-current="page"{% endif %}
+               class="flex items-center gap-space-sm px-space-md py-space-sm rounded-xl transition-all duration-150 {% if current_url == 'socio_progreso' %}bg-primary-container text-on-primary-container font-bold shadow-sm{% else %}text-surface-variant hover:bg-surface-container-high hover:text-on-surface{% endif %}">
+              <span class="material-symbols-outlined text-[20px]" aria-hidden="true">trending_up</span>
+              <span>Mi progreso</span>
+            </a>
+          </li>
+
+          <li>
+            <a href="{% url 'socio_notificaciones' %}"
+               {% if current_url == 'socio_notificaciones' %}aria-current="page"{% endif %}
+               class="flex items-center justify-between px-space-md py-space-sm rounded-xl transition-all duration-150 {% if current_url == 'socio_notificaciones' %}bg-primary-container text-on-primary-container font-bold shadow-sm{% else %}text-surface-variant hover:bg-surface-container-high hover:text-on-surface{% endif %}">
+              <span class="flex items-center gap-space-sm">
+                <span class="material-symbols-outlined text-[20px]" aria-hidden="true">notifications</span>
+                <span>Notificaciones</span>
+              </span>
+              {% if socio_notif_pendientes > 0 %}
+              <span class="px-space-xs py-space-2xs rounded-full bg-error text-on-error font-label-sm text-label-sm leading-none"
+                    aria-label="{{ socio_notif_pendientes }} notificaciones pendientes">
+                {{ socio_notif_pendientes }}
+              </span>
+              {% endif %}
+            </a>
+          </li>
+
+          <li>
+            <a href="{% url 'socio_ayuda' %}"
+               {% if current_url == 'socio_ayuda' %}aria-current="page"{% endif %}
+               class="flex items-center gap-space-sm px-space-md py-space-sm rounded-xl transition-all duration-150 {% if current_url == 'socio_ayuda' %}bg-primary-container text-on-primary-container font-bold shadow-sm{% else %}text-surface-variant hover:bg-surface-container-high hover:text-on-surface{% endif %}">
+              <span class="material-symbols-outlined text-[20px]" aria-hidden="true">chat</span>
+              <span>Ayuda / WhatsApp</span>
+            </a>
+          </li>
+        </ul>
+      </nav>
     </div>
-    
-    <!-- Info del Usuario (Bottom Sidebar) -->
-    <div class="p-space-md mb-space-xs">
-      <div class="bg-on-surface/40 rounded-xl p-space-md flex flex-col gap-space-xs">
+
+    <!-- Pie de Sidebar: Resumen del Socio -->
+    <footer class="p-space-md mb-space-xs">
+      <section aria-label="Resumen de cuenta del socio" class="bg-on-surface/40 rounded-xl p-space-md flex flex-col gap-space-xs">
         <div class="flex items-center gap-space-sm">
-          <div class="w-10 h-10 rounded-full bg-primary-container flex items-center justify-center text-on-primary-container font-headline-sm text-headline-sm font-bold">
-            <!-- Iniciales dinámicas con Django -->
-            {{ request.user.first_name|first|default:"J" }}{{ request.user.last_name|first|default:"P" }}
+          <div class="w-10 h-10 rounded-full bg-primary-container flex items-center justify-center text-on-primary-container font-headline-sm text-headline-sm font-bold shrink-0" aria-hidden="true">
+            {{ request.user.first_name|first|default:"S" }}{{ request.user.last_name|first|default:"" }}
           </div>
           <div class="flex flex-col min-w-0 flex-1">
-            <span class="font-headline-sm text-headline-sm text-surface-container-lowest truncate">{{ request.user.get_full_name|default:"Juan Pérez" }}</span>
-            <span class="font-body-sm text-body-sm text-surface-variant">Socio • Sede San Justo</span>
+            <p class="font-headline-sm text-headline-sm text-surface-container-lowest truncate m-0">
+              {{ request.user.get_full_name|default:request.user.username }}
+            </p>
+            <p class="font-body-sm text-body-sm text-surface-variant m-0">Socio · Sede San Justo</p>
           </div>
         </div>
         <div class="flex items-center justify-between pt-space-2xs">
           <span class="inline-flex items-center gap-1 px-space-xs py-space-2xs rounded-full bg-primary/20 text-primary-fixed-dim font-label-sm text-label-sm">
-            <span class="w-1.5 h-1.5 rounded-full bg-primary-fixed"></span>Membresía activa
+            <span class="w-1.5 h-1.5 rounded-full bg-primary-fixed" aria-hidden="true"></span>
+            Membresía activa
           </span>
-          <span class="material-symbols-outlined text-surface-variant text-[18px]">verified</span>
+          <span class="material-symbols-outlined text-surface-variant text-[18px]" aria-hidden="true">verified</span>
         </div>
-      </div>
-    </div>
+      </section>
+    </footer>
   </aside>
 
-  <!-- CONTENIDO PRINCIPAL -->
-  <div class="pl-72">
+  <!-- CONTENEDOR DERECHO: HEADER SUPERIOR + CONTENIDO PRINCIPAL -->
+  <div class="pl-72 min-h-screen flex flex-col">
     <!-- HEADER SUPERIOR -->
     <header class="fixed top-0 left-72 right-0 h-16 bg-surface/80 backdrop-blur-xl shadow-[0_1px_8px_rgba(0,0,0,0.04)] z-40 flex items-center justify-between px-space-xl">
       <div class="flex items-center gap-space-md">
-        <span class="font-body-md text-body-md text-secondary flex items-center gap-space-xs">
-          <span class="material-symbols-outlined text-[18px] text-tertiary">schedule</span>
-          <!-- Fecha actual usando template tags de Django -->
-          {% now "l d \d\e F \d\e Y · H:i" %}
-        </span>
+        <time datetime="{% now 'Y-m-d\TH:i' %}" class="font-body-md text-body-md text-secondary flex items-center gap-space-xs capitalize">
+          <span class="material-symbols-outlined text-[18px] text-tertiary" aria-hidden="true">schedule</span>
+          <span>{% now "l d \d\e F \d\e Y · H:i" %}</span>
+        </time>
       </div>
-      <div class="flex items-center gap-space-md">
-        <div class="flex items-center gap-space-xs px-space-md py-space-2xs rounded-full bg-surface-container-low">
-          <span class="w-2 h-2 rounded-full bg-primary-container animate-pulse"></span>
+
+      <section aria-label="Estado y accesos rápidos" class="flex items-center gap-space-md">
+        <div role="status" aria-live="polite" class="flex items-center gap-space-xs px-space-md py-space-2xs rounded-full bg-surface-container-low">
+          <span class="w-2 h-2 rounded-full bg-primary-container animate-pulse" aria-hidden="true"></span>
           <span class="font-label-md text-label-md text-primary font-bold">Molinete: Acceso habilitado</span>
         </div>
-        <button type="button" class="w-9 h-9 rounded-full bg-surface-container flex items-center justify-center text-secondary hover:bg-surface-container-high hover:text-on-surface transition-colors">
-          <span class="material-symbols-outlined text-[20px]">notifications</span>
+
+        <a href="{% url 'socio_notificaciones' %}"
+           aria-label="Ir al centro de notificaciones"
+           title="Notificaciones"
+           class="relative w-9 h-9 rounded-full bg-surface-container flex items-center justify-center text-secondary hover:bg-surface-container-high hover:text-on-surface transition-colors">
+          <span class="material-symbols-outlined text-[20px]" aria-hidden="true">notifications</span>
+          {% if socio_notif_pendientes > 0 %}
+          <span class="absolute top-1.5 right-1.5 w-2 h-2 rounded-full bg-error" aria-hidden="true"></span>
+          {% endif %}
+        </a>
+
+        <button type="button"
+                aria-label="Cambiar tema visual"
+                title="Cambiar tema"
+                class="w-9 h-9 rounded-full bg-surface-container flex items-center justify-center text-secondary hover:bg-surface-container-high hover:text-on-surface transition-colors cursor-pointer">
+          <span class="material-symbols-outlined text-[20px]" aria-hidden="true">dark_mode</span>
         </button>
-        <button type="button" class="w-9 h-9 rounded-full bg-surface-container flex items-center justify-center text-secondary hover:bg-surface-container-high hover:text-on-surface transition-colors">
-          <span class="material-symbols-outlined text-[20px]">dark_mode</span>
-        </button>
-        <!-- Menú de Usuario / Foto de Perfil -->
-        <div class="w-8 h-8 rounded-full bg-primary flex items-center justify-center cursor-pointer">
-          <span class="material-symbols-outlined text-on-primary text-[18px]">person</span>
-        </div>
-      </div>
+
+        <a href="{% url 'socio_perfil' %}"
+           aria-label="Ir a mi perfil"
+           title="Mi perfil"
+           class="w-8 h-8 rounded-full bg-primary flex items-center justify-center text-on-primary hover:brightness-110 transition-all">
+          <span class="material-symbols-outlined text-[18px]" aria-hidden="true">person</span>
+        </a>
+      </section>
     </header>
 
-    <!-- WRAPPER DONDE SE INYECTARÁ EL CONTENIDO DE CADA PAGINA -->
-    <main class="relative pt-16 bg-surface w-full px-space-xl pb-space-2xl">
+    <!-- CONTENIDO DINÁMICO DE CADA PÁGINA -->
+    <main id="contenido-principal" class="relative pt-16 bg-surface w-full px-space-xl pb-space-2xl flex-1">
       {% block content %}
-      <!-- El contenido de cada html irá acá adentro -->
       {% endblock %}
     </main>
   </div>
 
-  <!-- BLOQUE PARA SCRIPTS ESPECIFICOS DE CADA PAGINA -->
+  {% endwith %}
+
+  <!-- SCRIPTS ESPECÍFICOS DE CADA PÁGINA -->
   {% block extra_js %}
   {% endblock %}
-  
 </body>
 </html>

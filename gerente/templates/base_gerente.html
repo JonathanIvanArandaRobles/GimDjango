@@ -194,8 +194,9 @@
           </svg>
           <span>Notificaciones</span>
         </div>
-        <span
-          class="px-2 py-0.5 text-xs font-bold rounded-full bg-rose-50 text-rose-600 border border-rose-100">3</span>
+        {% if gerente_notif_pendientes > 0 %}
+        <span class="px-2 py-0.5 text-xs font-bold rounded-full bg-rose-50 text-rose-600 border border-rose-100">{{ gerente_notif_pendientes }}</span>
+        {% endif %}
       </a>
 
       <a class="flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-slate-700 hover:bg-slate-50 transition-colors font-medium"

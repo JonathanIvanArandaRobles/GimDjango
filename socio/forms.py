@@ -1,6 +1,10 @@
 from django import forms
 from gerente.models import Socio, Usuario
 
+from django.db.models import Q
+from gerente.models import ClaseOperativa, Empleado, Socio, Usuario
+from .models import Queja, ResenaGimnasio, ValoracionProfesor
+
 INPUT_EDITABLE_CLS = (
     'w-full px-space-md py-space-sm pl-10 rounded-xl bg-surface-container-low '
     'font-body-md text-on-surface focus:outline-none focus:ring-2 '
@@ -74,3 +78,127 @@ class PerfilSocioForm(forms.ModelForm):
                 'class': INPUT_EDITABLE_CLS,
             }),
         }
+        
+        
+
+
+
+
+
+
+
+
+INPUT_MODAL_CLS = (
+    'w-full px-space-md py-space-sm rounded-xl bg-surface-container-low '
+    'border border-outline-variant/40 font-body-md text-on-surface '
+    'focus:outline-none focus:ring-2 focus:ring-primary-container transition-all'
+)
+
+
+class ProfesorChoiceField(forms.ModelChoiceField):
+    """Muestra el nombre y apellido del profesor en lugar de 'Empleado object (ID)'."""
+    def label_from_instance(self, obj):
+        nombre = f"{obj.usuario.first_name} {obj.usuario.last_name}".strip()
+        return f"Prof. {nombre}" if nombre else f"Prof. {obj.usuario.username}"
+
+
+class QuejaForm(forms.ModelForm):
+    class Meta:
+        model = Queja
+        fields = ['asunto', 'descripcion']
+        labels = {
+            'asunto': 'Asunto del reclamo o sugerencia',
+            'descripcion': 'Detalle de lo ocurrido',
+        }
+        widgets = {
+            'asunto': forms.TextInput(attrs={
+                'placeholder': 'Ej: Aire acondicionado en sala de spinning / Casillero dañado',
+                'class': INPUT_MODAL_CLS,
+            }),
+            'descripcion': forms.Textarea(attrs={
+                'rows': 4,
+                'placeholder': 'Contanos qué pasó, en qué sector o horario, para que podamos resolverlo...',
+                'class': INPUT_MODAL_CLS,
+            }),
+        }
+
+
+class ResenaGimnasioForm(forms.ModelForm):
+    puntuacion = forms.ChoiceField(
+        choices=[(i, f'{i} ★') for i in range(5, 0, -1)],
+        widget=forms.RadioSelect,
+        label='Calificación general del gimnasio',
+    )
+
+    class Meta:
+        model = ResenaGimnasio
+        fields = ['puntuacion', 'comentario']
+        labels = {
+            'comentario': 'Tu experiencia en Oeste Fitness Club (opcional)',
+        }
+        widgets = {
+            'comentario': forms.Textarea(attrs={
+                'rows': 3,
+                'placeholder': 'Contanos qué te gusta del club o qué mejorarías...',
+                'class': INPUT_MODAL_CLS,
+            }),
+        }
+
+    def clean_puntuacion(self):
+        return int(self.cleaned_data['puntuacion'])
+
+
+class ValoracionProfesorForm(forms.ModelForm):
+    profesor = ProfesorChoiceField(
+        queryset=Empleado.objects.none(),
+        empty_label='Seleccioná un profesor',
+        widget=forms.Select(attrs={'class': INPUT_MODAL_CLS}),
+        label='Profesor a evaluar',
+    )
+    clase = forms.ModelChoiceField(
+        queryset=ClaseOperativa.objects.filter(activo=True).order_by('nombre_clase'),
+        required=False,
+        empty_label='General / Sala de musculación (opcional)',
+        widget=forms.Select(attrs={'class': INPUT_MODAL_CLS}),
+        label='Clase relacionada',
+    )
+    puntuacion = forms.ChoiceField(
+        choices=[(i, f'{i} ★') for i in range(5, 0, -1)],
+        widget=forms.RadioSelect,
+        label='Puntuación del profesor',
+    )
+
+    class Meta:
+        model = ValoracionProfesor
+        fields = ['profesor', 'clase', 'puntuacion', 'comentario']
+        labels = {
+            'comentario': 'Comentario sobre la clase o acompañamiento (opcional)',
+        }
+        widgets = {
+            'comentario': forms.Textarea(attrs={
+                'rows': 3,
+                'placeholder': 'Ej: Explica muy claro la técnica y está atento a las correcciones...',
+                'class': INPUT_MODAL_CLS,
+            }),
+        }
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        profes_qs = (
+            Empleado.objects.select_related('usuario')
+            .filter(usuario__is_active=True)
+            .filter(
+                Q(usuario__groups__name__in=['Profesor', 'Profesores'])
+                | Q(clases_asignadas__isnull=False)
+                | Q(horarios_operativos__isnull=False)
+            )
+            .distinct()
+            .order_by('usuario__first_name', 'usuario__last_name')
+        )
+        # Fallback si aún no hay grupos asignados: muestra empleados activos
+        if not profes_qs.exists():
+            profes_qs = Empleado.objects.select_related('usuario').filter(usuario__is_active=True)
+        self.fields['profesor'].queryset = profes_qs
+
+    def clean_puntuacion(self):
+        return int(self.cleaned_data['puntuacion'])

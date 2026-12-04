@@ -1,7 +1,7 @@
 {% extends 'base_socio.html' %}
 {% load static %}
 
-{% block title %}Notificaciones — Panel del Socio | Oeste Fitness Club{% endblock %}
+{% block title %}Notificaciones y Feedback — Panel del Socio | Oeste Fitness Club{% endblock %}
 
 {% block content %}
 <div class="flex flex-col w-full" id="dashboard-notificaciones" data-csrf="{{ csrf_token }}">
@@ -10,267 +10,352 @@
   <header class="flex flex-col lg:flex-row items-start justify-between gap-space-md pt-space-md pb-space-lg">
     <div class="flex flex-col gap-space-2xs">
       <div class="flex items-center gap-space-xs">
-        <span class="font-label-sm text-label-sm uppercase tracking-widest text-primary font-bold">Bandeja de Novedades</span>
+        <span class="font-label-sm text-label-sm uppercase tracking-widest text-primary font-bold">Bandeja del Socio</span>
         <span class="w-1.5 h-1.5 rounded-full bg-outline-variant" aria-hidden="true"></span>
-        <span class="font-label-sm text-label-sm text-secondary">Sincronizado en tiempo real</span>
+        <span class="font-label-sm text-label-sm text-secondary">Sincronizado con tu cuenta</span>
       </div>
-      <div class="flex items-center gap-space-sm">
+      <div class="flex flex-wrap items-center gap-space-sm">
         <h1 class="font-display-lg text-display-lg font-extrabold text-on-surface tracking-tight m-0">Centro de Notificaciones</h1>
-        <span class="inline-flex items-center px-space-xs py-space-2xs rounded-full bg-error text-on-error font-label-sm text-label-sm font-bold" id="unread-counter" aria-label="2 notificaciones urgentes pendientes">
-          {{ notificaciones_urgentes|default:"2" }} urgentes
+        <span id="unread-counter"
+              class="inline-flex items-center px-space-xs py-space-2xs rounded-full font-label-sm text-label-sm font-bold {% if unread_count > 0 %}bg-error text-on-error{% else %}bg-surface-container text-secondary{% endif %}">
+          {% if unread_count > 0 %}{{ unread_count }} pendiente{% if unread_count != 1 %}s{% endif %}{% else %}Todo al día{% endif %}
         </span>
       </div>
       <p class="font-body-md text-body-md text-secondary m-0 mt-1">
-        Gestioná tus cupos de clase, vencimientos de arancel y actualizaciones de plan.
+        Seguí tus reservas, pagos, consultas respondidas, reclamos y valoraciones de profesores.
       </p>
     </div>
 
     <!-- Botones de Acción Global -->
     <div class="flex flex-wrap items-center gap-space-sm self-stretch lg:self-auto">
-      <button id="mark-all-read-btn" class="flex-1 lg:flex-none flex items-center justify-center gap-space-xs px-space-md py-space-sm rounded-xl bg-surface-container-lowest text-secondary hover:text-on-surface shadow-sm hover:shadow transition-all duration-150 font-label-md text-label-md" type="button">
-        <span class="material-symbols-outlined text-[18px]" aria-hidden="true">done_all</span>
-        <span>Marcar todas como leídas</span>
+      <button id="open-queja-btn" type="button"
+              class="flex-1 lg:flex-none flex items-center justify-center gap-space-xs px-space-md py-space-sm rounded-xl bg-primary-container text-on-primary-container font-label-md text-label-md font-bold shadow-sm hover:brightness-105 transition-all cursor-pointer">
+        <span class="material-symbols-outlined text-[18px]" aria-hidden="true">rate_review</span>
+        <span>Nueva Queja / Sugerencia</span>
       </button>
-      <button id="open-preferences-btn" class="flex-1 lg:flex-none flex items-center justify-center gap-space-xs px-space-md py-space-sm rounded-xl bg-surface-container-high text-on-surface hover:bg-surface-container-highest transition-colors font-label-md text-label-md" type="button" aria-haspopup="dialog" aria-controls="preferences-modal">
+
+      <form method="post" action="{% url 'socio_notificaciones' %}" class="inline">
+        {% csrf_token %}
+        <input type="hidden" name="accion" value="marcar_todas_leidas" />
+        <button id="mark-all-read-btn" type="submit"
+                class="w-full lg:w-auto flex items-center justify-center gap-space-xs px-space-md py-space-sm rounded-xl bg-surface-container-lowest text-secondary hover:text-on-surface shadow-sm hover:shadow transition-all font-label-md text-label-md cursor-pointer">
+          <span class="material-symbols-outlined text-[18px]" aria-hidden="true">done_all</span>
+          <span>Marcar leídas</span>
+        </button>
+      </form>
+
+      <button id="open-preferences-btn" type="button"
+              class="flex-1 lg:flex-none flex items-center justify-center gap-space-xs px-space-md py-space-sm rounded-xl bg-surface-container-high text-on-surface hover:bg-surface-container-highest transition-colors font-label-md text-label-md cursor-pointer"
+              aria-haspopup="dialog" aria-controls="preferences-modal">
         <span class="material-symbols-outlined text-[18px]" aria-hidden="true">tune</span>
-        <span>Canales y Alertas</span>
+        <span>Alertas</span>
       </button>
     </div>
   </header>
 
+  <!-- MENSAJES DE CONFIRMACIÓN / ERROR DE DJANGO -->
+  {% if messages %}
+  <div class="flex flex-col gap-space-xs mb-space-md" role="status" aria-live="polite">
+    {% for message in messages %}
+    <div class="px-space-md py-space-sm rounded-xl border font-label-md text-label-md flex items-center gap-space-xs
+      {% if 'error' in message.tags %}bg-error-container text-on-error-container border-error/20
+      {% elif 'warning' in message.tags %}bg-tertiary-fixed text-on-tertiary-fixed border-tertiary/20
+      {% else %}bg-primary-fixed text-on-primary-fixed border-primary/20{% endif %}">
+      <span class="material-symbols-outlined text-[20px]">
+        {% if 'error' in message.tags %}error{% elif 'warning' in message.tags %}warning{% else %}check_circle{% endif %}
+      </span>
+      <span>{{ message }}</span>
+    </div>
+    {% endfor %}
+  </div>
+  {% endif %}
+
   <!-- LAYOUT PRINCIPAL (8 COLUMNAS + 4 COLUMNAS) -->
   <div class="grid grid-cols-1 xl:grid-cols-12 gap-space-xl items-start">
-    
-    <!-- COLUMNA PRINCIPAL (8 Cols): FEED DE NOTIFICACIONES -->
+
+    <!-- COLUMNA PRINCIPAL (8 Cols): FEED + HISTORIAL DE VALORACIONES -->
     <section class="xl:col-span-8 flex flex-col gap-space-lg" aria-label="Lista de notificaciones">
-      
+
       <!-- Pestañas de Filtro -->
       <nav class="flex items-center gap-space-xs overflow-x-auto pb-space-2xs no-scrollbar" role="tablist" aria-label="Filtrar notificaciones por categoría">
-        <button class="filter-tab active-tab px-space-md py-space-xs rounded-full bg-primary text-on-primary font-label-md text-label-md flex items-center gap-1.5 transition-all shadow-sm focus-visible:ring-2 focus-visible:ring-primary" data-filter="all" role="tab" aria-selected="true" type="button">
+        <button class="filter-tab active-tab px-space-md py-space-xs rounded-full bg-primary text-on-primary font-label-md text-label-md flex items-center gap-1.5 transition-all shadow-sm cursor-pointer" data-filter="all" role="tab" aria-selected="true" type="button">
           <span>Todas</span>
-          <span class="px-1.5 py-0.2 rounded-full bg-primary-container text-on-primary-container text-[11px] font-bold" aria-label="6 notificaciones en total">6</span>
+          <span class="px-1.5 py-0.2 rounded-full bg-primary-container text-on-primary-container text-[11px] font-bold">{{ conteos.all }}</span>
         </button>
-        <button class="filter-tab px-space-md py-space-xs rounded-full bg-surface-container-lowest text-secondary hover:text-on-surface font-label-md text-label-md flex items-center gap-1.5 shadow-sm transition-all focus-visible:ring-2 focus-visible:ring-primary" data-filter="reservas" role="tab" aria-selected="false" type="button">
+        <button class="filter-tab px-space-md py-space-xs rounded-full bg-surface-container-lowest text-secondary hover:text-on-surface font-label-md text-label-md flex items-center gap-1.5 shadow-sm transition-all cursor-pointer" data-filter="reservas" role="tab" aria-selected="false" type="button">
           <span>Reservas y Clases</span>
-          <span class="w-1.5 h-1.5 rounded-full bg-primary-container" aria-hidden="true"></span>
+          <span class="text-[11px] font-bold opacity-75">({{ conteos.reservas }})</span>
         </button>
-        <button class="filter-tab px-space-md py-space-xs rounded-full bg-surface-container-lowest text-secondary hover:text-on-surface font-label-md text-label-md flex items-center gap-1.5 shadow-sm transition-all focus-visible:ring-2 focus-visible:ring-primary" data-filter="membresia" role="tab" aria-selected="false" type="button">
+        <button class="filter-tab px-space-md py-space-xs rounded-full bg-surface-container-lowest text-secondary hover:text-on-surface font-label-md text-label-md flex items-center gap-1.5 shadow-sm transition-all cursor-pointer" data-filter="membresia" role="tab" aria-selected="false" type="button">
           <span>Membresía y Pagos</span>
+          <span class="text-[11px] font-bold opacity-75">({{ conteos.membresia }})</span>
         </button>
-        <button class="filter-tab px-space-md py-space-xs rounded-full bg-surface-container-lowest text-secondary hover:text-on-surface font-label-md text-label-md flex items-center gap-1.5 shadow-sm transition-all focus-visible:ring-2 focus-visible:ring-primary" data-filter="rutinas" role="tab" aria-selected="false" type="button">
-          <span>Rutinas</span>
+        <button class="filter-tab px-space-md py-space-xs rounded-full bg-surface-container-lowest text-secondary hover:text-on-surface font-label-md text-label-md flex items-center gap-1.5 shadow-sm transition-all cursor-pointer" data-filter="quejas" role="tab" aria-selected="false" type="button">
+          <span>Quejas y Consultas</span>
+          <span class="text-[11px] font-bold opacity-75">({{ conteos.quejas }})</span>
         </button>
-        <button class="filter-tab px-space-md py-space-xs rounded-full bg-surface-container-lowest text-secondary hover:text-on-surface font-label-md text-label-md flex items-center gap-1.5 shadow-sm transition-all focus-visible:ring-2 focus-visible:ring-primary" data-filter="club" role="tab" aria-selected="false" type="button">
+        <button class="filter-tab px-space-md py-space-xs rounded-full bg-surface-container-lowest text-secondary hover:text-on-surface font-label-md text-label-md flex items-center gap-1.5 shadow-sm transition-all cursor-pointer" data-filter="club" role="tab" aria-selected="false" type="button">
           <span>Comunicados</span>
+          <span class="text-[11px] font-bold opacity-75">({{ conteos.club }})</span>
         </button>
       </nav>
 
-      <!-- Feed de Notificaciones -->
+      <!-- Feed de Notificaciones Reales -->
       <div class="flex flex-col gap-space-md" id="notifications-feed">
-        
-        <!-- ITEM 1: Acción Requerida (Urgente) -->
-        <article class="notification-item rounded-xl bg-surface-container-lowest p-space-lg shadow-sm hover:shadow-md transition-all flex flex-col gap-space-sm relative overflow-hidden" data-category="reservas" data-state="unread">
-          <!-- Borde lateral de color -->
-          <div class="absolute left-0 top-0 bottom-0 w-1.5 bg-error" aria-hidden="true"></div>
-          
+        {% for item in feed %}
+        <article class="notification-item rounded-xl bg-surface-container-lowest p-space-lg shadow-sm hover:shadow-md transition-all flex flex-col gap-space-sm relative overflow-hidden"
+                 data-category="{{ item.categoria }}"
+                 data-state="{% if item.leida %}read{% else %}unread{% endif %}">
+          {% if item.borde %}
+          <div class="absolute left-0 top-0 bottom-0 w-1.5 {{ item.borde }}" aria-hidden="true"></div>
+          {% endif %}
+
           <div class="flex items-start justify-between gap-space-md">
             <div class="flex items-start gap-space-sm min-w-0">
-              <div class="w-10 h-10 rounded-xl bg-error-container text-on-error-container flex items-center justify-center shrink-0" aria-hidden="true">
-                <span class="material-symbols-outlined text-[22px]">notification_important</span>
+              <div class="w-10 h-10 rounded-xl {{ item.icono_bg }} flex items-center justify-center shrink-0" aria-hidden="true">
+                <span class="material-symbols-outlined text-[22px]">{{ item.icono }}</span>
               </div>
               <div class="flex flex-col min-w-0">
                 <header class="flex flex-wrap items-center gap-space-xs mb-1">
-                  <span class="font-label-sm text-label-sm px-space-xs py-space-2xs rounded-full bg-error-container text-on-error-container font-bold uppercase tracking-wider">Acción Requerida Hoy</span>
-                  <span class="font-label-sm text-label-sm text-secondary">Vence en 18 min</span>
+                  <span class="font-label-sm text-label-sm px-space-xs py-space-2xs rounded-full {{ item.badge_bg }} font-bold uppercase tracking-wider">
+                    {{ item.badge }}
+                  </span>
+                  <span class="font-label-sm text-label-sm text-secondary">{{ item.fecha_txt }}</span>
                 </header>
-                <h3 class="font-headline-sm text-headline-sm text-on-surface font-bold m-0">Confirmación de asistencia: Funcional 18:00 hs</h3>
-                <p class="font-body-md text-body-md text-on-surface-variant mt-0.5 m-0">
-                  Tenés una reserva para <strong class="text-on-surface">Funcional hoy a las 18:00 hs</strong> en Sede San Justo. Confirmá tu asistencia antes de las 15:00 hs o el cupo se liberará automáticamente para los socios en lista de espera.
-                </p>
+                <h3 class="font-headline-sm text-headline-sm text-on-surface font-bold m-0">{{ item.titulo }}</h3>
+                <p class="font-body-md text-body-md text-on-surface-variant mt-0.5 m-0 leading-relaxed whitespace-pre-line">{{ item.cuerpo }}</p>
+
+                {% if item.respuesta_club %}
+                <div class="mt-space-sm p-space-sm rounded-xl bg-primary-fixed/40 border border-primary/20">
+                  <span class="font-label-sm text-label-sm font-bold text-primary uppercase tracking-wider block mb-0.5">Respuesta de Oeste Fitness Club</span>
+                  <p class="font-body-sm text-body-sm text-on-surface m-0 whitespace-pre-line">{{ item.respuesta_club }}</p>
+                </div>
+                {% endif %}
               </div>
             </div>
-            <!-- Punto de no leído -->
+
+            {% if not item.leida %}
             <span class="unread-dot shrink-0 w-2.5 h-2.5 rounded-full bg-error mt-1" title="No leída" aria-label="Notificación no leída"></span>
-          </div>
-
-          <!-- Acciones de la notificación -->
-          <footer class="flex flex-wrap items-center gap-space-sm pl-0 sm:pl-[52px] pt-space-xs">
-            <button class="btn-action-confirm px-space-lg py-space-xs rounded-xl bg-primary-container text-on-primary-container font-label-md text-label-md font-bold shadow-sm hover:brightness-105 transition-all flex items-center gap-1.5" type="button">
-              <span class="material-symbols-outlined text-[18px]" aria-hidden="true">check_circle</span>
-              <span>Confirmar Asistencia</span>
-            </button>
-            <button class="btn-action-dismiss px-space-md py-space-xs rounded-xl bg-surface-container text-secondary hover:text-error hover:bg-error-container font-label-md text-label-md transition-all flex items-center gap-1.5" type="button">
-              <span class="material-symbols-outlined text-[18px]" aria-hidden="true">event_busy</span>
-              <span>Liberar Cupo</span>
-            </button>
-          </footer>
-        </article>
-
-        <!-- ITEM 2: Cupo Liberado (Lista de Espera) -->
-        <article class="notification-item rounded-xl bg-surface-container-lowest p-space-lg shadow-sm hover:shadow-md transition-all flex flex-col gap-space-sm relative overflow-hidden" data-category="reservas" data-state="unread">
-          <div class="absolute left-0 top-0 bottom-0 w-1.5 bg-primary-container" aria-hidden="true"></div>
-          
-          <div class="flex items-start justify-between gap-space-md">
-            <div class="flex items-start gap-space-sm min-w-0">
-              <div class="w-10 h-10 rounded-xl bg-primary/10 text-primary flex items-center justify-center shrink-0" aria-hidden="true">
-                <span class="material-symbols-outlined text-[22px]">how_to_reg</span>
-              </div>
-              <div class="flex flex-col min-w-0">
-                <header class="flex flex-wrap items-center gap-space-xs mb-1">
-                  <span class="font-label-sm text-label-sm px-space-xs py-space-2xs rounded-full bg-primary-fixed text-on-primary-fixed font-bold uppercase tracking-wider">¡Lugar Liberado!</span>
-                  <span class="font-label-sm text-label-sm text-secondary">Recibido hace 12 min</span>
-                </header>
-                <h3 class="font-headline-sm text-headline-sm text-on-surface font-bold m-0">Cupo habilitado en lista de espera: Body Combat</h3>
-                <p class="font-body-md text-body-md text-on-surface-variant mt-0.5 m-0">
-                  Se liberó un cupo para <strong class="text-on-surface">Body Combat (Viernes 19:00 hs)</strong>. Tenés <span class="font-bold text-primary">30 minutos</span> para aceptar tu lugar y asegurar tu ubicación en sala fitness.
-                </p>
-              </div>
-            </div>
-            <span class="unread-dot shrink-0 w-2.5 h-2.5 rounded-full bg-primary mt-1" title="No leída" aria-label="Notificación no leída"></span>
-          </div>
-
-          <footer class="flex items-center gap-space-sm pl-0 sm:pl-[52px] pt-space-xs">
-            <button class="btn-action-accept px-space-lg py-space-xs rounded-xl bg-primary text-on-primary font-label-md text-label-md font-bold shadow-sm hover:bg-primary-container hover:text-on-primary-container transition-all flex items-center gap-1.5" type="button">
-              <span class="material-symbols-outlined text-[18px]" aria-hidden="true">verified</span>
-              <span>Aceptar Cupo</span>
-            </button>
-            <span class="font-label-sm text-label-sm text-secondary flex items-center gap-1">
-              <span class="material-symbols-outlined text-[16px]" aria-hidden="true">timer</span> Expira: 17:12 hs
-            </span>
-          </footer>
-        </article>
-
-        <!-- ITEMS LEÍDOS SIMULADOS (Bucle de Django) -->
-        {% for notificacion in notificaciones_leidas|default:"1234"|make_list %}
-        <article class="notification-item rounded-xl bg-surface-container-lowest p-space-lg shadow-sm hover:shadow-md transition-all flex flex-col gap-space-sm relative overflow-hidden" 
-                 data-category="{% if forloop.counter == 1 %}membresia{% elif forloop.counter == 2 %}club{% elif forloop.counter == 3 %}rutinas{% else %}membresia{% endif %}" 
-                 data-state="read">
-          <div class="flex items-start justify-between gap-space-md">
-            <div class="flex items-start gap-space-sm min-w-0">
-              
-              <!-- Ícono Dinámico según Categoría -->
-              <div class="w-10 h-10 rounded-xl flex items-center justify-center shrink-0 
-                {% if forloop.counter == 1 %}bg-tertiary-fixed text-on-tertiary-fixed
-                {% elif forloop.counter == 2 %}bg-surface-container-high text-on-surface
-                {% elif forloop.counter == 3 %}bg-primary/10 text-primary
-                {% else %}bg-surface-container-high text-primary{% endif %}" aria-hidden="true">
-                <span class="material-symbols-outlined text-[22px]">
-                  {% if forloop.counter == 1 %}calendar_clock{% elif forloop.counter == 2 %}campaign{% elif forloop.counter == 3 %}fitness_center{% else %}receipt_long{% endif %}
-                </span>
-              </div>
-              
-              <div class="flex flex-col min-w-0">
-                <header class="flex flex-wrap items-center gap-space-xs mb-1">
-                  <span class="font-label-sm text-label-sm px-space-xs py-space-2xs rounded-full font-bold uppercase tracking-wider
-                    {% if forloop.counter == 1 %}bg-surface-container-high text-secondary
-                    {% elif forloop.counter == 2 %}bg-secondary-container text-on-secondary-fixed
-                    {% elif forloop.counter == 3 %}bg-surface-container text-secondary
-                    {% else %}bg-surface-container text-secondary{% endif %}">
-                    {% if forloop.counter == 1 %}Membresía{% elif forloop.counter == 2 %}Comunicado Oficial{% elif forloop.counter == 3 %}Actualización de Rutina{% else %}Pago Aprobado{% endif %}
-                  </span>
-                  <span class="font-label-sm text-label-sm text-secondary">
-                    {% if forloop.counter == 1 %}Ayer 10:15 hs{% elif forloop.counter == 2 %}2 días atrás{% elif forloop.counter == 3 %}3 días atrás{% else %}10 de Mayo{% endif %}
-                  </span>
-                </header>
-                
-                <h3 class="font-headline-sm text-headline-sm text-on-surface font-bold m-0">
-                  {% if forloop.counter == 1 %}Vencimiento del plan Full Oeste{% elif forloop.counter == 2 %}Mantenimiento de climatización Sede San Justo{% elif forloop.counter == 3 %}Nuevo esquema asignado: Rutina A{% else %}Comprobante de pago confirmado{% endif %}
-                </h3>
-                
-                <p class="font-body-md text-body-md text-on-surface-variant mt-0.5 m-0 leading-relaxed">
-                  {% if forloop.counter == 1 %}Tu membresía vence el <strong class="text-on-surface">15/10/2026</strong>. Te quedan <strong class="text-primary">12 días</strong> para renovar sin perder tu bonificación.{% elif forloop.counter == 2 %}Este sábado 12 el gimnasio funcionará en horario especial por mantenimiento preventivo del sistema de climatización central ({strong}08:00 a 16:00 hs{/strong}).{% elif forloop.counter == 3 %}Tu profesor <strong class="text-on-surface">Lucas Fernández</strong> actualizó tu plan de entrenamiento. Se incrementaron las cargas progresivas en empuje.{% else %}Período Septiembre/Octubre abonado con éxito. La factura electrónica #B-0004-00129384 se encuentra disponible para descargar.{% endif %}
-                </p>
-              </div>
-            </div>
-            <!-- Ícono de Leído -->
+            {% else %}
             <span class="icon-read material-symbols-outlined text-secondary text-[18px]" aria-label="Notificación leída">mark_email_read</span>
+            {% endif %}
           </div>
 
-          <!-- Footer interactivo opcional según tipo -->
-          {% if forloop.counter == 1 %}
-          <footer class="flex items-center gap-space-sm pl-0 sm:pl-[52px] pt-space-xs">
-            <button class="px-space-lg py-space-xs rounded-xl bg-primary-container text-on-primary-container font-label-md text-label-md font-bold shadow-sm hover:brightness-105 transition-all flex items-center gap-1.5" type="button">
-              <span class="material-symbols-outlined text-[18px]" aria-hidden="true">credit_card</span> Renovar Online
-            </button>
-          </footer>
-          {% elif forloop.counter == 3 %}
-          <footer class="flex items-center gap-space-sm pl-0 sm:pl-[52px] pt-space-xs">
-            <a href="{% url 'socio_rutina' %}" class="px-space-md py-space-xs rounded-xl bg-surface-container text-on-surface hover:bg-surface-container-high font-label-md text-label-md font-bold transition-all flex items-center gap-1.5">
-              <span class="material-symbols-outlined text-[18px]" aria-hidden="true">visibility</span> Ver Rutina Completa
+          <!-- Acciones contextuales -->
+          {% if item.puede_liberar or item.cta_url or item.queja_id or item.notif_id %}
+          <footer class="flex flex-wrap items-center gap-space-sm pl-0 sm:pl-[52px] pt-space-xs">
+            {% if item.puede_liberar %}
+            <a href="{% url 'socio_clases' %}"
+               class="px-space-md py-space-xs rounded-xl bg-primary-container text-on-primary-container font-label-md text-label-md font-bold shadow-sm hover:brightness-105 transition-all flex items-center gap-1.5">
+              <span class="material-symbols-outlined text-[18px]">calendar_month</span>
+              <span>Ver Mis Clases</span>
             </a>
-          </footer>
-          {% elif forloop.counter == 4 %}
-          <footer class="flex items-center gap-space-sm pl-0 sm:pl-[52px] pt-space-xs">
-            <button class="px-space-md py-space-xs rounded-xl bg-surface-container-low text-tertiary hover:bg-surface-container font-label-md text-label-md font-bold transition-all flex items-center gap-1.5" type="button">
-              <span class="material-symbols-outlined text-[18px]" aria-hidden="true">download</span> Descargar Recibo PDF
-            </button>
+            <form method="post" action="{% url 'socio_notificaciones' %}" onsubmit="return confirm('¿Seguro que querés liberar este cupo?');">
+              {% csrf_token %}
+              <input type="hidden" name="accion" value="liberar_reserva" />
+              <input type="hidden" name="reserva_id" value="{{ item.reserva_id }}" />
+              <button type="submit"
+                      class="px-space-md py-space-xs rounded-xl bg-surface-container text-secondary hover:text-error hover:bg-error-container font-label-md text-label-md transition-all flex items-center gap-1.5 cursor-pointer">
+                <span class="material-symbols-outlined text-[18px]">event_busy</span>
+                <span>Liberar Cupo</span>
+              </button>
+            </form>
+            {% endif %}
+
+            {% if item.cta_url %}
+            <a href="{% url item.cta_url %}"
+               class="px-space-md py-space-xs rounded-xl bg-surface-container text-on-surface hover:bg-surface-container-high font-label-md text-label-md font-bold transition-all flex items-center gap-1.5">
+              <span class="material-symbols-outlined text-[18px]">{{ item.cta_icon }}</span>
+              <span>{{ item.cta_label }}</span>
+            </a>
+            {% endif %}
+
+            {% if item.queja_id %}
+            <form method="post" action="{% url 'socio_notificaciones' %}" onsubmit="return confirm('¿Cancelar este reclamo pendiente?');">
+              {% csrf_token %}
+              <input type="hidden" name="accion" value="eliminar_queja" />
+              <input type="hidden" name="queja_id" value="{{ item.queja_id }}" />
+              <button type="submit"
+                      class="px-space-md py-space-xs rounded-xl bg-surface-container text-secondary hover:text-error hover:bg-error-container font-label-sm text-label-sm font-bold transition-all flex items-center gap-1 cursor-pointer">
+                <span class="material-symbols-outlined text-[16px]">delete_outline</span>
+                <span>Cancelar reclamo</span>
+              </button>
+            </form>
+            {% endif %}
+
+            {% if item.notif_id and not item.leida %}
+            <form method="post" action="{% url 'socio_notificaciones' %}">
+              {% csrf_token %}
+              <input type="hidden" name="accion" value="marcar_leida" />
+              <input type="hidden" name="notif_id" value="{{ item.notif_id }}" />
+              <button type="submit"
+                      class="px-space-md py-space-xs rounded-xl bg-surface-container text-secondary hover:text-on-surface font-label-sm text-label-sm font-bold cursor-pointer">
+                Marcar leída
+              </button>
+            </form>
+            {% endif %}
           </footer>
           {% endif %}
         </article>
+        {% empty %}
+        <div class="rounded-xl bg-surface-container-lowest p-space-xl text-center shadow-sm border border-outline-variant/20">
+          <span class="material-symbols-outlined text-[42px] text-secondary/60">notifications_off</span>
+          <h3 class="font-headline-sm text-headline-sm font-bold text-on-surface mt-2 m-0">No tenés notificaciones todavía</h3>
+          <p class="font-body-md text-body-md text-secondary mt-1 m-0">
+            Cuando reserves una clase, realices un pago o envíes una queja o consulta, aparecerá acá.
+          </p>
+        </div>
         {% endfor %}
-
       </div>
+
+      <!-- HISTORIAL DE VALORACIONES A PROFESORES DEL SOCIO -->
+      <section aria-labelledby="heading-mis-valoraciones" class="rounded-xl bg-surface-container-lowest p-space-lg shadow-sm border border-outline-variant/20 flex flex-col gap-space-md">
+        <header class="flex flex-wrap items-center justify-between gap-space-sm">
+          <div>
+            <span class="font-label-sm text-label-sm uppercase tracking-wider text-primary font-bold">Calidad y Staff</span>
+            <h2 id="heading-mis-valoraciones" class="font-headline-sm text-headline-sm font-bold text-on-surface m-0">Mis Valoraciones a Profesores</h2>
+          </div>
+          <button id="open-valoracion-btn" type="button"
+                  class="inline-flex items-center gap-1.5 px-space-md py-space-xs rounded-xl bg-primary text-on-primary font-label-md text-label-md font-bold shadow-sm hover:brightness-105 transition-all cursor-pointer">
+            <span class="material-symbols-outlined text-[18px]">star</span>
+            <span>Calificar Profesor</span>
+          </button>
+        </header>
+
+        {% if mis_valoraciones %}
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-space-sm">
+          {% for v in mis_valoraciones %}
+          <article class="rounded-xl bg-surface-container-low p-space-md flex flex-col gap-1.5 border border-outline-variant/20">
+            <div class="flex items-start justify-between gap-2">
+              <div>
+                <h3 class="font-label-md text-label-md font-bold text-on-surface m-0">
+                  Prof. {{ v.profesor.usuario.get_full_name|default:v.profesor.usuario.username }}
+                </h3>
+                <span class="font-label-sm text-label-sm text-secondary">
+                  {% if v.clase %}{{ v.clase.nombre_clase }}{% else %}Sala / General{% endif %} · {{ v.fecha_valoracion|date:"d/m/Y" }}
+                </span>
+              </div>
+              <span class="inline-flex items-center gap-0.5 px-2 py-0.5 rounded-full bg-primary-fixed text-on-primary-fixed font-label-sm text-label-sm font-bold">
+                {{ v.puntuacion }} ★
+              </span>
+            </div>
+            {% if v.comentario %}
+            <p class="font-body-sm text-body-sm text-on-surface-variant m-0">{{ v.comentario }}</p>
+            {% endif %}
+            <div class="flex justify-end pt-1">
+              <form method="post" action="{% url 'socio_notificaciones' %}" onsubmit="return confirm('¿Eliminar esta valoración?');">
+                {% csrf_token %}
+                <input type="hidden" name="accion" value="eliminar_valoracion" />
+                <input type="hidden" name="valoracion_id" value="{{ v.id_valoracion }}" />
+                <button type="submit" class="text-xs font-semibold text-secondary hover:text-error cursor-pointer">Eliminar</button>
+              </form>
+            </div>
+          </article>
+          {% endfor %}
+        </div>
+        {% else %}
+        <p class="font-body-sm text-body-sm text-secondary m-0">
+          Todavía no calificaste a ningún profesor. Tu opinión ayuda a mejorar la calidad de las clases y entrenamientos.
+        </p>
+        {% endif %}
+      </section>
     </section>
 
-    <!-- COLUMNA LATERAL (4 Cols): Alertas, Preferencias, Soporte -->
+    <!-- COLUMNA LATERAL (4 Cols): ALERTAS CRÍTICAS, RESEÑA GIMNASIO, PREFERENCIAS, AYUDA -->
     <aside class="xl:col-span-4 flex flex-col gap-space-lg" aria-label="Panel lateral de alertas e información">
-      
-      <!-- Alertas Críticas (Sticky o destacadas) -->
+
+      <!-- Alertas Críticas Reales -->
       <section aria-labelledby="heading-alertas" class="rounded-xl bg-inverse-surface text-inverse-on-surface p-space-lg shadow-md flex flex-col gap-space-md">
         <header class="flex items-center justify-between">
           <div class="flex items-center gap-space-xs">
-            <span class="w-2.5 h-2.5 rounded-full bg-error animate-ping" aria-hidden="true"></span>
-            <h2 id="heading-alertas" class="font-label-sm text-label-sm uppercase tracking-wider font-extrabold text-primary-fixed m-0">Alertas Críticas</h2>
+            <span class="w-2.5 h-2.5 rounded-full {% if clase_hoy_alerta or alerta_membresia.dias_restantes <= 5 %}bg-error animate-ping{% else %}bg-primary-fixed{% endif %}" aria-hidden="true"></span>
+            <h2 id="heading-alertas" class="font-label-sm text-label-sm uppercase tracking-wider font-extrabold text-primary-fixed m-0">Estado Rápido</h2>
           </div>
           <span class="font-label-sm text-label-sm text-surface-variant">Sede San Justo</span>
         </header>
-        
+
+        {% if clase_hoy_alerta %}
         <article class="rounded-xl bg-surface-container-highest/10 p-space-md flex flex-col gap-space-xs border border-white/5">
           <header class="flex items-center justify-between">
             <h3 class="font-label-md text-label-md font-bold text-surface-container-lowest flex items-center gap-1.5 m-0">
-              <span class="material-symbols-outlined text-[18px] text-error" aria-hidden="true">alarm</span> Clase de Hoy
+              <span class="material-symbols-outlined text-[18px] text-error">alarm</span> Clase Hoy · {{ clase_hoy_alerta.hora }} hs
             </h3>
-            <span class="font-label-sm text-label-sm text-primary-fixed-dim">Falta confirmación</span>
+            <span class="font-label-sm text-label-sm text-primary-fixed-dim">{{ clase_hoy_alerta.estado }}</span>
           </header>
           <p class="font-body-sm text-body-sm text-surface-variant m-0">
-            Tenés hasta las 15:00 hs antes de que el sistema ceda el lugar a lista de espera.
+            {{ clase_hoy_alerta.clase }} en Sede San Justo.
           </p>
-          <footer class="pt-space-2xs mt-1">
-            <button class="w-full py-space-xs rounded-lg bg-primary-container text-on-primary-container font-label-sm text-label-sm font-bold shadow-sm hover:brightness-105 transition-all text-center" type="button">
-              Confirmar ahora
-            </button>
-          </footer>
+          <a href="{% url 'socio_clases' %}" class="mt-1 w-full py-space-xs rounded-lg bg-primary-container text-on-primary-container font-label-sm text-label-sm font-bold text-center">
+            Ver en Mis Clases
+          </a>
         </article>
+        {% endif %}
 
+        {% if alerta_membresia %}
         <article class="rounded-xl bg-surface-container-highest/10 p-space-md flex flex-col gap-space-xs border border-white/5">
           <header class="flex items-center justify-between">
             <h3 class="font-label-md text-label-md font-bold text-surface-container-lowest flex items-center gap-1.5 m-0">
-              <span class="material-symbols-outlined text-[18px] text-primary-fixed" aria-hidden="true">credit_score</span> Vencimiento Próximo
+              <span class="material-symbols-outlined text-[18px] text-primary-fixed">credit_score</span> Membresía
             </h3>
-            <span class="font-label-sm text-label-sm text-surface-variant">12 días restantes</span>
+            <span class="font-label-sm text-label-sm text-surface-variant">
+              {% if alerta_membresia.dias_restantes >= 0 %}{{ alerta_membresia.dias_restantes }} días restantes{% else %}Vencida{% endif %}
+            </span>
           </header>
           <div class="w-full bg-surface-container/20 rounded-full h-2 overflow-hidden mt-1" role="presentation">
-            <div class="bg-primary-fixed h-full rounded-full" style="width: 72%;"></div>
+            <div class="bg-primary-fixed h-full rounded-full" style="width: {{ alerta_membresia.porcentaje }}%;"></div>
           </div>
-          <p class="font-body-sm text-body-sm text-surface-variant m-0 mt-1">Vence 15/10/2026 • Plan Full Oeste</p>
+          <p class="font-body-sm text-body-sm text-surface-variant m-0 mt-1">
+            Vence {{ alerta_membresia.fecha_fin }} • {{ alerta_membresia.plan }}
+          </p>
         </article>
+        {% else %}
+        <p class="font-body-sm text-body-sm text-surface-variant m-0">
+          No tenés membresías activas registradas en este momento.
+        </p>
+        {% endif %}
       </section>
 
-      <!-- Resumen Canales de Alerta -->
+      <!-- Tarjeta: Calificar al Gimnasio (ResenaGimnasio) -->
+      <section aria-labelledby="heading-resena-gym" class="rounded-xl bg-surface-container-lowest p-space-lg shadow-sm flex flex-col gap-space-sm border border-outline-variant/30">
+        <header class="flex items-center justify-between">
+          <h2 id="heading-resena-gym" class="font-headline-sm text-headline-sm font-bold text-on-surface m-0">Opinión sobre el Club</h2>
+          <span class="material-symbols-outlined text-primary text-[22px]">hotel_class</span>
+        </header>
+        {% if mi_resena %}
+        <div class="p-space-sm rounded-xl bg-surface-container-low flex flex-col gap-1">
+          <div class="flex items-center justify-between">
+            <span class="font-label-md text-label-md font-bold text-primary">{{ mi_resena.puntuacion }} / 5 ★</span>
+            <span class="font-label-sm text-label-sm text-secondary">{{ mi_resena.fecha_resena|date:"d/m/Y" }}</span>
+          </div>
+          {% if mi_resena.comentario %}
+          <p class="font-body-sm text-body-sm text-on-surface-variant m-0">{{ mi_resena.comentario }}</p>
+          {% endif %}
+        </div>
+        {% else %}
+        <p class="font-body-sm text-body-sm text-secondary m-0">
+          ¿Cómo viene tu experiencia entrenando en Oeste Fitness Club? Dejá tu puntuación.
+        </p>
+        {% endif %}
+        <button id="open-resena-gym-btn" type="button"
+                class="w-full py-space-xs rounded-xl bg-primary-container text-on-primary-container font-label-md text-label-md font-bold hover:brightness-105 transition-all cursor-pointer">
+          {% if mi_resena %}Actualizar mi Reseña{% else %}Calificar el Gimnasio{% endif %}
+        </button>
+      </section>
+
+      <!-- Resumen Canales de Alerta (Persistente en MySQL) -->
       <section aria-labelledby="heading-canales" class="rounded-xl bg-surface-container-lowest p-space-lg shadow-sm flex flex-col gap-space-md border border-outline-variant/30">
         <header class="flex items-center justify-between">
           <h2 id="heading-canales" class="font-headline-sm text-headline-sm font-bold text-on-surface m-0">Canales de Alerta</h2>
-          <span class="material-symbols-outlined text-secondary text-[20px]" aria-hidden="true">notifications_active</span>
+          <span class="material-symbols-outlined text-secondary text-[20px]">notifications_active</span>
         </header>
-        <p class="font-body-sm text-body-sm text-secondary m-0">
-          Personalizá por dónde querés enterarte de cupos liberados, pagos y cambios de rutina.
-        </p>
-        
-        <form class="flex flex-col gap-space-sm pt-space-2xs">
-          <!-- Toggle 1 -->
-          <label class="flex items-center justify-between p-space-sm rounded-xl bg-surface-container-low cursor-pointer hover:bg-surface-container transition-colors focus-within:ring-2 focus-within:ring-primary">
+        <form method="post" action="{% url 'socio_notificaciones' %}" class="flex flex-col gap-space-sm">
+          {% csrf_token %}
+          <input type="hidden" name="accion" value="guardar_preferencias" />
+          <input type="hidden" name="origen" value="lateral" />
+
+          <label class="flex items-center justify-between p-space-sm rounded-xl bg-surface-container-low cursor-pointer hover:bg-surface-container transition-colors">
             <div class="flex items-center gap-space-sm">
-              <div class="w-8 h-8 rounded-lg bg-primary-container text-on-primary-container flex items-center justify-center font-bold" aria-hidden="true">
+              <div class="w-8 h-8 rounded-lg bg-primary-container text-on-primary-container flex items-center justify-center font-bold">
                 <span class="material-symbols-outlined text-[18px]">chat</span>
               </div>
               <div class="flex flex-col">
@@ -278,277 +363,291 @@
                 <span class="font-body-sm text-body-sm text-secondary">Cupos libres y turnos de hoy</span>
               </div>
             </div>
-            <input type="checkbox" checked class="w-4 h-4 rounded text-primary focus:ring-0 cursor-pointer" aria-label="Activar Alertas por WhatsApp" />
+            <input type="checkbox" name="alertas_whatsapp" {% if preferencias.alertas_whatsapp %}checked{% endif %} class="w-4 h-4 rounded text-primary cursor-pointer" />
           </label>
-          <!-- Toggle 2 -->
-          <label class="flex items-center justify-between p-space-sm rounded-xl bg-surface-container-low cursor-pointer hover:bg-surface-container transition-colors focus-within:ring-2 focus-within:ring-primary">
+
+          <label class="flex items-center justify-between p-space-sm rounded-xl bg-surface-container-low cursor-pointer hover:bg-surface-container transition-colors">
             <div class="flex items-center gap-space-sm">
-              <div class="w-8 h-8 rounded-lg bg-tertiary-container text-on-tertiary-container flex items-center justify-center font-bold" aria-hidden="true">
+              <div class="w-8 h-8 rounded-lg bg-tertiary-container text-on-tertiary-container flex items-center justify-center font-bold">
                 <span class="material-symbols-outlined text-[18px]">language</span>
               </div>
               <div class="flex flex-col">
-                <span class="font-label-md text-label-md text-on-surface font-bold">Notificaciones Push</span>
-                <span class="font-body-sm text-body-sm text-secondary">Molinete y cambios en tiempo real</span>
+                <span class="font-label-md text-label-md text-on-surface font-bold">Notificaciones Web</span>
+                <span class="font-body-sm text-body-sm text-secondary">Avisos en el panel del socio</span>
               </div>
             </div>
-            <input type="checkbox" checked class="w-4 h-4 rounded text-primary focus:ring-0 cursor-pointer" aria-label="Activar Notificaciones Push Web" />
+            <input type="checkbox" name="notificaciones_push" {% if preferencias.notificaciones_push %}checked{% endif %} class="w-4 h-4 rounded text-primary cursor-pointer" />
           </label>
+
+          <button type="submit" class="w-full py-space-xs rounded-xl bg-surface-container-high text-on-surface hover:bg-surface-container-highest font-label-md text-label-md font-bold transition-all cursor-pointer">
+            Guardar Canales
+          </button>
         </form>
-        <button class="w-full py-space-xs rounded-xl bg-surface-container-high text-on-surface hover:bg-surface-container-highest font-label-md text-label-md font-bold transition-all text-center mt-space-2xs" type="button">
-          Guardar Preferencias
-        </button>
       </section>
 
-      <!-- Ayuda -->
-      <section aria-labelledby="heading-ayuda" class="rounded-xl bg-surface-container-lowest p-space-lg shadow-sm flex flex-col gap-space-sm relative overflow-hidden border border-outline-variant/30">
-        <header class="flex items-center justify-between">
-          <span class="font-label-sm text-label-sm uppercase tracking-wider text-secondary font-bold">Centro de Atención</span>
-          <span class="w-2 h-2 rounded-full bg-primary-container" aria-hidden="true"></span>
-        </header>
+      <!-- Centro de Atención -->
+      <section aria-labelledby="heading-ayuda" class="rounded-xl bg-surface-container-lowest p-space-lg shadow-sm flex flex-col gap-space-sm border border-outline-variant/30">
+        <span class="font-label-sm text-label-sm uppercase tracking-wider text-secondary font-bold">Centro de Atención</span>
         <h2 id="heading-ayuda" class="font-headline-sm text-headline-sm font-bold text-on-surface m-0">¿Dudas sobre cuota o reservas?</h2>
         <p class="font-body-sm text-body-sm text-secondary m-0">
-          Atención personalizada por WhatsApp de lunes a viernes de 07:00 a 22:00 hs.
+          Atención directa por WhatsApp con recepción de Sede San Justo.
         </p>
-        <a class="mt-space-xs inline-flex items-center justify-center gap-space-xs px-space-md py-space-sm rounded-xl bg-[#25D366] text-white font-label-md text-label-md font-bold hover:brightness-105 transition-all shadow-sm" href="https://wa.me/5491112345678" rel="noopener noreferrer" target="_blank">
-          <span class="material-symbols-outlined text-[18px]" aria-hidden="true">chat</span>
+        <a class="mt-space-xs inline-flex items-center justify-center gap-space-xs px-space-md py-space-sm rounded-xl bg-[#25D366] text-white font-label-md text-label-md font-bold hover:brightness-105 transition-all shadow-sm"
+           href="https://wa.me/{{ wa_numero }}" rel="noopener noreferrer" target="_blank">
+          <span class="material-symbols-outlined text-[18px]">chat</span>
           <span>Chatear con Recepción Oeste</span>
         </a>
       </section>
-
     </aside>
-
   </div>
 </div>
 
 <!-- ==========================================
-     MODAL DE PREFERENCIAS (Nativo <dialog>)
+     MODAL 1: NUEVA QUEJA / SUGERENCIA
      ========================================== -->
-<dialog id="preferences-modal" class="bg-transparent p-0 m-auto backdrop:bg-inverse-surface/60 backdrop:backdrop-blur-sm fixed inset-0 z-50 w-full h-full">
-  <!-- Contenedor central -->
+<dialog id="queja-modal" class="bg-transparent p-0 m-auto backdrop:bg-inverse-surface/60 backdrop:backdrop-blur-sm fixed inset-0 z-50 w-full h-full">
   <div class="flex items-center justify-center min-h-screen px-space-md">
-    <div class="bg-surface-container-lowest rounded-2xl max-w-lg w-full p-space-xl shadow-xl flex flex-col gap-space-md animate-fade-in relative">
-      
+    <div class="bg-surface-container-lowest rounded-2xl max-w-lg w-full p-space-xl shadow-xl flex flex-col gap-space-md animate-fade-in">
       <header class="flex items-center justify-between">
         <div class="flex items-center gap-space-xs">
-          <span class="material-symbols-outlined text-primary text-[24px]" aria-hidden="true">settings_suggest</span>
-          <h2 class="font-headline-md text-headline-md font-bold text-on-surface m-0">Preferencias de Alertas</h2>
+          <span class="material-symbols-outlined text-primary text-[24px]">feedback</span>
+          <h2 class="font-headline-md text-headline-md font-bold text-on-surface m-0">Nueva Queja o Sugerencia</h2>
         </div>
-        <button id="close-preferences-btn" class="w-8 h-8 rounded-full bg-surface-container flex items-center justify-center text-secondary hover:text-on-surface transition-colors focus-visible:ring-2 focus-visible:ring-primary" type="button" aria-label="Cerrar preferencias">
-          <span class="material-symbols-outlined text-[20px]" aria-hidden="true">close</span>
+        <button data-close-dialog="queja-modal" type="button" class="w-8 h-8 rounded-full bg-surface-container flex items-center justify-center text-secondary hover:text-on-surface cursor-pointer">
+          <span class="material-symbols-outlined text-[20px]">close</span>
         </button>
       </header>
-      
-      <p class="font-body-md text-body-md text-secondary m-0">
-        Elegí con qué frecuencia y por qué canales te gustaría recibir avisos automáticos de OESTE FITNESS CLUB.
+      <p class="font-body-sm text-body-sm text-secondary m-0">
+        Tu mensaje llega directo a gerencia y podrás seguir el estado y la respuesta desde este mismo panel.
       </p>
-      
-      <form id="form-preferences" class="flex flex-col gap-space-sm mt-1">
-        <label class="flex items-center justify-between p-space-sm rounded-xl bg-surface-container-low cursor-pointer hover:bg-surface-container focus-within:ring-2 focus-within:ring-primary transition-colors">
-          <div class="flex flex-col">
-            <span class="font-label-md text-label-md font-bold text-on-surface">Aviso de Lista de Espera</span>
-            <span class="font-body-sm text-body-sm text-secondary mt-0.5">Inmediato vía WhatsApp y Push</span>
-          </div>
-          <input type="checkbox" checked class="w-4 h-4 rounded text-primary focus:ring-0 cursor-pointer" aria-label="Aviso de Lista de Espera" />
-        </label>
-        
-        <label class="flex items-center justify-between p-space-sm rounded-xl bg-surface-container-low cursor-pointer hover:bg-surface-container focus-within:ring-2 focus-within:ring-primary transition-colors">
-          <div class="flex flex-col">
-            <span class="font-label-md text-label-md font-bold text-on-surface">Recordatorios de Clase (2 hs antes)</span>
-            <span class="font-body-sm text-body-sm text-secondary mt-0.5">Para evitar sanciones por inasistencia</span>
-          </div>
-          <input type="checkbox" checked class="w-4 h-4 rounded text-primary focus:ring-0 cursor-pointer" aria-label="Recordatorios de Clase" />
-        </label>
-        
-        <label class="flex items-center justify-between p-space-sm rounded-xl bg-surface-container-low cursor-pointer hover:bg-surface-container focus-within:ring-2 focus-within:ring-primary transition-colors">
-          <div class="flex flex-col">
-            <span class="font-label-md text-label-md font-bold text-on-surface">Avisos de Mantenimiento de Sede</span>
-            <span class="font-body-sm text-body-sm text-secondary mt-0.5">Notificaciones directas de la gerencia</span>
-          </div>
-          <input type="checkbox" checked class="w-4 h-4 rounded text-primary focus:ring-0 cursor-pointer" aria-label="Avisos de Mantenimiento" />
-        </label>
-
-        <footer class="flex items-center justify-end gap-space-sm pt-space-md mt-2 border-t border-surface-container">
-          <button id="cancel-preferences-btn" class="px-space-md py-space-sm rounded-xl bg-surface-container text-secondary font-label-md text-label-md hover:text-on-surface transition-colors focus-visible:ring-2 focus-visible:ring-primary" type="button">
-            Cancelar
-          </button>
-          <button id="save-preferences-modal-btn" class="px-space-lg py-space-sm rounded-xl bg-primary text-on-primary font-label-md text-label-md font-bold shadow-sm hover:brightness-105 transition-all focus-visible:ring-2 focus-visible:ring-primary" type="submit">
-            Guardar Cambios
-          </button>
+      <form method="post" action="{% url 'socio_notificaciones' %}" class="flex flex-col gap-space-sm">
+        {% csrf_token %}
+        <input type="hidden" name="accion" value="crear_queja" />
+        <div>
+          <label class="block font-label-md text-label-md font-bold text-on-surface mb-1">{{ queja_form.asunto.label }}</label>
+          {{ queja_form.asunto }}
+        </div>
+        <div>
+          <label class="block font-label-md text-label-md font-bold text-on-surface mb-1">{{ queja_form.descripcion.label }}</label>
+          {{ queja_form.descripcion }}
+        </div>
+        <footer class="flex items-center justify-end gap-space-sm pt-space-md border-t border-surface-container">
+          <button data-close-dialog="queja-modal" type="button" class="px-space-md py-space-sm rounded-xl bg-surface-container text-secondary font-label-md text-label-md cursor-pointer">Cancelar</button>
+          <button type="submit" class="px-space-lg py-space-sm rounded-xl bg-primary text-on-primary font-label-md text-label-md font-bold shadow-sm cursor-pointer">Enviar Reclamo</button>
         </footer>
       </form>
     </div>
   </div>
 </dialog>
 
+<!-- ==========================================
+     MODAL 2: CALIFICAR AL GIMNASIO
+     ========================================== -->
+<dialog id="resena-gym-modal" class="bg-transparent p-0 m-auto backdrop:bg-inverse-surface/60 backdrop:backdrop-blur-sm fixed inset-0 z-50 w-full h-full">
+  <div class="flex items-center justify-center min-h-screen px-space-md">
+    <div class="bg-surface-container-lowest rounded-2xl max-w-lg w-full p-space-xl shadow-xl flex flex-col gap-space-md animate-fade-in">
+      <header class="flex items-center justify-between">
+        <div class="flex items-center gap-space-xs">
+          <span class="material-symbols-outlined text-primary text-[24px]">hotel_class</span>
+          <h2 class="font-headline-md text-headline-md font-bold text-on-surface m-0">Calificar a Oeste Fitness Club</h2>
+        </div>
+        <button data-close-dialog="resena-gym-modal" type="button" class="w-8 h-8 rounded-full bg-surface-container flex items-center justify-center text-secondary hover:text-on-surface cursor-pointer">
+          <span class="material-symbols-outlined text-[20px]">close</span>
+        </button>
+      </header>
+      <form method="post" action="{% url 'socio_notificaciones' %}" class="flex flex-col gap-space-sm">
+        {% csrf_token %}
+        <input type="hidden" name="accion" value="guardar_resena_gym" />
+        <div>
+          <span class="block font-label-md text-label-md font-bold text-on-surface mb-2">Puntuación (1 a 5 estrellas)</span>
+          <div class="flex flex-wrap gap-2">
+            {% for radio in resena_form.puntuacion %}
+            <label class="px-3 py-2 rounded-xl bg-surface-container-low hover:bg-primary-fixed cursor-pointer flex items-center gap-1.5 font-label-md font-bold">
+              {{ radio.tag }} <span>{{ radio.choice_label }}</span>
+            </label>
+            {% endfor %}
+          </div>
+        </div>
+        <div>
+          <label class="block font-label-md text-label-md font-bold text-on-surface mb-1">{{ resena_form.comentario.label }}</label>
+          {{ resena_form.comentario }}
+        </div>
+        <footer class="flex items-center justify-end gap-space-sm pt-space-md border-t border-surface-container">
+          <button data-close-dialog="resena-gym-modal" type="button" class="px-space-md py-space-sm rounded-xl bg-surface-container text-secondary font-label-md text-label-md cursor-pointer">Cancelar</button>
+          <button type="submit" class="px-space-lg py-space-sm rounded-xl bg-primary text-on-primary font-label-md text-label-md font-bold shadow-sm cursor-pointer">Guardar Reseña</button>
+        </footer>
+      </form>
+    </div>
+  </div>
+</dialog>
+
+<!-- ==========================================
+     MODAL 3: VALORAR PROFESOR
+     ========================================== -->
+<dialog id="valoracion-profe-modal" class="bg-transparent p-0 m-auto backdrop:bg-inverse-surface/60 backdrop:backdrop-blur-sm fixed inset-0 z-50 w-full h-full">
+  <div class="flex items-center justify-center min-h-screen px-space-md">
+    <div class="bg-surface-container-lowest rounded-2xl max-w-lg w-full p-space-xl shadow-xl flex flex-col gap-space-md animate-fade-in">
+      <header class="flex items-center justify-between">
+        <div class="flex items-center gap-space-xs">
+          <span class="material-symbols-outlined text-primary text-[24px]">star</span>
+          <h2 class="font-headline-md text-headline-md font-bold text-on-surface m-0">Valorar a un Profesor</h2>
+        </div>
+        <button data-close-dialog="valoracion-profe-modal" type="button" class="w-8 h-8 rounded-full bg-surface-container flex items-center justify-center text-secondary hover:text-on-surface cursor-pointer">
+          <span class="material-symbols-outlined text-[20px]">close</span>
+        </button>
+      </header>
+      <form method="post" action="{% url 'socio_notificaciones' %}" class="flex flex-col gap-space-sm">
+        {% csrf_token %}
+        <input type="hidden" name="accion" value="crear_valoracion_profe" />
+        <div>
+          <label class="block font-label-md text-label-md font-bold text-on-surface mb-1">{{ valoracion_form.profesor.label }}</label>
+          {{ valoracion_form.profesor }}
+        </div>
+        <div>
+          <label class="block font-label-md text-label-md font-bold text-on-surface mb-1">{{ valoracion_form.clase.label }}</label>
+          {{ valoracion_form.clase }}
+        </div>
+        <div>
+          <span class="block font-label-md text-label-md font-bold text-on-surface mb-2">Puntuación</span>
+          <div class="flex flex-wrap gap-2">
+            {% for radio in valoracion_form.puntuacion %}
+            <label class="px-3 py-2 rounded-xl bg-surface-container-low hover:bg-primary-fixed cursor-pointer flex items-center gap-1.5 font-label-md font-bold">
+              {{ radio.tag }} <span>{{ radio.choice_label }}</span>
+            </label>
+            {% endfor %}
+          </div>
+        </div>
+        <div>
+          <label class="block font-label-md text-label-md font-bold text-on-surface mb-1">{{ valoracion_form.comentario.label }}</label>
+          {{ valoracion_form.comentario }}
+        </div>
+        <footer class="flex items-center justify-end gap-space-sm pt-space-md border-t border-surface-container">
+          <button data-close-dialog="valoracion-profe-modal" type="button" class="px-space-md py-space-sm rounded-xl bg-surface-container text-secondary font-label-md text-label-md cursor-pointer">Cancelar</button>
+          <button type="submit" class="px-space-lg py-space-sm rounded-xl bg-primary text-on-primary font-label-md text-label-md font-bold shadow-sm cursor-pointer">Enviar Valoración</button>
+        </footer>
+      </form>
+    </div>
+  </div>
+</dialog>
+
+<!-- ==========================================
+     MODAL 4: PREFERENCIAS DE ALERTAS (REAL)
+     ========================================== -->
+<dialog id="preferences-modal" class="bg-transparent p-0 m-auto backdrop:bg-inverse-surface/60 backdrop:backdrop-blur-sm fixed inset-0 z-50 w-full h-full">
+  <div class="flex items-center justify-center min-h-screen px-space-md">
+    <div class="bg-surface-container-lowest rounded-2xl max-w-lg w-full p-space-xl shadow-xl flex flex-col gap-space-md animate-fade-in">
+      <header class="flex items-center justify-between">
+        <div class="flex items-center gap-space-xs">
+          <span class="material-symbols-outlined text-primary text-[24px]">settings_suggest</span>
+          <h2 class="font-headline-md text-headline-md font-bold text-on-surface m-0">Preferencias de Alertas</h2>
+        </div>
+        <button data-close-dialog="preferences-modal" type="button" class="w-8 h-8 rounded-full bg-surface-container flex items-center justify-center text-secondary hover:text-on-surface cursor-pointer">
+          <span class="material-symbols-outlined text-[20px]">close</span>
+        </button>
+      </header>
+      <form method="post" action="{% url 'socio_notificaciones' %}" class="flex flex-col gap-space-sm mt-1">
+        {% csrf_token %}
+        <input type="hidden" name="accion" value="guardar_preferencias" />
+        <input type="hidden" name="origen" value="modal" />
+
+        <label class="flex items-center justify-between p-space-sm rounded-xl bg-surface-container-low cursor-pointer">
+          <div class="flex flex-col">
+            <span class="font-label-md text-label-md font-bold text-on-surface">Aviso de Lista de Espera</span>
+            <span class="font-body-sm text-body-sm text-secondary">Cuando se libera un cupo en tus clases</span>
+          </div>
+          <input type="checkbox" name="aviso_lista_espera" {% if preferencias.aviso_lista_espera %}checked{% endif %} class="w-4 h-4 rounded text-primary cursor-pointer" />
+        </label>
+
+        <label class="flex items-center justify-between p-space-sm rounded-xl bg-surface-container-low cursor-pointer">
+          <div class="flex flex-col">
+            <span class="font-label-md text-label-md font-bold text-on-surface">Recordatorios de Clase</span>
+            <span class="font-body-sm text-body-sm text-secondary">Avisos previos a tus turnos confirmados</span>
+          </div>
+          <input type="checkbox" name="recordatorio_clases" {% if preferencias.recordatorio_clases %}checked{% endif %} class="w-4 h-4 rounded text-primary cursor-pointer" />
+        </label>
+
+        <label class="flex items-center justify-between p-space-sm rounded-xl bg-surface-container-low cursor-pointer">
+          <div class="flex flex-col">
+            <span class="font-label-md text-label-md font-bold text-on-surface">Avisos de Mantenimiento de Sede</span>
+            <span class="font-body-sm text-body-sm text-secondary">Comunicados oficiales de gerencia</span>
+          </div>
+          <input type="checkbox" name="avisos_mantenimiento" {% if preferencias.avisos_mantenimiento %}checked{% endif %} class="w-4 h-4 rounded text-primary cursor-pointer" />
+        </label>
+
+        <footer class="flex items-center justify-end gap-space-sm pt-space-md mt-2 border-t border-surface-container">
+          <button data-close-dialog="preferences-modal" type="button" class="px-space-md py-space-sm rounded-xl bg-surface-container text-secondary font-label-md text-label-md cursor-pointer">Cancelar</button>
+          <button type="submit" class="px-space-lg py-space-sm rounded-xl bg-primary text-on-primary font-label-md text-label-md font-bold shadow-sm cursor-pointer">Guardar Cambios</button>
+        </footer>
+      </form>
+    </div>
+  </div>
+</dialog>
 {% endblock content %}
 
 {% block extra_js %}
 <script>
 document.addEventListener("DOMContentLoaded", () => {
-  /* =========================================================================
-     JAVASCRIPT: FILTROS, ACCIONES Y MODAL DE PREFERENCIAS
-     ========================================================================= */
-
-  // 1. Filtrado de Notificaciones (Tabs)
+  // 1. Filtros de pestañas
   const filterButtons = document.querySelectorAll(".filter-tab");
   const notificationItems = document.querySelectorAll(".notification-item");
 
   filterButtons.forEach(btn => {
-    btn.addEventListener("click", function() {
-      // Remover clases activas de todos los botones
+    btn.addEventListener("click", function () {
       filterButtons.forEach(b => {
         b.setAttribute('aria-selected', 'false');
-        b.className = "filter-tab px-space-md py-space-xs rounded-full bg-surface-container-lowest text-secondary hover:text-on-surface font-label-md text-label-md flex items-center gap-1.5 shadow-sm transition-all focus-visible:ring-2 focus-visible:ring-primary";
+        b.className = "filter-tab px-space-md py-space-xs rounded-full bg-surface-container-lowest text-secondary hover:text-on-surface font-label-md text-label-md flex items-center gap-1.5 shadow-sm transition-all cursor-pointer";
       });
-
-      // Activar botón clickeado
       this.setAttribute('aria-selected', 'true');
-      this.className = "filter-tab active-tab px-space-md py-space-xs rounded-full bg-primary text-on-primary font-label-md text-label-md flex items-center gap-1.5 transition-all shadow-sm focus-visible:ring-2 focus-visible:ring-primary";
+      this.className = "filter-tab active-tab px-space-md py-space-xs rounded-full bg-primary text-on-primary font-label-md text-label-md flex items-center gap-1.5 transition-all shadow-sm cursor-pointer";
 
-      // Filtrar items
       const category = this.getAttribute("data-filter");
       notificationItems.forEach(item => {
-        if (category === "all" || item.getAttribute("data-category") === category) {
-          item.style.display = "flex";
-        } else {
-          item.style.display = "none";
-        }
+        item.style.display = (category === "all" || item.getAttribute("data-category") === category) ? "flex" : "none";
       });
     });
   });
 
-  // 2. Marcar Todas como Leídas
-  const markAllBtn = document.getElementById("mark-all-read-btn");
-  const unreadCounter = document.getElementById("unread-counter");
+  // 2. Control unificado para los 4 <dialog> nativos
+  function bindDialog(triggerId, dialogId) {
+    const trigger = document.getElementById(triggerId);
+    const dialog = document.getElementById(dialogId);
+    if (!trigger || !dialog) return;
 
-  if (markAllBtn) {
-    markAllBtn.addEventListener("click", () => {
-      notificationItems.forEach(item => {
-        if (item.getAttribute("data-state") === "unread") {
-          // Cambiar estado data
-          item.setAttribute("data-state", "read");
-          
-          // Eliminar barra lateral y punto rojo
-          const sideBar = item.querySelector('.absolute.left-0.top-0.bottom-0');
-          if (sideBar) sideBar.remove();
-          
-          const unreadDot = item.querySelector('.unread-dot');
-          if (unreadDot) {
-            // Reemplazar punto por icono de leído
-            const readIcon = document.createElement("span");
-            readIcon.className = "icon-read material-symbols-outlined text-secondary text-[18px]";
-            readIcon.innerText = "mark_email_read";
-            unreadDot.parentNode.replaceChild(readIcon, unreadDot);
-          }
-        }
-      });
-
-      // Actualizar contador superior
-      if (unreadCounter) {
-        unreadCounter.innerText = "0 pendientes";
-        unreadCounter.className = "inline-flex items-center px-space-xs py-space-2xs rounded-full bg-surface-container text-secondary font-label-sm text-label-sm font-bold";
+    trigger.addEventListener("click", () => {
+      dialog.showModal();
+      document.body.style.overflow = "hidden";
+    });
+    dialog.addEventListener("click", (e) => {
+      if (e.target === dialog) {
+        dialog.close();
+        document.body.style.overflow = "";
       }
+    });
+    dialog.addEventListener("close", () => {
+      document.body.style.overflow = "";
     });
   }
 
-  // 3. Acciones individuales en notificaciones (Botones internos)
-  document.querySelectorAll(".btn-action-confirm").forEach(btn => {
-    btn.addEventListener("click", function () {
-      this.disabled = true;
-      this.className = "px-space-lg py-space-xs rounded-xl bg-surface-container text-secondary font-label-md text-label-md font-bold flex items-center gap-1.5 cursor-not-allowed";
-      this.innerHTML = `<span class="material-symbols-outlined text-[18px] text-primary">check_circle</span> <span>¡Asistencia Confirmada!</span>`;
-      const parent = this.closest(".notification-item");
-      const dismissBtn = parent.querySelector(".btn-action-dismiss");
-      if (dismissBtn) dismissBtn.remove();
+  bindDialog("open-queja-btn", "queja-modal");
+  bindDialog("open-resena-gym-btn", "resena-gym-modal");
+  bindDialog("open-valoracion-btn", "valoracion-profe-modal");
+  bindDialog("open-preferences-btn", "preferences-modal");
+
+  document.querySelectorAll("[data-close-dialog]").forEach(btn => {
+    btn.addEventListener("click", () => {
+      const dialog = document.getElementById(btn.getAttribute("data-close-dialog"));
+      if (dialog) dialog.close();
     });
   });
-
-  document.querySelectorAll(".btn-action-dismiss").forEach(btn => {
-    btn.addEventListener("click", function () {
-      const parent = this.closest(".notification-item");
-      parent.style.opacity = "0.5";
-      parent.style.pointerEvents = "none";
-      this.innerText = "Cupo Liberado";
-    });
-  });
-
-  document.querySelectorAll(".btn-action-accept").forEach(btn => {
-    btn.addEventListener("click", function () {
-      this.disabled = true;
-      this.className = "px-space-lg py-space-xs rounded-xl bg-surface-container text-primary font-label-md text-label-md font-bold flex items-center gap-1.5";
-      this.innerHTML = `<span class="material-symbols-outlined text-[18px]">verified</span> <span>¡Lugar Asegurado!</span>`;
-    });
-  });
-
-  // 4. Modal Nativo de Preferencias (<dialog>)
-  const dialogPreferences = document.getElementById("preferences-modal");
-  const openModalBtn = document.getElementById("open-preferences-btn");
-  const closeModalBtn = document.getElementById("close-preferences-btn");
-  const cancelModalBtn = document.getElementById("cancel-preferences-btn");
-  const formPreferences = document.getElementById("form-preferences");
-
-  if (dialogPreferences) {
-    // Abrir modal
-    openModalBtn.addEventListener("click", () => {
-      dialogPreferences.showModal();
-      document.body.style.overflow = 'hidden'; // Bloquear scroll fondo
-    });
-
-    // Función genérica para cerrar
-    const closeDialog = () => {
-      dialogPreferences.close();
-      document.body.style.overflow = '';
-    };
-
-    // Listeners de cierre
-    closeModalBtn.addEventListener("click", closeDialog);
-    cancelModalBtn.addEventListener("click", closeDialog);
-
-    // Cerrar al hacer clic en el backdrop oscuro
-    dialogPreferences.addEventListener("click", (e) => {
-      const dialogDimensions = dialogPreferences.getBoundingClientRect();
-      if (
-        e.clientX < dialogDimensions.left ||
-        e.clientX > dialogDimensions.right ||
-        e.clientY < dialogDimensions.top ||
-        e.clientY > dialogDimensions.bottom
-      ) {
-        closeDialog();
-      }
-    });
-
-    // Capturar el envío del formulario del modal (Guardar Cambios)
-    formPreferences.addEventListener("submit", (e) => {
-      e.preventDefault();
-      const submitBtn = document.getElementById("save-preferences-modal-btn");
-      const originalText = submitBtn.innerText;
-      
-      submitBtn.innerHTML = `<span class="material-symbols-outlined text-[18px] animate-spin">progress_activity</span> Guardando...`;
-      submitBtn.disabled = true;
-
-      // Simulamos la latencia de guardar en BD
-      setTimeout(() => {
-        closeDialog();
-        submitBtn.innerHTML = originalText;
-        submitBtn.disabled = false;
-        // Opcional: mostrar un Toast de éxito en el dashboard
-      }, 800);
-    });
-  }
 });
 </script>
 
 <style>
-/* Animación del Modal */
-.animate-fade-in {
-  animation: fadeIn 0.2s ease-out forwards;
-}
+.animate-fade-in { animation: fadeIn 0.2s ease-out forwards; }
 @keyframes fadeIn {
-  from { opacity: 0; transform: scale(0.95) translateY(10px); }
+  from { opacity: 0; transform: scale(0.96) translateY(8px); }
   to { opacity: 1; transform: scale(1) translateY(0); }
 }
-dialog[open] {
-  display: block;
-}
+dialog[open] { display: block; }
 </style>
 {% endblock %}

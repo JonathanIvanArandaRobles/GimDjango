@@ -4,6 +4,8 @@ from django.core.mail import EmailMessage, send_mail
 from django.template.loader import render_to_string
 from .forms import ContactoForm
 
+from .utils import enviar_correo_brevo
+
 from .models import Clase, Plan, Profesor, Resena, ConsultaContacto
 from .models import FotoInstalacion, FotoComunidad, PreguntaFrecuente, ConfiguracionContacto
 from gerente.views import asegurar_planes_fijos
@@ -125,39 +127,53 @@ def contacto(request):
                 'fecha': contacto_obj.fecha,
             })
             destinatario_admin = getattr(settings, 'CONTACT_EMAIL', '') or settings.DEFAULT_FROM_EMAIL
-            if destinatario_admin:
-                email_admin = EmailMessage(
-                    subject=f"NUEVA CONSULTA - OESTE CLUB: {contacto_obj.asunto}",
-                    body=template_html,
-                    from_email=settings.DEFAULT_FROM_EMAIL,
-                    to=[destinatario_admin],
-                    reply_to=[contacto_obj.email],
-                )
-                email_admin.content_subtype = 'html'
-                email_admin.send(fail_silently=True)
+            asunto_admin = f"NUEVA CONSULTA - OESTE CLUB: {contacto_obj.asunto}"
 
-            # 2. Acuse de recibo automático al cliente (con diseño HTML + respaldo texto plano)
+            # 2. Acuse de recibo automático al cliente (HTML)
             html_acuse = render_to_string('email_acuse_cliente.html', {
                 'nombre': contacto_obj.nombre,
                 'asunto': contacto_obj.asunto,
                 'mensaje': contacto_obj.mensaje,
                 'fecha': contacto_obj.fecha,
             })
-            send_mail(
-                subject='Hemos recibido tu consulta — Oeste Fitness Club',
-                message=(
-                    f"Hola {contacto_obj.nombre},\n\n"
-                    "¡Muchas gracias por comunicarte con Oeste Fitness Club! "
-                    "Recibimos correctamente tu consulta y nuestro equipo de recepción te responderá a la brevedad.\n\n"
-                    f"Resumen de tu consulta ({contacto_obj.asunto}):\n"
-                    f"\"{contacto_obj.mensaje}\"\n\n"
-                    "Atentamente,\nEl equipo de Oeste Fitness Club · San Justo."
-                ),
-                from_email=settings.DEFAULT_FROM_EMAIL,
-                recipient_list=[contacto_obj.email],
-                html_message=html_acuse,
-                fail_silently=True,
-            )
+            asunto_cliente = 'Hemos recibido tu consulta — Oeste Fitness Club'
+
+            if getattr(settings, 'BREVO_API_KEY', ''):
+                if destinatario_admin:
+                    enviar_correo_brevo(
+                        asunto_admin,
+                        template_html,
+                        destinatario_admin,
+                        reply_to=contacto_obj.email,
+                    )
+                enviar_correo_brevo(asunto_cliente, html_acuse, contacto_obj.email)
+            else:
+                if destinatario_admin:
+                    email_admin = EmailMessage(
+                        subject=asunto_admin,
+                        body=template_html,
+                        from_email=settings.DEFAULT_FROM_EMAIL,
+                        to=[destinatario_admin],
+                        reply_to=[contacto_obj.email],
+                    )
+                    email_admin.content_subtype = 'html'
+                    email_admin.send(fail_silently=True)
+
+                send_mail(
+                    subject=asunto_cliente,
+                    message=(
+                        f"Hola {contacto_obj.nombre},\n\n"
+                        "¡Muchas gracias por comunicarte con Oeste Fitness Club! "
+                        "Recibimos correctamente tu consulta y nuestro equipo de recepción te responderá a la brevedad.\n\n"
+                        f"Resumen de tu consulta ({contacto_obj.asunto}):\n"
+                        f"\"{contacto_obj.mensaje}\"\n\n"
+                        "Atentamente,\nEl equipo de Oeste Fitness Club · San Justo."
+                    ),
+                    from_email=settings.DEFAULT_FROM_EMAIL,
+                    recipient_list=[contacto_obj.email],
+                    html_message=html_acuse,
+                    fail_silently=True,
+                )
 
             messages.success(request, '¡Tu consulta fue enviada con éxito! Revisá tu correo.')
             return redirect(f"{reverse('contacto_front')}?enviado=1#form")
